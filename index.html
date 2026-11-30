@@ -1,183 +1,148 @@
-=====================================================================
-PERUBAHAN index.html (GitHub) - KOLOM STATUS + FILTER STATUS
-Cara: buka index.html, tekan Ctrl+F, cari teks "CARI", lalu ganti
-dengan teks "GANTI JADI". Kerjakan urut 1 sampai 8 (nomor 9 opsional).
-=====================================================================
+const DAFTAR_KOLOM_BAKU = [
+  "Nomor",
+  "NIP",
+  "Nama Lengkap (Sesuai KTP)",
+  "Jabatan",
+  "Divisi",
+  "Jenis Kelamin",
+  "Tempat Lahir",
+  "Tanggal Lahir",
+  "Usia",
+  "Alamat KTP",
+  "RT",
+  "RW",
+  "Kelurahan / Desa",
+  "Kecamatan",
+  "Kota / Kabupaten",
+  "Provinsi",
+  "Alamat Tempat Tinggal Selama Bekerja",
+  "Nomor KK (Kartu Keluarga)",
+  "NIK KTP (Nomor Induk Kependudukan)",
+  "NPWP",
+  "Nomor Handphone (Whatsapp Aktif)",
+  "Golongan Darah",
+  "Tinggi Badan",
+  "Berat Badan",
+  "Nomor BPJS Kesehatan",
+  "Nomor BPJS Ketenagakerjaan",
+  "Alamat Email",
+  "Nomor Rekening Mandiri",
+  "Nomor Rekening Bank Lain",
+  "Tempat Tinggal Selama Bekerja",
+  "Status Perkawinan",
+  "Jumlah Tanggungan Anak",
+  "Kontak Darurat",
+  "Nama Kontak Darurat",
+  "Hubungan Dengan Kontak Darurat",
+  "Pendidikan Terakhir",
+  "Jurusan Pendidikan Terakhir",
+  "Nama Sekolah Pendidikan Terakhir",
+  "Ukuran Baju",
+  "Ukuran Celana",
+  "Ukuran Sepatu"
+];
 
+function normalisasiHeader(nama) {
+  return String(nama || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
 
----------------------------------------------------------------------
-1. TAMBAH KOLOM STATUS
----------------------------------------------------------------------
-CARI:
-      "Ukuran Celana",
-      "Ukuran Sepatu"
-    ];
+function cariNilaiKolom(baris, petaKolom, namaKolomBaku) {
+  var keyNorm = normalisasiHeader(namaKolomBaku);
+  var idxCol = petaKolom[keyNorm];
 
-GANTI JADI:
-      "Ukuran Celana",
-      "Ukuran Sepatu",
-      "Status"
-    ];
+  if (idxCol === undefined && keyNorm === "divisi") {
+    idxCol = petaKolom["devisi"];
+  }
 
+  return (idxCol !== undefined && baris[idxCol] !== undefined)
+    ? String(baris[idxCol]).trim()
+    : "";
+}
 
----------------------------------------------------------------------
-2. GANTI NAMA CACHE (WAJIB, supaya data lama tidak terpakai)
----------------------------------------------------------------------
-CARI:
-    const CACHE_KEY = "cachePersonelKpdjp2026_v13_jabatan_divisi";
+function urutkanObjekJabatanSebelumDivisi(obj) {
+  var terurut = {};
+  var kunciList = Object.keys(obj);
+  var idxJab = -1, idxDiv = -1;
 
-GANTI JADI:
-    const CACHE_KEY = "cachePersonelKpdjp2026_v14_status";
+  for (var i = 0; i < kunciList.length; i++) {
+    var low = String(kunciList[i] || "").trim().toLowerCase();
+    if (low === "jabatan") idxJab = i;
+    if (low === "divisi" || low === "devisi") idxDiv = i;
+  }
 
-
----------------------------------------------------------------------
-3. TAMBAH DROPDOWN FILTER STATUS DI BAR PENCARIAN (HTML)
----------------------------------------------------------------------
-CARI:
-            <button class="act primary" id="btnRefresh" onclick="muat(true)">Refresh Data</button>
-
-GANTI JADI:
-            <select id="filterStatus"><option value="">Semua Status</option></select>
-            <button class="act primary" id="btnRefresh" onclick="muat(true)">Refresh Data</button>
-
-
----------------------------------------------------------------------
-4. TAMBAH FUNGSI bangunStatus (isi dropdown otomatis dari data)
----------------------------------------------------------------------
-CARI:
-    function bangunDivisi() {
-
-GANTI JADI (tempel semua blok ini, baris "function bangunDivisi() {" tetap ada di bawahnya):
-    function bangunStatus() {
-      var sel = document.getElementById("filterStatus");
-      if (!sel) return;
-      var terpilih = sel.value;
-      var hitung = {};
-      for (var i = 0; i < semuaData.length; i++) {
-        var s = String(semuaData[i]["Status"] || "").trim();
-        var kunci = s || "__kosong__";
-        hitung[kunci] = (hitung[kunci] || 0) + 1;
+  if (idxJab !== -1 && idxDiv !== -1 && idxJab > idxDiv) {
+    var kJab = kunciList.splice(idxJab, 1)[0];
+    var newIdxDiv = -1;
+    for (var j = 0; j < kunciList.length; j++) {
+      var low2 = String(kunciList[j] || "").trim().toLowerCase();
+      if (low2 === "divisi" || low2 === "devisi") {
+        newIdxDiv = j;
+        break;
       }
-      var daftar = Object.keys(hitung).sort(function(a, b) {
-        if (a === "__kosong__") return 1;
-        if (b === "__kosong__") return -1;
-        return a.localeCompare(b);
-      });
-      sel.innerHTML = '<option value="">Semua Status</option>' + daftar.map(function(k) {
-        var label = k === "__kosong__" ? "(Tanpa Status)" : k;
-        return '<option value="' + escapeHtml(k) + '">' + escapeHtml(label) + ' (' + hitung[k] + ')</option>';
-      }).join("");
-      sel.value = hitung[terpilih] ? terpilih : "";
+    }
+    if (newIdxDiv !== -1) {
+      kunciList.splice(newIdxDiv, 0, kJab);
+    }
+  }
+
+  for (var k = 0; k < kunciList.length; k++) {
+    terurut[kunciList[k]] = obj[kunciList[k]];
+  }
+  return terurut;
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.openById("15NRBZyCTwwyQ2Lk1JWF3siQFwvwyN4vIXXTt4yV1CEI");
+  var sheet = ss.getSheetByName("Data Karyawan November 2026");
+  var hasil = [];
+
+  if (!sheet) {
+    return ContentService
+      .createTextOutput(JSON.stringify(hasil))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var data = sheet.getDataRange().getDisplayValues();
+  if (data.length < 2) {
+    return ContentService
+      .createTextOutput(JSON.stringify(hasil))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var judul = data[0];
+  var petaKolom = {};
+  for (var c = 0; c < judul.length; c++) {
+    var keyNorm = normalisasiHeader(judul[c]);
+    if (keyNorm !== "" && petaKolom[keyNorm] === undefined) {
+      petaKolom[keyNorm] = c;
+    }
+  }
+
+  for (var r = 1; r < data.length; r++) {
+    var baris = data[r];
+    if (baris.join("").trim() === "") continue;
+
+    var pertama = String(baris[0] || "").trim().toLowerCase();
+    if (pertama === "nomor" || pertama === "no") continue;
+
+    var item = {};
+    for (var k = 0; k < DAFTAR_KOLOM_BAKU.length; k++) {
+      var namaKolomBaku = DAFTAR_KOLOM_BAKU[k];
+      item[namaKolomBaku] = cariNilaiKolom(baris, petaKolom, namaKolomBaku);
     }
 
-    function bangunDivisi() {
+    var namaPegawai = item["Nama Lengkap (Sesuai KTP)"];
+    var nipPegawai = item["NIP"];
+    var nikPegawai = item["NIK KTP (Nomor Induk Kependudukan)"];
+    if (namaPegawai === "" && nipPegawai === "" && nikPegawai === "") continue;
 
+    hasil.push(urutkanObjekJabatanSebelumDivisi(item));
+  }
 
----------------------------------------------------------------------
-5. PANGGIL bangunStatus SAAT DATA DIPROSES
----------------------------------------------------------------------
-CARI:
-      bangunDivisi();
-      bangunDivisiPelanggaran();
-      segarkanIndeksPelanggaranSetelahNip();
-
-GANTI JADI:
-      bangunDivisi();
-      bangunStatus();
-      bangunDivisiPelanggaran();
-      segarkanIndeksPelanggaranSetelahNip();
-
-
----------------------------------------------------------------------
-6. TERAPKAN FILTER STATUS DI FUNGSI tampil()
----------------------------------------------------------------------
-6a.
-CARI:
-      var saringTanpaGender = [];
-
-GANTI JADI:
-      var st = document.getElementById("filterStatus").value;
-      var saringTanpaGender = [];
-
-6b.
-CARI:
-        var okK = !kata || item.teksCari.indexOf(kata) !== -1;
-        if (okD && okK) {
-          saringTanpaGender.push(item);
-
-GANTI JADI:
-        var okK = !kata || item.teksCari.indexOf(kata) !== -1;
-        var stBaris = String(item.raw["Status"] || "").trim() || "__kosong__";
-        var okS = !st || stBaris === st;
-        if (okD && okK && okS) {
-          saringTanpaGender.push(item);
-
-
----------------------------------------------------------------------
-7. EVENT DROPDOWN + RESET + JUDUL TABEL
----------------------------------------------------------------------
-7a. Event saat dropdown Status diganti
-CARI:
-    document.getElementById("filterDivisi").addEventListener("change", function(e) { pilihDivisi(e.target.value); });
-
-GANTI JADI:
-    document.getElementById("filterDivisi").addEventListener("change", function(e) { pilihDivisi(e.target.value); });
-    document.getElementById("filterStatus").addEventListener("change", function() {
-      batasTampil = BATAS_AWAL;
-      tampil();
-    });
-
-7b. Tombol "Total Personel" ikut mereset filter Status
-CARI:
-      document.getElementById("cari").value = "";
-
-GANTI JADI:
-      document.getElementById("cari").value = "";
-      document.getElementById("filterStatus").value = "";
-
-7c. Judul tabel menampilkan status yang dipilih
-CARI:
-      if (divAktif) judul += " • " + divAktif;
-
-GANTI JADI:
-      if (divAktif) judul += " • " + divAktif;
-      var statusAktif = document.getElementById("filterStatus").value;
-      if (statusAktif) judul += " • Status: " + (statusAktif === "__kosong__" ? "Tanpa Status" : statusAktif);
-
-
----------------------------------------------------------------------
-8. KARTU "TOTAL PERSONEL" JANGAN AKTIF SAAT FILTER STATUS DIPAKAI
----------------------------------------------------------------------
-CARI:
-      var tanpaFilterLain = !filterGenderAktif && !divAktif && !document.getElementById("cari").value.trim();
-
-GANTI JADI:
-      var tanpaFilterLain = !filterGenderAktif && !divAktif && !document.getElementById("filterStatus").value && !document.getElementById("cari").value.trim();
-
-
----------------------------------------------------------------------
-9. (OPSIONAL) BADGE WARNA UNTUK ISI KOLOM STATUS
----------------------------------------------------------------------
-CARI (di dalam fungsi formatSel):
-      if (kl.indexOf("alamat") !== -1) {
-
-GANTI JADI (tempel blok ini DI ATAS baris tersebut, baris "if (kl.indexOf("alamat")..." tetap ada):
-      if (kl === "status") {
-        if (!teks) return "-";
-        var sKecil = teks.toLowerCase();
-        var tidakAktif = /non|tidak|resign|keluar|berhenti|cuti/.test(sKecil);
-        var warna = tidakAktif
-          ? "background:#fee2e2;color:#b91c1c;"
-          : (sKecil.indexOf("aktif") !== -1 ? "background:#dcfce7;color:#15803d;" : "background:var(--pill-bg);color:var(--pill-text);");
-        return '<span class="badge-gender" style="' + warna + '">' + aman + '</span>';
-      }
-
-      if (kl.indexOf("alamat") !== -1) {
-
-
-=====================================================================
-SETELAH SELESAI
-1. Commit index.html di GitHub, tunggu Vercel selesai deploy.
-2. Buka web, klik "Refresh Data" sekali.
-3. Pastikan kode GS sudah di-deploy dengan "New version".
-=====================================================================
+  return ContentService
+    .createTextOutput(JSON.stringify(hasil))
+    .setMimeType(ContentService.MimeType.JSON);
+}
