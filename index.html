@@ -260,6 +260,9 @@
     .num-chip.danger {
       background: #dc2626;
     }
+    .num-chip.hijau {
+      background: #16a34a;
+    }
 
     .side-foot {
       margin-top: auto;
@@ -505,7 +508,7 @@
     }
     .btn-mini.utama:hover { opacity: 0.92; color: #fff; }
 
-      #halamanPersonel, #halamanPelanggaran {
+      #halamanPersonel, #halamanPelanggaran, #halamanRekap {
         display: flex;
         flex-direction: column;
         flex: 1 1 auto;
@@ -525,6 +528,8 @@
       display: flex;
       flex-direction: column;
     }
+
+    #panelRekapBulan .box { flex: 0 0 auto; min-height: 0; max-height: none; margin-bottom: 4px; }
 
     table {
       width: 100%;
@@ -859,6 +864,10 @@
           <span class="num-chip danger">2</span>
           <span>Poin Pelanggaran</span>
         </button>
+        <button class="side-menu-btn" id="btnMenuRekapAbsensi" onclick="pindahHalaman('rekap')">
+          <span class="num-chip hijau">3</span>
+          <span>Rekap Absensi</span>
+        </button>
       </div>
 
           <div class="side-foot">
@@ -1026,6 +1035,100 @@
               <button class="btn-mini" id="btnPelRingkas" onclick="ringkasKeAwalPelanggaran()">Ringkas (50 Baris)</button>
             </div>
             <button class="btn-mini" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN REKAP ABSENSI (menu & filter disamakan dengan Data Personel) -->
+      <section id="halamanRekap" style="display:none;">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1>REKAP ABSENSI BM KPDJP</h1>
+              <p id="infoRekap">Memuat data rekap absensi...</p>
+            </div>
+            <span class="jam-pill" id="infoWaktuWIBRekap">WIB: --:--:-- • Mode Otomatis</span>
+          </div>
+          <div class="bar">
+            <input id="cariRekap" type="text" placeholder="Cari nama, NIP, jabatan, atau kata kunci..." />
+            <select id="filterDivisiRekap"><option value="">Semua Divisi</option></select>
+            <select id="filterGenderRekap" onchange="pilihGenderRekap(this.value)">
+              <option value="">Semua Gender</option>
+              <option value="laki">Laki - Laki</option>
+              <option value="perempuan">Perempuan</option>
+            </select>
+            <select id="filterStatusRekap"><option value="">Semua Status</option></select>
+            <button class="act primary" id="btnRefreshRekap" onclick="muatRekap(true)">Refresh Data</button>
+            <button class="act tema" id="btnTemaRekap" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act tema" onclick="logoutDashboard()">Keluar</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi klik" id="kpiRekapSemua" onclick="pilihGenderRekap('')">
+            <div class="k-label">Hasil Filter Aktif</div>
+            <div class="k-row">
+              <span class="k-val" id="valRekapTampil">0</span>
+              <span class="k-hint" title="Klik reset gender ke semua data">Klik reset gender</span>
+            </div>
+          </div>
+          <div class="kpi klik" id="kpiRekapLaki" onclick="toggleGenderRekap('laki')">
+            <div class="k-label">Laki - Laki</div>
+            <div class="k-row">
+              <span class="k-val" id="valRekapLaki">0</span>
+              <span class="k-hint" title="Klik untuk filter Laki - Laki">Klik filter Laki - Laki</span>
+            </div>
+          </div>
+          <div class="kpi klik" id="kpiRekapPerempuan" onclick="toggleGenderRekap('perempuan')">
+            <div class="k-label">Perempuan</div>
+            <div class="k-row">
+              <span class="k-val" id="valRekapPerempuan">0</span>
+              <span class="k-hint" title="Klik untuk filter Perempuan">Klik filter Perempuan</span>
+            </div>
+          </div>
+          <div class="kpi klik" id="kpiRekapTotal" onclick="tampilkanSemuaRekapPer50()">
+            <div class="k-label">Total Personel</div>
+            <div class="k-row">
+              <span class="k-val" id="valRekapTotal">0</span>
+              <span class="k-hint" title="Klik tampilkan semua (per 50 data)">Klik semua (50/hal)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards" id="kartuDivisiRekap"></div>
+
+        <div id="panelRekapBulan" style="display:none;">
+          <div class="table-top">
+            <span style="font-weight:700; font-size:13.5px;">Rekap Per Bulan (Januari – Desember 2027)</span>
+          </div>
+          <div class="box">
+            <table>
+              <thead id="kepalaRekapBulan"></thead>
+              <tbody id="isiRekapBulan"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-top">
+          <span style="font-weight:700; font-size:13.5px;" id="judulTabelRekap">Rekap Absensi</span>
+          <div class="table-actions">
+            <button class="btn-mini" onclick="unduhCSVRekap()">Unduh CSV Hasil Filter</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <table>
+            <thead><tr id="kepalaTabelRekap"></tr></thead>
+            <tbody id="isiTabelRekap"></tbody>
+          </table>
+        </div>
+
+        <div class="footer-bar">
+          <span id="infoBarisRekap">Baris tampil: 0</span>
+          <div class="footer-nav" id="navigasiRekapBawah">
+            <button class="btn-mini utama" id="btnRekapTambah" onclick="muatLebihBanyakRekap()">+50 Baris Lagi</button>
+            <button class="btn-mini" id="btnRekapSemua" onclick="tampilkanSemuaBarisRekap()">Tampilkan Semua</button>
+            <button class="btn-mini" id="btnRekapRingkas" onclick="ringkasKeAwalRekap()">Ringkas (50 Baris)</button>
           </div>
         </div>
       </section>
@@ -2347,13 +2450,13 @@
 
       var labelMode = modeTema === "dark" ? "Mode Gelap" : (modeTema === "light" ? "Mode Terang" : "Mode Otomatis");
       var infoJam = "WIB: " + jamWIB + " • " + labelMode;
-      ["infoWaktuWIBPersonel", "infoWaktuWIBPelanggaran"].forEach(function(id) {
+      ["infoWaktuWIBPersonel", "infoWaktuWIBPelanggaran", "infoWaktuWIBRekap"].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.textContent = infoJam;
       });
 
       var labelTombol = modeTema === "dark" ? "Tema: Gelap" : (modeTema === "light" ? "Tema: Terang" : "Tema: Otomatis WIB");
-      ["btnTemaPersonel", "btnTemaPelanggaran"].forEach(function(id) {
+      ["btnTemaPersonel", "btnTemaPelanggaran", "btnTemaRekap"].forEach(function(id) {
         var b = document.getElementById(id);
         if (b) b.textContent = labelTombol;
       });
@@ -2366,20 +2469,21 @@
     }
 
     function pindahHalaman(hal) {
-      halamanAktif = hal === "pelanggaran" ? "pelanggaran" : "personel";
-      var secP = document.getElementById("halamanPersonel");
-      var secV = document.getElementById("halamanPelanggaran");
-      var btnP = document.getElementById("btnMenuDataPersonel");
-      var btnV = document.getElementById("btnMenuPoinPelanggaran");
+      halamanAktif = hal === "pelanggaran" ? "pelanggaran" : (hal === "rekap" ? "rekap" : "personel");
+      var peta = {
+        personel: ["halamanPersonel", "btnMenuDataPersonel"],
+        pelanggaran: ["halamanPelanggaran", "btnMenuPoinPelanggaran"],
+        rekap: ["halamanRekap", "btnMenuRekapAbsensi"]
+      };
+      Object.keys(peta).forEach(function(k) {
+        var sec = document.getElementById(peta[k][0]);
+        var btn = document.getElementById(peta[k][1]);
+        if (sec) sec.style.display = halamanAktif === k ? "flex" : "none";
+        if (btn) btn.classList.toggle("aktif", halamanAktif === k);
+      });
 
-      if (secP) secP.style.display = halamanAktif === "personel" ? "flex" : "none";
-      if (secV) secV.style.display = halamanAktif === "pelanggaran" ? "flex" : "none";
-      if (btnP) btnP.classList.toggle("aktif", halamanAktif === "personel");
-      if (btnV) btnV.classList.toggle("aktif", halamanAktif === "pelanggaran");
-
-      if (halamanAktif === "pelanggaran") {
-        muatPelanggaran(false);
-      }
+      if (halamanAktif === "pelanggaran") muatPelanggaran(false);
+      if (halamanAktif === "rekap") muatRekap(false);
     }
 
     perbaruiTampilanTema();
@@ -2487,6 +2591,473 @@
         if (!("Status" in semuaData[0])) muat(true);
       }
     })();
+
+    // =====================================================================
+    // ===== REKAP ABSENSI (menu & filter sama dengan Data Personel) =======
+    // =====================================================================
+
+    // >>> ISI BAGIAN INI SESUAI SUMBER DATA REKAP KEHADIRAN 2027 <<<
+    // ID spreadsheet = bagian panjang di URL: docs.google.com/spreadsheets/d/<ID>/edit#gid=<GID>
+    // Spreadsheet harus diatur "Anyone with the link can view".
+    var SPREADSHEET_REKAP_ID = "1CYH79PNQqZFxoOPihFJmGE-CSyrrv_6Hio-MWhkNghk";
+    var GID_REKAP = "627860729";
+    // WAJIB (utama): tempel URL Web App dari rekap_kehadiran.gs (berakhiran /exec).
+    // Jika kosong, dashboard mencoba membaca langsung spreadsheet (hanya berhasil bila sheet publik).
+    var URL_REKAP = "https://script.google.com/macros/s/AKfycbw1bI0KTfUkr_ZYCoQdXj7A_s3zuvZ4L6wg85228bYrOIOMc8x2_ALUCRzcLa0U7ZhT/exec";
+    var CACHE_REKAP_KEY = "cacheRekapAbsensiKpdjp2027_v2";
+    var DURASI_CACHE_REKAP_MS = 10 * 60 * 1000;
+    var bulanRekap = [];
+
+    var BATAS_REKAP_AWAL = 50;
+    var batasRekapTampil = BATAS_REKAP_AWAL;
+    var timerKetikRekap = null;
+    var semuaRekap = [];
+    var rekapIndeks = [];
+    var hasilRekapTerakhir = [];
+    var barisRekapDitampilkan = [];
+    var kolomRekap = [];
+    var filterGenderRekapAktif = "";
+
+    function rekapNilai(r, daftarKunci) {
+      if (!r) return "";
+      var peta = {};
+      Object.keys(r).forEach(function(k) { peta[String(k).trim().toLowerCase()] = r[k]; });
+      for (var i = 0; i < daftarKunci.length; i++) {
+        var v = peta[daftarKunci[i]];
+        if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
+      }
+      return "";
+    }
+
+    function rekapKamusPersonel() {
+      var byNip = {}, byNama = {};
+      (Array.isArray(semuaData) ? semuaData : []).forEach(function(r) {
+        var nip = getNip(r);
+        if (nip && nip !== "-" && nip !== "0") byNip[nip.toLowerCase()] = r;
+        var nm = normalisasiNamaOrang(r["Nama Lengkap (Sesuai KTP)"] || r.Nama || r.nama || "");
+        if (nm) byNama[nm] = r;
+      });
+      return { byNip: byNip, byNama: byNama };
+    }
+
+    function rekapAdaKolom(daftar, nama) {
+      var n = nama.toLowerCase();
+      return daftar.some(function(k) { return String(k).trim().toLowerCase() === n; });
+    }
+
+    function bangunIndeksRekap() {
+      var kamus = rekapKamusPersonel();
+      var headerAsli = [];
+      semuaRekap.forEach(function(r) {
+        Object.keys(r).forEach(function(k) { if (headerAsli.indexOf(k) === -1) headerAsli.push(k); });
+      });
+      kolomRekap = headerAsli.slice();
+      if (!rekapAdaKolom(kolomRekap, "Divisi") && !rekapAdaKolom(kolomRekap, "Devisi")) kolomRekap.push("Divisi");
+      var posDivisi = -1;
+      kolomRekap.forEach(function(k, i) { var l = String(k).toLowerCase(); if (l === "divisi" || l === "devisi") posDivisi = i; });
+      ["Jenis Kelamin", "Status"].forEach(function(k) {
+        if (!rekapAdaKolom(kolomRekap, k)) { kolomRekap.splice(posDivisi + 1, 0, k); posDivisi++; }
+      });
+
+      rekapIndeks = semuaRekap.map(function(asli) {
+        var r = Object.assign({}, asli);
+        var nip = rekapNilai(r, ["nip"]);
+        var nama = rekapNilai(r, ["nama", "nama pegawai", "nama lengkap (sesuai ktp)", "nama lengkap"]);
+        var p = (nip && kamus.byNip[nip.toLowerCase()]) || kamus.byNama[normalisasiNamaOrang(nama)] || null;
+
+        var div = deteksiDivisiDariRow(r);
+        if (!div && p) div = p._divTerdeteksi || deteksiDivisiDariRow(p);
+
+        var gender = rekapNilai(r, ["jenis kelamin", "gender"]);
+        if (!gender && p) gender = String(p["Jenis Kelamin"] || p["jenis kelamin"] || "").trim();
+        var gKecil = String(gender || "").toLowerCase();
+        var isLaki = gKecil.indexOf("laki") !== -1;
+        var isPerempuan = !isLaki && gKecil.indexOf("perempuan") !== -1;
+
+        var status = p ? String(p.Status || "").trim() : "";
+        if (!status) status = rekapNilai(r, ["status"]);
+
+        if (!rekapNilai(r, ["divisi", "devisi"])) r["Divisi"] = div;
+        if (!rekapNilai(r, ["jenis kelamin"])) r["Jenis Kelamin"] = gender;
+        if (!rekapNilai(r, ["status"]) && status) r["Status"] = status;
+
+        var gabungan = [div];
+        kolomRekap.forEach(function(k) {
+          var v = r[k];
+          if (v !== undefined && v !== null && v !== "") gabungan.push(String(v));
+        });
+
+        return {
+          raw: r, div: div, isLaki: isLaki, isPerempuan: isPerempuan,
+          status: status || "__kosong__",
+          teksCari: gabungan.join(" ").toLowerCase()
+        };
+      });
+
+      document.getElementById("kepalaTabelRekap").innerHTML =
+        kolomRekap.map(function(k) { return "<th>" + escapeHtml(k) + "</th>"; }).join("");
+      bangunDivisiRekap();
+      bangunStatusRekap();
+    }
+
+    function prosesDataRekap(raw, labelTambahan, bulan) {
+      semuaRekap = Array.isArray(raw) ? raw : [];
+      if (Array.isArray(bulan)) bulanRekap = bulan;
+      bangunIndeksRekap();
+      renderRekapBulan();
+      tampilRekap(labelTambahan);
+    }
+
+    function angkaPersen(v) {
+      var n = parseFloat(String(v == null ? "" : v).replace("%", "").replace(",", "."));
+      return isNaN(n) ? null : n;
+    }
+
+    function kolomPersenRekap(k) {
+      var l = String(k).trim().toLowerCase();
+      return /^(jan|feb|mar|apr|mei|jun|jul|agu|sep|okt|nov|des)$/.test(l) || l.indexOf("persentase") !== -1;
+    }
+
+    function badgePersen(nilai) {
+      var teks = String(nilai == null ? "" : nilai).trim();
+      var n = angkaPersen(teks);
+      if (!teks || n === null) return "-";
+      var warna = n <= 0 ? "background:var(--pill-bg);color:var(--pill-text);"
+        : (n >= 95 ? "background:#dcfce7;color:#15803d;"
+        : (n >= 85 ? "background:#fef3c7;color:#b45309;" : "background:#fee2e2;color:#b91c1c;"));
+      var tampil = teks.indexOf("%") === -1 ? teks + "%" : teks;
+      return '<span class="badge-gender" style="' + warna + '">' + escapeHtml(tampil) + "</span>";
+    }
+
+    function formatSelRekap(kolom, nilai, no) {
+      if (kolomPersenRekap(kolom)) return badgePersen(nilai);
+      if (String(kolom).trim().toLowerCase().indexOf("nama") === 0) return formatSel("Nama", nilai, no);
+      return formatSel(kolom, nilai, no);
+    }
+
+    function renderRekapBulan() {
+      var panel = document.getElementById("panelRekapBulan");
+      if (!panel) return;
+      if (!bulanRekap.length) { panel.style.display = "none"; return; }
+      var kol = Object.keys(bulanRekap[0]).filter(function(k) { return k.toLowerCase() !== "no."; });
+      document.getElementById("kepalaRekapBulan").innerHTML =
+        "<tr>" + kol.map(function(k) { return "<th>" + escapeHtml(k) + "</th>"; }).join("") + "</tr>";
+      document.getElementById("isiRekapBulan").innerHTML = bulanRekap.map(function(r) {
+        var total = /^total/i.test(String(r["Bulan"] || ""));
+        return "<tr" + (total ? ' style="font-weight:800;"' : "") + ">" + kol.map(function(k) {
+          var isi = kolomPersenRekap(k) ? badgePersen(r[k]) : escapeHtml(r[k] === "" || r[k] == null ? "-" : r[k]);
+          return "<td>" + isi + "</td>";
+        }).join("") + "</tr>";
+      }).join("");
+      panel.style.display = "block";
+    }
+
+    function bangunDivisiRekap() {
+      var hitung = {};
+      rekapIndeks.forEach(function(it) {
+        if (it.div && URUTAN_DIVISI.indexOf(it.div) !== -1) hitung[it.div] = (hitung[it.div] || 0) + 1;
+      });
+      var listDiv = URUTAN_DIVISI.filter(function(d) { return hitung[d] > 0; });
+      var sel = document.getElementById("filterDivisiRekap");
+      var divAktif = sel.value;
+      if (divAktif && listDiv.indexOf(divAktif) === -1) divAktif = "";
+
+      document.getElementById("valRekapTotal").textContent = semuaRekap.length;
+      sel.innerHTML = '<option value="">Semua Divisi</option>' +
+        listDiv.map(function(d) { return '<option value="' + d + '">' + d + ' (' + hitung[d] + ')</option>'; }).join("");
+      sel.value = divAktif;
+
+      document.getElementById("kartuDivisiRekap").innerHTML = listDiv.map(function(d) {
+        var aktifClass = divAktif === d ? " aktif" : "";
+        return '<div class="card' + aktifClass + '" onclick="pilihDivisiRekap(\'' + d.replace(/'/g, "\\'") + '\')"><b>' + d +
+          '</b><div class="card-sub">' + hitung[d] + ' personel</div></div>';
+      }).join("");
+    }
+
+    function bangunStatusRekap() {
+      var sel = document.getElementById("filterStatusRekap");
+      var terpilih = sel.value;
+      var hitung = {};
+      rekapIndeks.forEach(function(it) { hitung[it.status] = (hitung[it.status] || 0) + 1; });
+      var daftar = Object.keys(hitung).sort(function(a, b) {
+        if (a === "__kosong__") return 1;
+        if (b === "__kosong__") return -1;
+        return a.localeCompare(b);
+      });
+      sel.innerHTML = '<option value="">Semua Status</option>' + daftar.map(function(k) {
+        var label = k === "__kosong__" ? "(Tanpa Status)" : k;
+        return '<option value="' + escapeHtml(k) + '">' + escapeHtml(label) + " (" + hitung[k] + ")</option>";
+      }).join("");
+      sel.value = hitung[terpilih] ? terpilih : "";
+    }
+
+    function pilihDivisiRekap(d) {
+      batasRekapTampil = BATAS_REKAP_AWAL;
+      document.getElementById("filterDivisiRekap").value = d;
+      document.querySelectorAll("#kartuDivisiRekap .card").forEach(function(c) {
+        var judul = c.querySelector("b") ? c.querySelector("b").textContent.trim() : "";
+        c.classList.toggle("aktif", Boolean(d) && judul === d);
+      });
+      tampilRekap();
+    }
+
+    function pilihGenderRekap(g) {
+      filterGenderRekapAktif = g || "";
+      document.getElementById("filterGenderRekap").value = filterGenderRekapAktif;
+      batasRekapTampil = BATAS_REKAP_AWAL;
+      tampilRekap();
+    }
+
+    function toggleGenderRekap(g) {
+      if (filterGenderRekapAktif === g) pilihGenderRekap("");
+      else pilihGenderRekap(g);
+    }
+
+    function tampilkanSemuaRekapPer50() {
+      filterGenderRekapAktif = "";
+      document.getElementById("filterGenderRekap").value = "";
+      document.getElementById("filterDivisiRekap").value = "";
+      document.getElementById("filterStatusRekap").value = "";
+      document.getElementById("cariRekap").value = "";
+      document.querySelectorAll("#kartuDivisiRekap .card").forEach(function(c) { c.classList.remove("aktif"); });
+      batasRekapTampil = BATAS_REKAP_AWAL;
+      tampilRekap();
+    }
+
+    function perbaruiStatusRekapUI() {
+      document.getElementById("kpiRekapLaki").classList.toggle("aktif", filterGenderRekapAktif === "laki");
+      document.getElementById("kpiRekapPerempuan").classList.toggle("aktif", filterGenderRekapAktif === "perempuan");
+      document.getElementById("kpiRekapSemua").classList.toggle("aktif", filterGenderRekapAktif === "");
+
+      var div = document.getElementById("filterDivisiRekap").value;
+      var st = document.getElementById("filterStatusRekap").value;
+      var tanpaFilterLain = !filterGenderRekapAktif && !div && !st && !document.getElementById("cariRekap").value.trim();
+      document.getElementById("kpiRekapTotal").classList.toggle("aktif", tanpaFilterLain);
+
+      var judul = "Rekap Absensi";
+      if (div) judul += " • " + div;
+      if (filterGenderRekapAktif === "laki") judul += " • Laki - Laki";
+      else if (filterGenderRekapAktif === "perempuan") judul += " • Perempuan";
+      if (st) judul += " • Status: " + (st === "__kosong__" ? "Tanpa Status" : st);
+      document.getElementById("judulTabelRekap").textContent = judul;
+    }
+
+    function tampilRekap(labelTambahan) {
+      var kata = document.getElementById("cariRekap").value.toLowerCase().trim();
+      var div = document.getElementById("filterDivisiRekap").value;
+      var st = document.getElementById("filterStatusRekap").value;
+
+      var tanpaGender = [], jmlLaki = 0, jmlPerempuan = 0;
+      rekapIndeks.forEach(function(it) {
+        var okD = !div || it.div === div;
+        var okS = !st || it.status === st;
+        var okK = !kata || it.teksCari.indexOf(kata) !== -1;
+        if (okD && okS && okK) {
+          tanpaGender.push(it);
+          if (it.isLaki) jmlLaki++;
+          else if (it.isPerempuan) jmlPerempuan++;
+        }
+      });
+
+      var saringRaw = [];
+      tanpaGender.forEach(function(it) {
+        if (filterGenderRekapAktif === "laki" && !it.isLaki) return;
+        if (filterGenderRekapAktif === "perempuan" && !it.isPerempuan) return;
+        saringRaw.push(it.raw);
+      });
+
+      hasilRekapTerakhir = saringRaw;
+      perbaruiStatusRekapUI();
+
+      var potongan = saringRaw.slice(0, batasRekapTampil);
+      barisRekapDitampilkan = potongan;
+      var suffix = labelTambahan ? " " + labelTambahan : "";
+      var labelGender = filterGenderRekapAktif === "laki" ? " [Laki - Laki]" : (filterGenderRekapAktif === "perempuan" ? " [Perempuan]" : "");
+
+      document.getElementById("infoRekap").textContent =
+        "Menampilkan " + potongan.length + " dari " + saringRaw.length + " data cocok" + labelGender +
+        " (" + semuaRekap.length + " total personel)" + suffix;
+      document.getElementById("valRekapTampil").textContent = saringRaw.length;
+      document.getElementById("valRekapLaki").textContent = jmlLaki;
+      document.getElementById("valRekapPerempuan").textContent = jmlPerempuan;
+      document.getElementById("valRekapTotal").textContent = semuaRekap.length;
+      document.getElementById("infoBarisRekap").textContent = "Baris tampil: " + potongan.length + " dari " + saringRaw.length;
+
+      var masihAda = potongan.length < saringRaw.length;
+      document.getElementById("navigasiRekapBawah").style.display = saringRaw.length > BATAS_REKAP_AWAL ? "flex" : "none";
+      document.getElementById("btnRekapTambah").style.display = masihAda ? "inline-block" : "none";
+      document.getElementById("btnRekapSemua").style.display = masihAda ? "inline-block" : "none";
+      document.getElementById("btnRekapRingkas").style.display = potongan.length > BATAS_REKAP_AWAL ? "inline-block" : "none";
+
+      var html = potongan.map(function(r, p) {
+        var tds = kolomRekap.map(function(k) {
+          return "<td>" + formatSelRekap(k, r[k], p + 1) + "</td>";
+        }).join("");
+        return '<tr class="data-row" data-rekap-idx="' + p + '">' + tds + "</tr>";
+      }).join("");
+      if (!potongan.length) {
+        html = "<tr><td colspan='" + Math.max(kolomRekap.length, 1) +
+          "' style='text-align:center; padding:18px; color:var(--muted);'>Tidak ada data rekap absensi yang cocok.</td></tr>";
+      }
+      document.getElementById("isiTabelRekap").innerHTML = html;
+    }
+
+    function muatLebihBanyakRekap() { batasRekapTampil += 50; tampilRekap(); }
+    function tampilkanSemuaBarisRekap() { batasRekapTampil = hasilRekapTerakhir.length || semuaRekap.length; tampilRekap(); }
+    function ringkasKeAwalRekap() { batasRekapTampil = BATAS_REKAP_AWAL; tampilRekap(); }
+
+    function unduhCSVRekap() {
+      if (!hasilRekapTerakhir.length) { alert("Tidak ada data rekap absensi untuk diunduh."); return; }
+      var sep = ";";
+      var baris = [kolomRekap.map(function(k) { return '"' + String(k).replace(/"/g, '""') + '"'; }).join(sep)];
+      hasilRekapTerakhir.forEach(function(r) {
+        baris.push(kolomRekap.map(function(k) {
+          return '"' + String(r[k] || "").replace(/[\r\n]+/g, " ").replace(/"/g, '""') + '"';
+        }).join(sep));
+      });
+      var blob = new Blob(["\uFEFF" + baris.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "rekap-absensi-bm-kpdjp.csv";
+      link.click();
+    }
+
+    function ambilRekapViaGviz() {
+      var urlCsv = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_REKAP_ID +
+        "/gviz/tq?tqx=out:csv&gid=" + GID_REKAP + "&t=" + Date.now();
+      return fetch(urlCsv, { redirect: "follow" })
+        .then(function(res) {
+          if (!res.ok) throw new Error("GViz HTTP " + res.status);
+          return res.text();
+        })
+        .then(function(csvText) {
+          var cek = (csvText || "").trim().toLowerCase();
+          if (!cek || cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) {
+            throw new Error("Spreadsheet belum dapat dibaca publik.");
+          }
+          var matriks = parseCsvBaris(csvText);
+          var idxHeader = -1;
+          for (var r = 0; r < matriks.length; r++) {
+            var low = matriks[r].map(function(c) { return String(c || "").trim().toLowerCase(); });
+            var adaNama = low.some(function(c) { return c.indexOf("nama") === 0; });
+            var adaId = low.indexOf("nip") !== -1 || low.indexOf("no") !== -1 || low.indexOf("nomor") !== -1;
+            if (adaNama && adaId) { idxHeader = r; break; }
+          }
+          if (idxHeader === -1) return [];
+
+          var pakai = {};
+          var headers = matriks[idxHeader].map(function(h) {
+            var nama = String(h || "").trim();
+            if (!nama) return "";
+            pakai[nama] = (pakai[nama] || 0) + 1;
+            return pakai[nama] > 1 ? nama + " (" + pakai[nama] + ")" : nama;
+          });
+
+          var daftar = [];
+          for (var i = idxHeader + 1; i < matriks.length; i++) {
+            var row = matriks[i], obj = {};
+            for (var c = 0; c < headers.length; c++) {
+              if (headers[c]) obj[headers[c]] = String(row[c] == null ? "" : row[c]).trim();
+            }
+            var nama = rekapNilai(obj, ["nama", "nama pegawai", "nama lengkap (sesuai ktp)", "nama lengkap"]);
+            var low = nama.toLowerCase();
+            if (!nama || low === "total" || low === "jumlah" || low.indexOf("grand total") === 0) continue;
+            daftar.push(obj);
+          }
+          return daftar;
+        });
+    }
+
+    async function muatRekap(paksaSegar) {
+      var btn = document.getElementById("btnRefreshRekap");
+      if (!paksaSegar) {
+        try {
+          var rawCache = localStorage.getItem(CACHE_REKAP_KEY);
+          if (rawCache) {
+            var parsed = JSON.parse(rawCache);
+            if (parsed && Array.isArray(parsed.data) && parsed.data.length && (Date.now() - (parsed.ts || 0)) < DURASI_CACHE_REKAP_MS) {
+              prosesDataRekap(parsed.data, "(dari cache)", parsed.bulan || []);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      var adaSpreadsheet = String(SPREADSHEET_REKAP_ID).indexOf("ISI_") !== 0;
+      if (!URL_REKAP && !adaSpreadsheet) {
+        document.getElementById("infoRekap").textContent =
+          "Sumber data rekap absensi belum diatur. Isi URL_REKAP (Web App) pada kode.";
+        prosesDataRekap([], "", []);
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      document.getElementById("infoRekap").textContent = "Memuat data rekap absensi terbaru...";
+
+      var raw = [], bulan = [];
+      var sumber = "(data terbaru)";
+      var pesanError = "";
+
+      if (URL_REKAP) {
+        try {
+          var res = await fetchDenganBatasWaktu(URL_REKAP, 20000);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          var json = await res.json();
+          if (json && json.status === "error") throw new Error(json.error || "Kesalahan Apps Script");
+          raw = Array.isArray(json) ? json : (Array.isArray(json && json.data) ? json.data : []);
+          bulan = Array.isArray(json && json.rekapBulan) ? json.rekapBulan : [];
+        } catch (e) { raw = []; bulan = []; pesanError = String(e && e.message ? e.message : e); }
+      }
+      if (!raw.length && adaSpreadsheet) {
+        try { raw = await ambilRekapViaGviz(); sumber = "(via spreadsheet)"; } catch (e) { raw = []; }
+      }
+
+      if (raw.length) {
+        try { localStorage.setItem(CACHE_REKAP_KEY, JSON.stringify({ ts: Date.now(), data: raw, bulan: bulan })); } catch (e) {}
+        prosesDataRekap(raw, sumber, bulan);
+      } else {
+        prosesDataRekap([], "", []);
+        document.getElementById("infoRekap").textContent =
+          "Data rekap absensi belum terbaca" + (pesanError ? " (" + pesanError + ")" : "") +
+          ". Periksa URL_REKAP dan pastikan Web App di-deploy: Execute as Me, akses Anyone.";
+      }
+      if (btn) btn.disabled = false;
+    }
+
+    // Klik baris -> detail (modal yang sama dengan halaman lain)
+    document.getElementById("isiTabelRekap").addEventListener("click", function(e) {
+      var tr = e.target.closest("tr.data-row[data-rekap-idx]");
+      if (!tr) return;
+      var r = barisRekapDitampilkan[parseInt(tr.getAttribute("data-rekap-idx"), 10)];
+      if (!r) return;
+      dataModalAktif = null;
+      document.getElementById("modalJudul").textContent =
+        rekapNilai(r, ["nama", "nama pegawai", "nama lengkap (sesuai ktp)", "nama lengkap"]) || "Detail Rekap Absensi";
+      document.getElementById("detailIsi").innerHTML = kolomRekap.map(function(k) {
+        return "<p style='margin:6px 0;'><b>" + escapeHtml(k) + ":</b> " + escapeHtml(r[k] || "-") + "</p>";
+      }).join("");
+      document.getElementById("modalAksiPersonel").style.display = "none";
+      document.getElementById("modalAksiUmum").style.display = "flex";
+      document.getElementById("modal").classList.add("aktif");
+    });
+
+    document.getElementById("cariRekap").addEventListener("input", function() {
+      batasRekapTampil = BATAS_REKAP_AWAL;
+      clearTimeout(timerKetikRekap);
+      timerKetikRekap = setTimeout(tampilRekap, 120);
+    });
+    document.getElementById("filterDivisiRekap").addEventListener("change", function(e) { pilihDivisiRekap(e.target.value); });
+    document.getElementById("filterStatusRekap").addEventListener("change", function() {
+      batasRekapTampil = BATAS_REKAP_AWAL;
+      tampilRekap();
+    });
+
+    // Bila data personel (sumber Gender/Status/Divisi) tiba/disegarkan, susun ulang rekap
+    var prosesDataArraySebelumRekap = prosesDataArray;
+    prosesDataArray = function(raw, label) {
+      prosesDataArraySebelumRekap(raw, label);
+      if (semuaRekap.length) { bangunIndeksRekap(); tampilRekap(); }
+    };
   </script>
 </body>
 </html>
