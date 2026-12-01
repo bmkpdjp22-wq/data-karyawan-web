@@ -1,902 +1,380 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitoring Poin Pelanggaran - BM KPDJP 2026</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #0f4c81;
-      --primary-hover: #0b3961;
-      --secondary-bg: #f1f5f9;
-      --secondary-hover: #e2e8f0;
-      --danger-bg: #fef2f2;
-      --danger-text: #991b1b;
-      --danger-border: #fecaca;
-      --badge-sp-bg: #fee2e2;
-      --badge-sp-text: #991b1b;
-      --badge-warn-bg: #fef3c7;
-      --badge-warn-text: #92400e;
-      --badge-ok-bg: #e0f2fe;
-      --badge-ok-text: #075985;
-      --radius: 8px;
-      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1520px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .topbar-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding-top: 14px;
-      padding-bottom: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-badge {
-      background: var(--primary);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.5px;
-      padding: 10px 12px;
-      border-radius: var(--radius);
-    }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    .brand p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .status-pill {
-      font-size: 0.8rem;
-      color: var(--muted);
-      background: var(--secondary-bg);
-      padding: 6px 12px;
-      border-radius: var(--radius);
-    }
-
-    .btn {
-      border: 1px solid transparent;
-      border-radius: var(--radius);
-      padding: 9px 15px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--secondary-bg);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: var(--secondary-hover);
-    }
-
-    .main-content {
-      padding-top: 22px;
-      padding-bottom: 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .kpi-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .kpi-value {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
-
-    .filter-panel {
-      padding: 16px 18px;
-    }
-
-    .filter-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 12px;
-      align-items: end;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      font-size: 0.9rem;
-      color: var(--text);
-      background: #ffffff;
-    }
-
-    .field input:focus,
-    .field select:focus {
-      outline: 2px solid rgba(15, 76, 129, 0.2);
-      border-color: var(--primary);
-    }
-
-    .alert {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: var(--radius);
-      font-size: 0.86rem;
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border: 1px solid var(--danger-border);
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .table-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .table-header h2 {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .result-count {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .table-responsive {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      min-width: 1180px;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-
-    th,
-    td {
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-
-    th {
-      background: #f8fafc;
-      font-weight: 700;
-      color: #334155;
-      line-height: 1.25;
-      vertical-align: middle;
-    }
-
-    tbody tr:hover {
-      background: #f8fafc;
-    }
-
-    .col-no {
-      width: 46px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .col-kp {
-      width: 62px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .col-nip {
-      width: 84px;
-      white-space: nowrap;
-    }
-
-    .col-nama {
-      min-width: 145px;
-      max-width: 190px;
-    }
-
-    .col-jabatan {
-      min-width: 120px;
-      max-width: 165px;
-    }
-
-    .col-divisi {
-      min-width: 115px;
-      max-width: 155px;
-    }
-
-    .col-tanggal {
-      width: 112px;
-      white-space: nowrap;
-    }
-
-    .col-jenis {
-      min-width: 310px;
-      width: 28%;
-      white-space: normal;
-      word-break: break-word;
-      line-height: 1.45;
-    }
-
-    .col-poin {
-      width: 72px;
-      min-width: 68px;
-      max-width: 82px;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      line-height: 1.2;
-    }
-
-    .col-ket {
-      min-width: 110px;
-      max-width: 160px;
-      white-space: normal;
-      word-break: break-word;
-    }
-
-    .col-status {
-      width: 96px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .poin-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 28px;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: var(--radius);
-      font-weight: 700;
-      font-size: 0.82rem;
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .poin-pill.zero {
-      background: #f1f5f9;
-      color: #64748b;
-    }
-
-    .empty-cell {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--muted);
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: var(--radius);
-      font-size: 0.75rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .badge-sp {
-      background: var(--badge-sp-bg);
-      color: var(--badge-sp-text);
-    }
-
-    .badge-warn {
-      background: var(--badge-warn-bg);
-      color: var(--badge-warn-text);
-    }
-
-    .badge-ok {
-      background: var(--badge-ok-bg);
-      color: var(--badge-ok-text);
-    }
-
-    @media (max-width: 900px) {
-      .filter-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-badge">KPDJP</div>
-        <div>
-          <h1>Monitoring Poin Pelanggaran</h1>
-          <p>Building Management KPDJP &bull; PT Provices Indonesia &bull; Tahun 2026</p>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <span id="lastUpdated" class="status-pill">Siap memuat data</span>
-        <button id="btnRefresh" class="btn btn-primary" type="button">Refresh Data</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container main-content">
-    <section class="kpi-grid" aria-label="Ringkasan Statistik">
-      <div class="kpi-card">
-        <span class="kpi-label">Total Catatan</span>
-        <strong id="kpiTotalCatatan" class="kpi-value">0</strong>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Akumulasi Poin</span>
-        <strong id="kpiTotalPoin" class="kpi-value">0</strong>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Status SP (SP1 - SP3)</span>
-        <strong id="kpiTotalSP" class="kpi-value">0</strong>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Pegawai Terpantau</span>
-        <strong id="kpiTotalPegawai" class="kpi-value">0</strong>
-      </div>
-    </section>
-
-    <section class="card filter-panel">
-      <div class="filter-grid">
-        <div class="field">
-          <label for="searchInput">Cari NIP / Nama / Pelanggaran</label>
-          <input
-            id="searchInput"
-            type="search"
-            placeholder="Ketik nama, NIP, KP (mis. A01), atau jenis pelanggaran..."
-          />
-        </div>
-
-        <div class="field">
-          <label for="divisiFilter">Divisi</label>
-          <select id="divisiFilter">
-            <option value="">Semua Divisi</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="statusFilter">Status / Keterangan</label>
-          <select id="statusFilter">
-            <option value="">Semua Status</option>
-          </select>
-        </div>
-
-        <div class="field field-action">
-          <button id="btnReset" class="btn btn-secondary" type="button">Reset Filter</button>
-        </div>
-      </div>
-
-      <div id="alertBox" class="alert hidden" role="alert"></div>
-    </section>
-
-    <section class="card table-card">
-      <div class="table-header">
-        <h2>Daftar Poin Pelanggaran</h2>
-        <span id="resultCount" class="result-count">Menampilkan 0 data</span>
-      </div>
-
-      <div class="table-responsive">
-        <table id="pelanggaranTable">
-          <thead>
-            <tr>
-              <th class="col-no">No</th>
-              <th class="col-kp">KP</th>
-              <th class="col-nip">NIP</th>
-              <th class="col-nama">Nama</th>
-              <th class="col-jabatan">Jabatan</th>
-              <th class="col-divisi">Divisi</th>
-              <th class="col-tanggal">Tanggal</th>
-              <th class="col-jenis">Jenis Pelanggaran</th>
-              <th class="col-poin">Poin Pelanggaran</th>
-              <th class="col-poin">Total Poin</th>
-              <th class="col-ket">Keterangan</th>
-              <th class="col-status">Status</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody">
-            <tr>
-              <td colspan="12" class="empty-cell">Memuat data dari Google Apps Script...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    // Ganti nilai di bawah ini dengan URL Web App (/exec) dari Google Apps Script Anda
-    const GAS_WEB_APP_URL = "GANTI_DENGAN_URL_WEB_APP_GOOGLE_APPS_SCRIPT_ANDA";
-
-    let allRecords = [];
-
-    const dom = {
-      lastUpdated: document.getElementById("lastUpdated"),
-      btnRefresh: document.getElementById("btnRefresh"),
-      btnReset: document.getElementById("btnReset"),
-      searchInput: document.getElementById("searchInput"),
-      divisiFilter: document.getElementById("divisiFilter"),
-      statusFilter: document.getElementById("statusFilter"),
-      alertBox: document.getElementById("alertBox"),
-      resultCount: document.getElementById("resultCount"),
-      tableBody: document.getElementById("tableBody"),
-      kpiTotalCatatan: document.getElementById("kpiTotalCatatan"),
-      kpiTotalPoin: document.getElementById("kpiTotalPoin"),
-      kpiTotalSP: document.getElementById("kpiTotalSP"),
-      kpiTotalPegawai: document.getElementById("kpiTotalPegawai")
-    };
-
-    function showAlert(message) {
-      dom.alertBox.textContent = message;
-      dom.alertBox.classList.remove("hidden");
-    }
-
-    function hideAlert() {
-      dom.alertBox.textContent = "";
-      dom.alertBox.classList.add("hidden");
-    }
-
-    function pickField(obj, keys, fallback = "") {
-      if (!obj || typeof obj !== "object") return fallback;
-      for (const key of keys) {
-        if (obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") {
-          return String(obj[key]).trim();
-        }
-      }
-      return fallback;
-    }
-
-    function toNumber(val, fallback = 0) {
-      if (typeof val === "number") return Number.isNaN(val) ? fallback : val;
-      const cleaned = String(val || "").replace(/[^0-9.-]/g, "");
-      const num = parseFloat(cleaned);
-      return Number.isNaN(num) ? fallback : num;
-    }
-
-    function normalizeRecords(payload) {
-      const rawList = Array.isArray(payload)
-        ? payload
-        : Array.isArray(payload?.data)
-          ? payload.data
-          : Array.isArray(payload?.records)
-            ? payload.records
-            : Array.isArray(payload?.rows)
-              ? payload.rows
-              : [];
-
-      const normalized = rawList.map((item, idx) => {
-        const poinPelanggaran = toNumber(
-          pickField(item, [
-            "poinPelanggaran",
-            "Poin Pelanggaran",
-            "POIN PELANGGARAN",
-            "poin",
-            "Poin"
-          ], "0"),
-          0
-        );
-        const totalPoinRaw = pickField(item, [
-          "totalPoin",
-          "Total Poin",
-          "TOTAL POIN ",
-          "TOTAL POIN"
-        ], "");
-        const totalPoin = totalPoinRaw !== "" ? toNumber(totalPoinRaw, poinPelanggaran) : poinPelanggaran;
-
-        const keterangan = pickField(item, [
-          "keterangan",
-          "Keterangan",
-          "KETERANGAN",
-          "sanksi",
-          "Sanksi"
-        ], "");
-
-        const statusRaw = pickField(
-          item,
-          [
-            "status",
-            "Status",
-            "STATUS",
-            "statusAktif",
-            "STATUS AKTIF/NONAKTIF",
-            "STATUS AKTIF NONAKTIF"
-          ],
-          ""
-        );
-
-        const status = statusRaw || keterangan || (totalPoin >= 5 ? "SP" : "Aktif");
-
-        return {
-          no: pickField(item, ["no", "No", "NO"], String(idx + 1)),
-          kodePelanggaran: pickField(item, [
-            "kodePelanggaran",
-            "Kode Pelanggaran",
-            "KODE PELANGGARAN",
-            "kp",
-            "KP",
-            "kode",
-            "Kode"
-          ], "-"),
-          nip: pickField(item, ["nip", "NIP", "N I P"], "-"),
-          nama: pickField(item, [
-            "nama",
-            "Nama",
-            "NAMA",
-            "namaPegawai",
-            "Nama Pegawai",
-            "namaPekerja",
-            "Nama Pekerja"
-          ], "-"),
-          jabatan: pickField(item, ["jabatan", "Jabatan", "JABATAN"], "-"),
-          divisi: pickField(item, ["divisi", "Divisi", "DIVISI", "devisi", "Devisi"], "-"),
-          tanggalPelanggaran: pickField(
-            item,
-            [
-              "tanggalPelanggaran",
-              "Tanggal Pelanggaran",
-              "TANGGAL PELANGGARAN",
-              "tanggal",
-              "Tanggal"
-            ],
-            "-"
-          ),
-          jenisPelanggaran: pickField(
-            item,
-            [
-              "jenisPelanggaran",
-              "Jenis Pelanggaran",
-              "JENIS PELANGGARAN",
-              "pelanggaran",
-              "uraianPelanggaran",
-              "Uraian Pelanggaran"
-            ],
-            "-"
-          ),
-          poinPelanggaran,
-          totalPoin,
-          keterangan,
-          status
-        };
-      });
-
-      return normalized.filter((r) => {
-        const hasViolationInfo =
-          (r.kodePelanggaran && r.kodePelanggaran !== "-") ||
-          (r.tanggalPelanggaran && r.tanggalPelanggaran !== "-") ||
-          (r.jenisPelanggaran && r.jenisPelanggaran !== "-") ||
-          r.poinPelanggaran > 0 ||
-          r.totalPoin > 0 ||
-          Boolean(r.keterangan);
-        return hasViolationInfo;
-      });
-    }
-
-    function getBadgeClass(text) {
-      const t = String(text || "").toLowerCase();
-      if (t.includes("sp") || t.includes("15") || t.includes("10")) {
-        return "badge badge-sp";
-      }
-      if (t.includes("teguran") || t.includes("peringatan") || t.includes("5")) {
-        return "badge badge-warn";
-      }
-      return "badge badge-ok";
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function populateFilterOptions(records) {
-      const prevDivisi = dom.divisiFilter.value;
-      const prevStatus = dom.statusFilter.value;
-
-      const divisiSet = new Set();
-      const statusSet = new Set();
-
-      records.forEach((r) => {
-        if (r.divisi && r.divisi !== "-") divisiSet.add(r.divisi);
-        if (r.status && r.status !== "-") statusSet.add(r.status);
-      });
-
-      const sortedDivisi = Array.from(divisiSet).sort((a, b) => a.localeCompare(b, "id"));
-      const sortedStatus = Array.from(statusSet).sort((a, b) => a.localeCompare(b, "id"));
-
-      dom.divisiFilter.innerHTML = '<option value="">Semua Divisi</option>';
-      sortedDivisi.forEach((div) => {
-        const opt = document.createElement("option");
-        opt.value = div;
-        opt.textContent = div;
-        dom.divisiFilter.appendChild(opt);
-      });
-
-      dom.statusFilter.innerHTML = '<option value="">Semua Status</option>';
-      sortedStatus.forEach((st) => {
-        const opt = document.createElement("option");
-        opt.value = st;
-        opt.textContent = st;
-        dom.statusFilter.appendChild(opt);
-      });
-
-      if (sortedDivisi.includes(prevDivisi)) dom.divisiFilter.value = prevDivisi;
-      if (sortedStatus.includes(prevStatus)) dom.statusFilter.value = prevStatus;
-    }
-
-    function updateKPI(records) {
-      const totalCatatan = records.length;
-      const totalPoin = records.reduce((sum, r) => sum + (Number(r.poinPelanggaran) || 0), 0);
-      const totalSP = records.filter((r) => {
-        const combined = `${r.keterangan} ${r.status}`.toLowerCase();
-        return combined.includes("sp1") || combined.includes("sp2") || combined.includes("sp3") || combined.includes("sp");
-      }).length;
-
-      const uniquePegawai = new Set(
-        records
-          .map((r) => (r.nip && r.nip !== "-" ? r.nip : r.nama))
-          .filter((id) => id && id !== "-")
-      );
-
-      dom.kpiTotalCatatan.textContent = totalCatatan.toLocaleString("id-ID");
-      dom.kpiTotalPoin.textContent = totalPoin.toLocaleString("id-ID");
-      dom.kpiTotalSP.textContent = totalSP.toLocaleString("id-ID");
-      dom.kpiTotalPegawai.textContent = uniquePegawai.size.toLocaleString("id-ID");
-    }
-
-    function renderPoinPill(val) {
-      const num = Number(val) || 0;
-      const cls = num > 0 ? "poin-pill" : "poin-pill zero";
-      return `<span class="${cls}">${escapeHtml(num)}</span>`;
-    }
-
-    function renderTable(records) {
-      dom.resultCount.textContent = `Menampilkan ${records.length.toLocaleString("id-ID")} data`;
-
-      if (!records.length) {
-        dom.tableBody.innerHTML =
-          '<tr><td colspan="12" class="empty-cell">Tidak ada data pelanggaran yang sesuai dengan filter.</td></tr>';
-        return;
+</div>
+</section>
+
+      <!-- HALAMAN POIN PELANGGARAN (HANYA DATA TERKENA PELANGGARAN DI SHEET ALL, TAMPIL SEMUA) -->
+      <!-- HALAMAN POIN PELANGGARAN (SHEET POIN PELANGGARAN KPDJP 2026) -->
+<section id="halamanPelanggaran" style="display:none;">
+<div class="hero">
+<div class="hero-top">
+<div>
+<h1>POIN PELANGGARAN BM KPDJP</h1>
+              <p id="infoPelanggaran">Memuat seluruh data pelanggaran dari sheet ALL...</p>
+              <p id="infoPelanggaran">Memuat seluruh data pelanggaran dari sheet POIN PELANGGARAN...</p>
+</div>
+<span class="jam-pill" id="infoWaktuWIBPelanggaran">WIB: --:--:-- • Mode Otomatis</span>
+</div>
+@@ -1028,7 +1028,7 @@ <h1>POIN PELANGGARAN BM KPDJP</h1>
+<div class="cards" id="kartuDivisiPelanggaran"></div>
+
+<div class="table-top">
+          <span style="font-weight:700; font-size:13.5px;" id="judulTabelPelanggaran">Daftar Poin Pelanggaran (Sheet ALL)</span>
+          <span style="font-weight:700; font-size:13.5px;" id="judulTabelPelanggaran">Daftar Poin Pelanggaran</span>
+<div class="table-actions">
+<button class="btn-mini" onclick="unduhCSVPelanggaran()">Unduh CSV Hasil Filter</button>
+</div>
+@@ -1303,23 +1303,27 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+];
+
+const URL_DATA = "https://script.google.com/macros/s/AKfycbzKrn6vwNSM5hJGywoYmEXzKwA_rjFKeu9YRQq3lcNdYyO6Z0wIgNC2PYU1DmKNtm7l/exec";
+    const URL_PELANGGARAN = "https://script.google.com/macros/s/AKfycbxsnb6ZUzIpdbmdiGeNaJiasl9nCqAdGcCRO_n5XtDZpReCZ2SZJw-4ZusstYiNB5EX/exec";
+    const SPREADSHEET_PELANGGARAN_ID = "1nVDFew5Ug96BN0j_w7aZ_gA6DiF43IMBwZIzFEWP7Pk";
+    const GID_PELANGGARAN = "642420235";
+    // Ganti URL_PELANGGARAN dengan URL Web App (/exec) dari Code.gs sheet POIN PELANGGARAN yang baru di-deploy
+    const URL_PELANGGARAN = "ISI_URL_WEB_APP_GAS_POIN_PELANGGARAN_BARU";
+    const SPREADSHEET_PELANGGARAN_ID = "1mp5qFE9qHrdBE10tl26hCFV17M97lDdPyYontYdn9BI";
+    const GID_PELANGGARAN = "1713267840";
+const CACHE_KEY = "cachePersonelKpdjp2026_v13_jabatan_divisi";
+    const CACHE_PELANGGARAN_KEY = "cachePelanggaranKpdjp2026_v9";
+    const CACHE_PELANGGARAN_KEY = "cachePelanggaranKpdjp2026_v10_sheet_baru";
+const DURASI_CACHE_MS = 24 * 60 * 60 * 1000;
+
+const KOLOM_PELANGGARAN = [
+"No",
+      "Kode Pelanggaran",
+"NIP",
+"Nama",
+"Jabatan",
+      "Devisi",
+      "Divisi",
+"Tanggal Pelanggaran",
+"Jenis Pelanggaran",
+"Poin Pelanggaran",
+      "Total Poin"
+      "Total Poin",
+      "Keterangan",
+      "Status"
+];
+
+const WARNA_SAMA_TERANG = [
+@@ -1442,17 +1446,20 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+semuaPelanggaran = normalisasiBarisPelanggaran(raw);
+lengkapiNipPelanggaranDariPersonel();
+grupPelanggaranTerbuka = {};
+      pelanggaranIndeks = semuaPelanggaran.map(function(r) {
+        var divNorm = normalisasiNamaDivisi(r["Devisi"], r["Jabatan"]);
+      pelanggaranIndeks = semuaPelanggaran.map(function(r, idxRow) {
+        var divNorm = normalisasiNamaDivisi(r["Divisi"] || r["Devisi"], r["Jabatan"]);
+var gabungan = [divNorm];
+for (var k = 0; k < KOLOM_PELANGGARAN.length; k++) {
+var v = r[KOLOM_PELANGGARAN[k]];
+if (v) gabungan.push(String(v));
+}
+return {
+raw: r,
+          rowOrder: r._rowOrder || (idxRow + 1),
+          timestamp: r._timestamp || parseTanggalPelanggaranMs(r["Tanggal Pelanggaran"]),
+div: divNorm,
+poin: parseAngka(r["Poin Pelanggaran"]),
+          totalPoin: parseAngka(r["Total Poin"]),
+teksCari: gabungan.join(" ").toLowerCase()
+};
+});
+@@ -1490,27 +1497,51 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+if (!petaGrup[kunciGrup]) {
+petaGrup[kunciGrup] = {
+key: kunciGrup,
+              items: [],
+              jumlahPoin: 0
+              entries: [],
+              jumlahPoin: 0,
+              maxTotalSheet: 0,
+              latestTs: 0,
+              latestOrder: 0
+};
+grupList.push(petaGrup[kunciGrup]);
+}
+          petaGrup[kunciGrup].items.push(item.raw);
+          petaGrup[kunciGrup].entries.push(item);
+petaGrup[kunciGrup].jumlahPoin += item.poin;
+          if (item.totalPoin > petaGrup[kunciGrup].maxTotalSheet) {
+            petaGrup[kunciGrup].maxTotalSheet = item.totalPoin;
+          }
+}
+}
+
+      // Urutkan riwayat tiap personel sehingga catatan TERAKHIR DITAMBAHKAN berada di paling atas (index 0)
+      for (var gg = 0; gg < grupList.length; gg++) {
+        var grpSort = grupList[gg];
+        grpSort.entries.sort(function(a, b) {
+          if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
+          return b.rowOrder - a.rowOrder;
+        });
+        grpSort.items = grpSort.entries.map(function(e) { return e.raw; });
+        grpSort.latestTs = grpSort.entries[0].timestamp;
+        grpSort.latestOrder = grpSort.entries[0].rowOrder;
       }
 
-      dom.tableBody.innerHTML = records
-        .map(
-          (r) => `
-          <tr>
-            <td class="col-no">${escapeHtml(r.no)}</td>
-            <td class="col-kp">${escapeHtml(r.kodePelanggaran)}</td>
-            <td class="col-nip">${escapeHtml(r.nip)}</td>
-            <td class="col-nama"><strong>${escapeHtml(r.nama)}</strong></td>
-            <td class="col-jabatan">${escapeHtml(r.jabatan)}</td>
-            <td class="col-divisi">${escapeHtml(r.divisi)}</td>
-            <td class="col-tanggal">${escapeHtml(r.tanggalPelanggaran)}</td>
-            <td class="col-jenis">${escapeHtml(r.jenisPelanggaran)}</td>
-            <td class="col-poin">${renderPoinPill(r.poinPelanggaran)}</td>
-            <td class="col-poin">${renderPoinPill(r.totalPoin)}</td>
-            <td class="col-ket">${escapeHtml(r.keterangan || "-")}</td>
-            <td class="col-status"><span class="${getBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
-          </tr>
-        `
-        )
-        .join("");
-    }
-
-    function applyFilters() {
-      const query = String(dom.searchInput.value || "").trim().toLowerCase();
-      const selectedDivisi = dom.divisiFilter.value;
-      const selectedStatus = dom.statusFilter.value;
-
-      const filtered = allRecords.filter((r) => {
-        if (selectedDivisi && r.divisi !== selectedDivisi) return false;
-        if (selectedStatus && r.status !== selectedStatus) return false;
-
-        if (query) {
-          const hay = [
-            r.no,
-            r.kodePelanggaran,
-            r.nip,
-            r.nama,
-            r.jabatan,
-            r.divisi,
-            r.tanggalPelanggaran,
-            r.jenisPelanggaran,
-            r.keterangan,
-            r.status
-          ]
-            .join(" ")
-            .toLowerCase();
-
-          if (!hay.includes(query)) return false;
-        }
-
-        return true;
+      // Urutkan daftar personel agar yang terakhir mendapatkan poin muncul paling atas
+      grupList.sort(function(a, b) {
+        if (b.latestTs !== a.latestTs) return b.latestTs - a.latestTs;
+        return b.latestOrder - a.latestOrder;
       });
 
-      updateKPI(filtered);
-      renderTable(filtered);
-    }
+hasilPelanggaranTerakhir = tersaring;
 
-    async function loadData() {
-      hideAlert();
+var potonganGrup = grupList.slice(0, batasPelanggaranTampil);
 
-      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("GANTI_DENGAN_URL_WEB_APP")) {
-        dom.tableBody.innerHTML =
-          '<tr><td colspan="12" class="empty-cell">URL Web App Google Apps Script belum diisi pada <code>GAS_WEB_APP_URL</code>.</td></tr>';
-        showAlert("Silakan ganti GAS_WEB_APP_URL di dalam kode dengan URL /exec dari Google Apps Script Anda.");
-        dom.lastUpdated.textContent = "Perlu konfigurasi URL";
-        return;
-      }
+      var judul = "Daftar Poin Pelanggaran (Sheet ALL)";
+      var judul = "Daftar Poin Pelanggaran";
+if (div) judul += " • " + div;
+document.getElementById("judulTabelPelanggaran").textContent = judul;
 
-      dom.btnRefresh.disabled = true;
-      dom.lastUpdated.textContent = "Memuat data...";
-      dom.tableBody.innerHTML =
-        '<tr><td colspan="12" class="empty-cell">Mengambil data terbaru...</td></tr>';
+var suffix = labelTambahan ? " " + labelTambahan : "";
+document.getElementById("infoPelanggaran").textContent =
+        "Menampilkan " + potonganGrup.length + " dari " + grupList.length + " personel (" + tersaring.length + " catatan pelanggaran cocok, " + semuaPelanggaran.length + " total di sheet ALL)" + suffix;
+        "Menampilkan " + potonganGrup.length + " dari " + grupList.length + " personel (" + tersaring.length + " catatan pelanggaran cocok, " + semuaPelanggaran.length + " total catatan)" + suffix;
+
+document.getElementById("valPelTampil").textContent = tersaring.length;
+document.getElementById("valPelTotalPoin").textContent = totalPoin;
+@@ -1533,7 +1564,7 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+if (!potonganGrup.length) {
+barisPelanggaranDitampilkan = [];
+document.getElementById("isiTabelPelanggaran").innerHTML =
+          "<tr><td colspan='" + KOLOM_PELANGGARAN.length + "' style='text-align:center; padding:18px; color:var(--muted);'>Tidak ada data pelanggaran yang cocok pada sheet ALL.</td></tr>";
+          "<tr><td colspan='" + KOLOM_PELANGGARAN.length + "' style='text-align:center; padding:18px; color:var(--muted);'>Tidak ada data pelanggaran yang cocok.</td></tr>";
+return;
+}
+
+@@ -1561,17 +1592,32 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+for (var c = 0; c < kolomPelUrut.length; c++) {
+var col = kolomPelUrut[c];
+var val = utama[col] || "-";
+          if (col === "Total Poin" && (val === "-" || val === "")) {
+            val = String(grp.jumlahPoin);
+          if (col === "Total Poin") {
+            var akumulasiTampil = grp.maxTotalSheet > 0 ? grp.maxTotalSheet : grp.jumlahPoin;
+            val = akumulasiTampil > 0 ? String(akumulasiTampil) : val;
+}
+var aman = escapeHtml(val);
+
+if (col === "No") {
+cells += "<td><span class='cell-nowrap'>" + String(g + 1) + "</span></td>";
+          } else if (col === "Kode Pelanggaran") {
+            cells += "<td>" + (val !== "-" ? '<span class="badge-gender badge-laki">' + aman + "</span>" : "-") + "</td>";
+} else if (col === "Nama") {
+cells += "<td><div class='nama-wrap-dd'><span class='cell-nama' title='" + aman + "'><span class='avatar'>" + inisial(val) + "</span><span class='nama-teks'>" + aman + "</span></span>" + tombolDropdown + "</div></td>";
+} else if (col === "Poin Pelanggaran" || col === "Total Poin") {
+            cells += "<td>" + (val !== "-" ? '<span class="pel-poin-badge">' + aman + "</span>" : "-") + "</td>";
+            cells += "<td>" + (val !== "-" && val !== "0" ? '<span class="pel-poin-badge">' + aman + "</span>" : "-") + "</td>";
+          } else if (col === "Keterangan") {
+            var badgeKet = "-";
+            if (val !== "-") {
+              var kUp = val.toUpperCase();
+              var bgKet = kUp.indexOf("SP3") !== -1 ? "background:#fee2e2;color:#b91c1c;" :
+                          (kUp.indexOf("SP2") !== -1 ? "background:#ffedd5;color:#c2410c;" :
+                          (kUp.indexOf("SP1") !== -1 ? "background:#fef3c7;color:#b45309;" : "background:var(--pill-bg);color:var(--pill-text);"));
+              badgeKet = '<span class="badge-gender" style="' + bgKet + '">' + aman + "</span>";
+            }
+            cells += "<td>" + badgeKet + "</td>";
+          } else if (col === "Status") {
+            cells += "<td>" + formatSel("Status", val, g + 1) + "</td>";
+} else if (col === "Jenis Pelanggaran") {
+var teksJenis = jumlahCatatan > 1 && !terbuka
+? escapeHtml(val) + ' <span style="color:var(--muted); font-size:11px;">(+' + (jumlahCatatan - 1) + ' lainnya)</span>'
+@@ -1598,10 +1644,16 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+var sAman = escapeHtml(sVal);
+if (sCol === "No") {
+subCells += "<td><span class='cell-nowrap'>" + (g + 1) + "." + (s + 1) + "</span></td>";
+              } else if (sCol === "Kode Pelanggaran") {
+                subCells += "<td>" + (sVal !== "-" ? '<span class="badge-gender badge-laki">' + sAman + "</span>" : "-") + "</td>";
+} else if (sCol === "Nama") {
+                subCells += "<td><span style='color:var(--muted); font-size:11px; padding-left:28px;'>↳ Catatan ke-" + (s + 1) + "</span></td>";
+                subCells += "<td><span style='color:var(--muted); font-size:11px; padding-left:28px;'>↳ Riwayat ke-" + (jumlahCatatan - s) + "</span></td>";
+} else if (sCol === "Poin Pelanggaran" || sCol === "Total Poin") {
+                subCells += "<td>" + (sVal !== "-" ? '<span class="pel-poin-badge">' + sAman + "</span>" : "-") + "</td>";
+                subCells += "<td>" + (sVal !== "-" && sVal !== "0" ? '<span class="pel-poin-badge">' + sAman + "</span>" : "-") + "</td>";
+              } else if (sCol === "Keterangan") {
+                subCells += "<td><span class='cell-nowrap'>" + sAman + "</span></td>";
+              } else if (sCol === "Status") {
+                subCells += "<td>" + formatSel("Status", sVal, s + 1) + "</td>";
+} else if (sCol === "Jenis Pelanggaran" || sCol === "Jabatan") {
+subCells += "<td><div class='cell-pendek' title='" + sAman + "'>" + sAman + "</div></td>";
+} else {
+@@ -1672,10 +1724,10 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+for (var c = 0; c < headers.length; c++) {
+if (headers[c]) obj[headers[c]] = String(row[c] ?? "").trim();
+}
+            var namaCek = String(obj["Nama"] || "").trim();
+            var namaCek = String(obj["NAMA"] || obj["Nama"] || "").trim();
+var namaLower = namaCek.toLowerCase();
+if (!namaCek || namaLower === "total" || namaLower === "jumlah" || namaLower.indexOf("grand total") === 0) continue;
+            if (!obj["No"]) obj["No"] = String(listObj.length + 1);
+            if (!obj["No"] && !obj["NO"]) obj["No"] = String(listObj.length + 1);
+listObj.push(obj);
+}
+return listObj;
+@@ -1698,23 +1750,25 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+}
+
+if (btn) btn.disabled = true;
+      document.getElementById("infoPelanggaran").textContent = "Memuat seluruh data pelanggaran dari sheet ALL...";
+      document.getElementById("infoPelanggaran").textContent = "Memuat seluruh data pelanggaran dari sheet POIN PELANGGARAN...";
+
+var raw = [];
+var sumber = "(data terbaru)";
 
       try {
-        const sep = GAS_WEB_APP_URL.includes("?") ? "&" : "?";
-        const url = `${GAS_WEB_APP_URL}${sep}action=pelanggaran&_=${Date.now()}`;
-        const res = await fetch(url, { method: "GET", redirect: "follow" });
-
-        if (!res.ok) {
-          throw new Error(`Respons jaringan gagal (HTTP ${res.status})`);
+        var res = await fetchDenganBatasWaktu(URL_PELANGGARAN, 8000);
+        if (res.ok) {
+          var json = await res.json();
+          if (json && !json.error) raw = ekstrakArrayPelanggaran(json);
         }
-
-        const payload = await res.json();
-        if (payload && payload.ok === false) {
-          throw new Error(payload.error || "Google Apps Script mengembalikan status gagal.");
-        }
-
-        allRecords = normalizeRecords(payload);
-        populateFilterOptions(allRecords);
-        applyFilters();
-
-        const nowText = new Date().toLocaleTimeString("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        });
-        dom.lastUpdated.textContent = `Update: ${nowText}`;
-      } catch (err) {
-        console.error(err);
-        allRecords = [];
-        updateKPI([]);
-        dom.tableBody.innerHTML =
-          '<tr><td colspan="12" class="empty-cell">Gagal memuat data.</td></tr>';
-        showAlert(
-          `Gagal mengambil data dari Google Apps Script: ${err.message || err}. Pastikan deployment Web App diset "Who has access: Anyone" dan URL sudah benar.`
-        );
-        dom.lastUpdated.textContent = "Gagal memuat";
-      } finally {
-        dom.btnRefresh.disabled = false;
+      } catch (e) { raw = []; }
+      if (URL_PELANGGARAN && URL_PELANGGARAN.indexOf("ISI_URL_") !== 0) {
+        try {
+          var res = await fetchDenganBatasWaktu(URL_PELANGGARAN, 9000);
+          if (res.ok) {
+            var json = await res.json();
+            if (json && !json.error && json.status !== "error") raw = ekstrakArrayPelanggaran(json);
+          }
+        } catch (e) { raw = []; }
       }
+
+if (!raw.length) {
+try {
+raw = await ambilPelanggaranViaGviz();
+          sumber = "(via sheet ALL)";
+          sumber = "(via sheet POIN PELANGGARAN)";
+} catch (e) { raw = []; }
+}
+
+@@ -1723,7 +1777,7 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+prosesDataPelanggaran(raw, sumber);
+} else {
+document.getElementById("infoPelanggaran").textContent =
+          "Data pelanggaran belum terbaca. Pastikan spreadsheet diizinkan 'Anyone with the link can view'.";
+          "Data pelanggaran belum terbaca. Pastikan URL_PELANGGARAN sudah diisi atau spreadsheet diatur 'Anyone with the link can view'.";
+prosesDataPelanggaran([], "");
+}
+
+@@ -1747,7 +1801,7 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+var blob = new Blob(["﻿" + barisCsv.join("\n")], { type: "text/csv;charset=utf-8;" });
+var link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+      link.download = "poin-pelanggaran-sheet-all-bm-kpdjp.csv";
+      link.download = "poin-pelanggaran-bm-kpdjp-2026.csv";
+link.click();
+}
+
+@@ -2316,11 +2370,50 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+return "";
+}
+
+    function parseTanggalPelanggaranMs(teks) {
+      var s = String(teks || "").trim();
+      if (!s || s === "-") return 0;
+      var bulanMap = {
+        januari: 0, jan: 0, februari: 1, feb: 1, maret: 2, mar: 2,
+        april: 3, apr: 3, mei: 4, juni: 5, jun: 5, juli: 6, jul: 6,
+        agustus: 7, agu: 7, agt: 7, september: 8, sep: 8, okt: 9, oktober: 9,
+        november: 10, nov: 10, desember: 11, des: 11
+      };
+      var mIndo = s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})/);
+      if (mIndo && bulanMap[mIndo[2].toLowerCase()] !== undefined) {
+        return new Date(parseInt(mIndo[3], 10), bulanMap[mIndo[2].toLowerCase()], parseInt(mIndo[1], 10)).getTime();
+      }
+      var mSlash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (mSlash) {
+        return new Date(parseInt(mSlash[3], 10), parseInt(mSlash[2], 10) - 1, parseInt(mSlash[1], 10)).getTime();
+      }
+      var mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (mIso) {
+        return new Date(parseInt(mIso[1], 10), parseInt(mIso[2], 10) - 1, parseInt(mIso[3], 10)).getTime();
+      }
+      return 0;
     }
 
-    dom.btnRefresh.addEventListener("click", loadData);
-    dom.btnReset.addEventListener("click", () => {
-      dom.searchInput.value = "";
-      dom.divisiFilter.value = "";
-      dom.statusFilter.value = "";
-      applyFilters();
-    });
-    dom.searchInput.addEventListener("input", applyFilters);
-    dom.divisiFilter.addEventListener("change", applyFilters);
-    dom.statusFilter.addEventListener("change", applyFilters);
+function ekstrakArrayPelanggaran(json) {
+if (!json) return [];
+      // Jika dari Code.gs yang baru: prioritaskan json.rows (flat), atau pecah json.data[].riwayat
+      if (Array.isArray(json.rows) && json.rows.length) return json.rows;
+      if (Array.isArray(json.data) && json.data.length && Array.isArray(json.data[0].riwayat)) {
+        var flat = [];
+        json.data.forEach(function(person) {
+          (person.riwayat || []).forEach(function(item) {
+            flat.push(Object.assign({
+              nip: person.nip,
+              nama: person.nama,
+              jabatan: person.jabatan,
+              divisi: person.divisi
+            }, item));
+          });
+        });
+        return flat;
+      }
+if (Array.isArray(json)) return json;
+if (Array.isArray(json.data)) return json.data;
+      if (Array.isArray(json.rows)) return json.rows;
+if (Array.isArray(json.records)) return json.records;
+return [];
+}
+@@ -2329,33 +2422,49 @@ <h3 style="margin-top:0;" id="modalJudul">Detail Data</h3>
+if (!Array.isArray(raw)) return [];
+return raw.map(function(item, idx) {
+var r = item && typeof item === "object" ? item : {};
+        var noVal = String(r["No"] || r["no"] || r["Nomor"] || r["nomor"] || (idx + 1)).trim();
+        var noVal = String(r["NO"] || r["No"] || r["no"] || r["Nomor"] || (idx + 1)).trim();
+        var kodeVal = String(r["KODE PELANGGARAN"] || r["Kode Pelanggaran"] || r["kodePelanggaran"] || r["Kode"] || "").trim();
+var nipVal = String(r["NIP"] || r["nip"] || "").trim();
+        var namaVal = String(r["Nama"] || r["Nama Lengkap (Sesuai KTP)"] || r["Nama Karyawan"] || r["nama"] || "").trim();
+        var jabVal = String(r["Jabatan"] || r["jabatan"] || r["Posisi"] || "").trim();
+        var divRaw = String(r["Devisi"] || r["devisi"] || r["Divisi"] || r["divisi"] || r["Departemen"] || r["Unit"] || "").trim();
+        var namaVal = String(r["NAMA"] || r["Nama"] || r["nama"] || r["Nama Pegawai"] || r["Nama Lengkap (Sesuai KTP)"] || "").trim();
+        var jabVal = String(r["JABATAN"] || r["Jabatan"] || r["jabatan"] || "").trim();
+        var divRaw = String(r["DIVISI"] || r["Divisi"] || r["divisi"] || r["Devisi"] || r["devisi"] || "").trim();
+var divNorm = normalisasiNamaDivisi(divRaw, jabVal);
+var divTampil = divNorm || divRaw || "-";
+        var tglVal = String(r["Tanggal Pelanggaran"] || r["Tanggal"] || r["tanggal"] || "").trim();
+        var jenisVal = String(r["Jenis Pelanggaran"] || r["Pelanggaran"] || r["Keterangan"] || "").trim();
+        var poinVal = String(r["Poin Pelanggaran"] || r["Poin"] || r["poin"] || "0").trim();
+        var totalVal = String(r["Total Poin"] || r["Total"] || r["Akumulasi Poin"] || poinVal || "0").trim();
+        var tglVal = String(r["TANGGAL PELANGGARAN"] || r["Tanggal Pelanggaran"] || r["tanggal"] || r["Tanggal"] || "").trim();
+        var jenisVal = String(r["JENIS PELANGGARAN"] || r["Jenis Pelanggaran"] || r["jenisPelanggaran"] || "").trim();
+        var poinRaw = String(r["POIN PELANGGARAN"] || r["Poin Pelanggaran"] || r["poin"] || "0").trim();
+        var totalRaw = String(r["TOTAL POIN"] || r["TOTAL POIN "] || r["Total Poin"] || r["totalPoin"] || poinRaw || "0").trim();
+        var ketVal = String(r["KETERANGAN"] || r["Keterangan"] || r["keterangan"] || "").trim();
+        var statusVal = String(r["STATUS AKTIF/NONAKTIF"] || r["STATUS\nAKTIF/NONAKTIF"] || r["Status"] || r["status"] || "").trim();
 
-    document.addEventListener("DOMContentLoaded", loadData);
-  </script>
-</body>
-</html>
+        var poinNum = parseAngka(poinRaw);
+        var totalNum = parseAngka(totalRaw);
+
+return {
+"No": noVal,
+          "Kode Pelanggaran": kodeVal || "-",
+"NIP": nipVal || "-",
+"Nama": namaVal,
+"Jabatan": jabVal || "-",
+"Devisi": divTampil,
+"Divisi": divTampil,
+"Tanggal Pelanggaran": tglVal || "-",
+"Jenis Pelanggaran": jenisVal || "-",
+          "Poin Pelanggaran": poinVal,
+          "Total Poin": totalVal
+          "Poin Pelanggaran": poinNum > 0 ? String(poinNum) : "0",
+          "Total Poin": totalNum > 0 ? String(totalNum) : (poinNum > 0 ? String(poinNum) : "0"),
+          "Keterangan": ketVal || "-",
+          "Status": statusVal || "-",
+          "_rowOrder": Number(r.rowIndex) || (idx + 1),
+          "_timestamp": Number(r.timestamp) || parseTanggalPelanggaranMs(tglVal)
+};
+}).filter(function(row) {
+var n = String(row["Nama"] || "").trim().toLowerCase();
+        return n && n !== "nama" && n !== "total" && n !== "jumlah";
+        if (!n || n === "nama" || n === "total" || n === "jumlah") return false;
+        // Abaikan baris master nama di sheet yang belum punya kode & jenis pelanggaran (misal poin 0 tanpa pelanggaran)
+        var adaKode = row["Kode Pelanggaran"] && row["Kode Pelanggaran"] !== "-";
+        var adaJenis = row["Jenis Pelanggaran"] && row["Jenis Pelanggaran"] !== "-";
+        var adaPoin = parseAngka(row["Poin Pelanggaran"]) > 0;
+        return adaKode || adaJenis || adaPoin;
+});
+}
