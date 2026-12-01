@@ -973,13 +973,13 @@
         </div>
       </section>
 
-      <!-- HALAMAN POIN PELANGGARAN (HANYA DATA TERKENA PELANGGARAN DI SHEET ALL, TAMPIL SEMUA) -->
+      <!-- HALAMAN POIN PELANGGARAN (SHEET POIN PELANGGARAN KPDJP 2026) -->
       <section id="halamanPelanggaran" style="display:none;">
         <div class="hero">
           <div class="hero-top">
             <div>
               <h1>POIN PELANGGARAN BM KPDJP</h1>
-              <p id="infoPelanggaran">Memuat seluruh data pelanggaran dari sheet ALL...</p>
+              <p id="infoPelanggaran">Memuat seluruh data pelanggaran dari sheet POIN PELANGGARAN...</p>
             </div>
             <span class="jam-pill" id="infoWaktuWIBPelanggaran">WIB: --:--:-- • Mode Otomatis</span>
           </div>
@@ -1028,7 +1028,7 @@
         <div class="cards" id="kartuDivisiPelanggaran"></div>
 
         <div class="table-top">
-          <span style="font-weight:700; font-size:13.5px;" id="judulTabelPelanggaran">Daftar Poin Pelanggaran (Sheet ALL)</span>
+          <span style="font-weight:700; font-size:13.5px;" id="judulTabelPelanggaran">Daftar Poin Pelanggaran</span>
           <div class="table-actions">
             <button class="btn-mini" onclick="unduhCSVPelanggaran()">Unduh CSV Hasil Filter</button>
           </div>
@@ -1303,23 +1303,27 @@
     ];
 
     const URL_DATA = "https://script.google.com/macros/s/AKfycbzKrn6vwNSM5hJGywoYmEXzKwA_rjFKeu9YRQq3lcNdYyO6Z0wIgNC2PYU1DmKNtm7l/exec";
-    const URL_PELANGGARAN = "https://script.google.com/macros/s/AKfycbxsnb6ZUzIpdbmdiGeNaJiasl9nCqAdGcCRO_n5XtDZpReCZ2SZJw-4ZusstYiNB5EX/exec";
-    const SPREADSHEET_PELANGGARAN_ID = "1nVDFew5Ug96BN0j_w7aZ_gA6DiF43IMBwZIzFEWP7Pk";
-    const GID_PELANGGARAN = "642420235";
+    // Ganti URL_PELANGGARAN dengan URL Web App (/exec) dari Code.gs sheet POIN PELANGGARAN yang baru di-deploy
+    const URL_PELANGGARAN = "ISI_URL_WEB_APP_GAS_POIN_PELANGGARAN_BARU";
+    const SPREADSHEET_PELANGGARAN_ID = "1mp5qFE9qHrdBE10tl26hCFV17M97lDdPyYontYdn9BI";
+    const GID_PELANGGARAN = "1713267840";
     const CACHE_KEY = "cachePersonelKpdjp2026_v13_jabatan_divisi";
-    const CACHE_PELANGGARAN_KEY = "cachePelanggaranKpdjp2026_v9";
+    const CACHE_PELANGGARAN_KEY = "cachePelanggaranKpdjp2026_v10_sheet_baru";
     const DURASI_CACHE_MS = 24 * 60 * 60 * 1000;
 
     const KOLOM_PELANGGARAN = [
       "No",
+      "Kode Pelanggaran",
       "NIP",
       "Nama",
       "Jabatan",
-      "Devisi",
+      "Divisi",
       "Tanggal Pelanggaran",
       "Jenis Pelanggaran",
       "Poin Pelanggaran",
-      "Total Poin"
+      "Total Poin",
+      "Keterangan",
+      "Status"
     ];
 
     const WARNA_SAMA_TERANG = [
@@ -1442,8 +1446,8 @@
       semuaPelanggaran = normalisasiBarisPelanggaran(raw);
       lengkapiNipPelanggaranDariPersonel();
       grupPelanggaranTerbuka = {};
-      pelanggaranIndeks = semuaPelanggaran.map(function(r) {
-        var divNorm = normalisasiNamaDivisi(r["Devisi"], r["Jabatan"]);
+      pelanggaranIndeks = semuaPelanggaran.map(function(r, idxRow) {
+        var divNorm = normalisasiNamaDivisi(r["Divisi"] || r["Devisi"], r["Jabatan"]);
         var gabungan = [divNorm];
         for (var k = 0; k < KOLOM_PELANGGARAN.length; k++) {
           var v = r[KOLOM_PELANGGARAN[k]];
@@ -1451,8 +1455,11 @@
         }
         return {
           raw: r,
+          rowOrder: r._rowOrder || (idxRow + 1),
+          timestamp: r._timestamp || parseTanggalPelanggaranMs(r["Tanggal Pelanggaran"]),
           div: divNorm,
           poin: parseAngka(r["Poin Pelanggaran"]),
+          totalPoin: parseAngka(r["Total Poin"]),
           teksCari: gabungan.join(" ").toLowerCase()
         };
       });
@@ -1490,27 +1497,51 @@
           if (!petaGrup[kunciGrup]) {
             petaGrup[kunciGrup] = {
               key: kunciGrup,
-              items: [],
-              jumlahPoin: 0
+              entries: [],
+              jumlahPoin: 0,
+              maxTotalSheet: 0,
+              latestTs: 0,
+              latestOrder: 0
             };
             grupList.push(petaGrup[kunciGrup]);
           }
-          petaGrup[kunciGrup].items.push(item.raw);
+          petaGrup[kunciGrup].entries.push(item);
           petaGrup[kunciGrup].jumlahPoin += item.poin;
+          if (item.totalPoin > petaGrup[kunciGrup].maxTotalSheet) {
+            petaGrup[kunciGrup].maxTotalSheet = item.totalPoin;
+          }
         }
       }
+
+      // Urutkan riwayat tiap personel sehingga catatan TERAKHIR DITAMBAHKAN berada di paling atas (index 0)
+      for (var gg = 0; gg < grupList.length; gg++) {
+        var grpSort = grupList[gg];
+        grpSort.entries.sort(function(a, b) {
+          if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
+          return b.rowOrder - a.rowOrder;
+        });
+        grpSort.items = grpSort.entries.map(function(e) { return e.raw; });
+        grpSort.latestTs = grpSort.entries[0].timestamp;
+        grpSort.latestOrder = grpSort.entries[0].rowOrder;
+      }
+
+      // Urutkan daftar personel agar yang terakhir mendapatkan poin muncul paling atas
+      grupList.sort(function(a, b) {
+        if (b.latestTs !== a.latestTs) return b.latestTs - a.latestTs;
+        return b.latestOrder - a.latestOrder;
+      });
 
       hasilPelanggaranTerakhir = tersaring;
 
       var potonganGrup = grupList.slice(0, batasPelanggaranTampil);
 
-      var judul = "Daftar Poin Pelanggaran (Sheet ALL)";
+      var judul = "Daftar Poin Pelanggaran";
       if (div) judul += " • " + div;
       document.getElementById("judulTabelPelanggaran").textContent = judul;
 
       var suffix = labelTambahan ? " " + labelTambahan : "";
       document.getElementById("infoPelanggaran").textContent =
-        "Menampilkan " + potonganGrup.length + " dari " + grupList.length + " personel (" + tersaring.length + " catatan pelanggaran cocok, " + semuaPelanggaran.length + " total di sheet ALL)" + suffix;
+        "Menampilkan " + potonganGrup.length + " dari " + grupList.length + " personel (" + tersaring.length + " catatan pelanggaran cocok, " + semuaPelanggaran.length + " total catatan)" + suffix;
 
       document.getElementById("valPelTampil").textContent = tersaring.length;
       document.getElementById("valPelTotalPoin").textContent = totalPoin;
@@ -1533,7 +1564,7 @@
       if (!potonganGrup.length) {
         barisPelanggaranDitampilkan = [];
         document.getElementById("isiTabelPelanggaran").innerHTML =
-          "<tr><td colspan='" + KOLOM_PELANGGARAN.length + "' style='text-align:center; padding:18px; color:var(--muted);'>Tidak ada data pelanggaran yang cocok pada sheet ALL.</td></tr>";
+          "<tr><td colspan='" + KOLOM_PELANGGARAN.length + "' style='text-align:center; padding:18px; color:var(--muted);'>Tidak ada data pelanggaran yang cocok.</td></tr>";
         return;
       }
 
@@ -1561,17 +1592,32 @@
         for (var c = 0; c < kolomPelUrut.length; c++) {
           var col = kolomPelUrut[c];
           var val = utama[col] || "-";
-          if (col === "Total Poin" && (val === "-" || val === "")) {
-            val = String(grp.jumlahPoin);
+          if (col === "Total Poin") {
+            var akumulasiTampil = grp.maxTotalSheet > 0 ? grp.maxTotalSheet : grp.jumlahPoin;
+            val = akumulasiTampil > 0 ? String(akumulasiTampil) : val;
           }
           var aman = escapeHtml(val);
 
           if (col === "No") {
             cells += "<td><span class='cell-nowrap'>" + String(g + 1) + "</span></td>";
+          } else if (col === "Kode Pelanggaran") {
+            cells += "<td>" + (val !== "-" ? '<span class="badge-gender badge-laki">' + aman + "</span>" : "-") + "</td>";
           } else if (col === "Nama") {
             cells += "<td><div class='nama-wrap-dd'><span class='cell-nama' title='" + aman + "'><span class='avatar'>" + inisial(val) + "</span><span class='nama-teks'>" + aman + "</span></span>" + tombolDropdown + "</div></td>";
           } else if (col === "Poin Pelanggaran" || col === "Total Poin") {
-            cells += "<td>" + (val !== "-" ? '<span class="pel-poin-badge">' + aman + "</span>" : "-") + "</td>";
+            cells += "<td>" + (val !== "-" && val !== "0" ? '<span class="pel-poin-badge">' + aman + "</span>" : "-") + "</td>";
+          } else if (col === "Keterangan") {
+            var badgeKet = "-";
+            if (val !== "-") {
+              var kUp = val.toUpperCase();
+              var bgKet = kUp.indexOf("SP3") !== -1 ? "background:#fee2e2;color:#b91c1c;" :
+                          (kUp.indexOf("SP2") !== -1 ? "background:#ffedd5;color:#c2410c;" :
+                          (kUp.indexOf("SP1") !== -1 ? "background:#fef3c7;color:#b45309;" : "background:var(--pill-bg);color:var(--pill-text);"));
+              badgeKet = '<span class="badge-gender" style="' + bgKet + '">' + aman + "</span>";
+            }
+            cells += "<td>" + badgeKet + "</td>";
+          } else if (col === "Status") {
+            cells += "<td>" + formatSel("Status", val, g + 1) + "</td>";
           } else if (col === "Jenis Pelanggaran") {
             var teksJenis = jumlahCatatan > 1 && !terbuka
               ? escapeHtml(val) + ' <span style="color:var(--muted); font-size:11px;">(+' + (jumlahCatatan - 1) + ' lainnya)</span>'
@@ -1598,10 +1644,16 @@
               var sAman = escapeHtml(sVal);
               if (sCol === "No") {
                 subCells += "<td><span class='cell-nowrap'>" + (g + 1) + "." + (s + 1) + "</span></td>";
+              } else if (sCol === "Kode Pelanggaran") {
+                subCells += "<td>" + (sVal !== "-" ? '<span class="badge-gender badge-laki">' + sAman + "</span>" : "-") + "</td>";
               } else if (sCol === "Nama") {
-                subCells += "<td><span style='color:var(--muted); font-size:11px; padding-left:28px;'>↳ Catatan ke-" + (s + 1) + "</span></td>";
+                subCells += "<td><span style='color:var(--muted); font-size:11px; padding-left:28px;'>↳ Riwayat ke-" + (jumlahCatatan - s) + "</span></td>";
               } else if (sCol === "Poin Pelanggaran" || sCol === "Total Poin") {
-                subCells += "<td>" + (sVal !== "-" ? '<span class="pel-poin-badge">' + sAman + "</span>" : "-") + "</td>";
+                subCells += "<td>" + (sVal !== "-" && sVal !== "0" ? '<span class="pel-poin-badge">' + sAman + "</span>" : "-") + "</td>";
+              } else if (sCol === "Keterangan") {
+                subCells += "<td><span class='cell-nowrap'>" + sAman + "</span></td>";
+              } else if (sCol === "Status") {
+                subCells += "<td>" + formatSel("Status", sVal, s + 1) + "</td>";
               } else if (sCol === "Jenis Pelanggaran" || sCol === "Jabatan") {
                 subCells += "<td><div class='cell-pendek' title='" + sAman + "'>" + sAman + "</div></td>";
               } else {
@@ -1672,10 +1724,10 @@
             for (var c = 0; c < headers.length; c++) {
               if (headers[c]) obj[headers[c]] = String(row[c] ?? "").trim();
             }
-            var namaCek = String(obj["Nama"] || "").trim();
+            var namaCek = String(obj["NAMA"] || obj["Nama"] || "").trim();
             var namaLower = namaCek.toLowerCase();
             if (!namaCek || namaLower === "total" || namaLower === "jumlah" || namaLower.indexOf("grand total") === 0) continue;
-            if (!obj["No"]) obj["No"] = String(listObj.length + 1);
+            if (!obj["No"] && !obj["NO"]) obj["No"] = String(listObj.length + 1);
             listObj.push(obj);
           }
           return listObj;
@@ -1698,23 +1750,25 @@
       }
 
       if (btn) btn.disabled = true;
-      document.getElementById("infoPelanggaran").textContent = "Memuat seluruh data pelanggaran dari sheet ALL...";
+      document.getElementById("infoPelanggaran").textContent = "Memuat seluruh data pelanggaran dari sheet POIN PELANGGARAN...";
 
       var raw = [];
       var sumber = "(data terbaru)";
 
-      try {
-        var res = await fetchDenganBatasWaktu(URL_PELANGGARAN, 8000);
-        if (res.ok) {
-          var json = await res.json();
-          if (json && !json.error) raw = ekstrakArrayPelanggaran(json);
-        }
-      } catch (e) { raw = []; }
+      if (URL_PELANGGARAN && URL_PELANGGARAN.indexOf("ISI_URL_") !== 0) {
+        try {
+          var res = await fetchDenganBatasWaktu(URL_PELANGGARAN, 9000);
+          if (res.ok) {
+            var json = await res.json();
+            if (json && !json.error && json.status !== "error") raw = ekstrakArrayPelanggaran(json);
+          }
+        } catch (e) { raw = []; }
+      }
 
       if (!raw.length) {
         try {
           raw = await ambilPelanggaranViaGviz();
-          sumber = "(via sheet ALL)";
+          sumber = "(via sheet POIN PELANGGARAN)";
         } catch (e) { raw = []; }
       }
 
@@ -1723,7 +1777,7 @@
         prosesDataPelanggaran(raw, sumber);
       } else {
         document.getElementById("infoPelanggaran").textContent =
-          "Data pelanggaran belum terbaca. Pastikan spreadsheet diizinkan 'Anyone with the link can view'.";
+          "Data pelanggaran belum terbaca. Pastikan URL_PELANGGARAN sudah diisi atau spreadsheet diatur 'Anyone with the link can view'.";
         prosesDataPelanggaran([], "");
       }
 
@@ -1747,7 +1801,7 @@
       var blob = new Blob(["﻿" + barisCsv.join("\n")], { type: "text/csv;charset=utf-8;" });
       var link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = "poin-pelanggaran-sheet-all-bm-kpdjp.csv";
+      link.download = "poin-pelanggaran-bm-kpdjp-2026.csv";
       link.click();
     }
 
@@ -2316,11 +2370,50 @@
       return "";
     }
 
+    function parseTanggalPelanggaranMs(teks) {
+      var s = String(teks || "").trim();
+      if (!s || s === "-") return 0;
+      var bulanMap = {
+        januari: 0, jan: 0, februari: 1, feb: 1, maret: 2, mar: 2,
+        april: 3, apr: 3, mei: 4, juni: 5, jun: 5, juli: 6, jul: 6,
+        agustus: 7, agu: 7, agt: 7, september: 8, sep: 8, okt: 9, oktober: 9,
+        november: 10, nov: 10, desember: 11, des: 11
+      };
+      var mIndo = s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})/);
+      if (mIndo && bulanMap[mIndo[2].toLowerCase()] !== undefined) {
+        return new Date(parseInt(mIndo[3], 10), bulanMap[mIndo[2].toLowerCase()], parseInt(mIndo[1], 10)).getTime();
+      }
+      var mSlash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (mSlash) {
+        return new Date(parseInt(mSlash[3], 10), parseInt(mSlash[2], 10) - 1, parseInt(mSlash[1], 10)).getTime();
+      }
+      var mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (mIso) {
+        return new Date(parseInt(mIso[1], 10), parseInt(mIso[2], 10) - 1, parseInt(mIso[3], 10)).getTime();
+      }
+      return 0;
+    }
+
     function ekstrakArrayPelanggaran(json) {
       if (!json) return [];
+      // Jika dari Code.gs yang baru: prioritaskan json.rows (flat), atau pecah json.data[].riwayat
+      if (Array.isArray(json.rows) && json.rows.length) return json.rows;
+      if (Array.isArray(json.data) && json.data.length && Array.isArray(json.data[0].riwayat)) {
+        var flat = [];
+        json.data.forEach(function(person) {
+          (person.riwayat || []).forEach(function(item) {
+            flat.push(Object.assign({
+              nip: person.nip,
+              nama: person.nama,
+              jabatan: person.jabatan,
+              divisi: person.divisi
+            }, item));
+          });
+        });
+        return flat;
+      }
       if (Array.isArray(json)) return json;
       if (Array.isArray(json.data)) return json.data;
-      if (Array.isArray(json.rows)) return json.rows;
       if (Array.isArray(json.records)) return json.records;
       return [];
     }
@@ -2329,20 +2422,27 @@
       if (!Array.isArray(raw)) return [];
       return raw.map(function(item, idx) {
         var r = item && typeof item === "object" ? item : {};
-        var noVal = String(r["No"] || r["no"] || r["Nomor"] || r["nomor"] || (idx + 1)).trim();
+        var noVal = String(r["NO"] || r["No"] || r["no"] || r["Nomor"] || (idx + 1)).trim();
+        var kodeVal = String(r["KODE PELANGGARAN"] || r["Kode Pelanggaran"] || r["kodePelanggaran"] || r["Kode"] || "").trim();
         var nipVal = String(r["NIP"] || r["nip"] || "").trim();
-        var namaVal = String(r["Nama"] || r["Nama Lengkap (Sesuai KTP)"] || r["Nama Karyawan"] || r["nama"] || "").trim();
-        var jabVal = String(r["Jabatan"] || r["jabatan"] || r["Posisi"] || "").trim();
-        var divRaw = String(r["Devisi"] || r["devisi"] || r["Divisi"] || r["divisi"] || r["Departemen"] || r["Unit"] || "").trim();
+        var namaVal = String(r["NAMA"] || r["Nama"] || r["nama"] || r["Nama Pegawai"] || r["Nama Lengkap (Sesuai KTP)"] || "").trim();
+        var jabVal = String(r["JABATAN"] || r["Jabatan"] || r["jabatan"] || "").trim();
+        var divRaw = String(r["DIVISI"] || r["Divisi"] || r["divisi"] || r["Devisi"] || r["devisi"] || "").trim();
         var divNorm = normalisasiNamaDivisi(divRaw, jabVal);
         var divTampil = divNorm || divRaw || "-";
-        var tglVal = String(r["Tanggal Pelanggaran"] || r["Tanggal"] || r["tanggal"] || "").trim();
-        var jenisVal = String(r["Jenis Pelanggaran"] || r["Pelanggaran"] || r["Keterangan"] || "").trim();
-        var poinVal = String(r["Poin Pelanggaran"] || r["Poin"] || r["poin"] || "0").trim();
-        var totalVal = String(r["Total Poin"] || r["Total"] || r["Akumulasi Poin"] || poinVal || "0").trim();
+        var tglVal = String(r["TANGGAL PELANGGARAN"] || r["Tanggal Pelanggaran"] || r["tanggal"] || r["Tanggal"] || "").trim();
+        var jenisVal = String(r["JENIS PELANGGARAN"] || r["Jenis Pelanggaran"] || r["jenisPelanggaran"] || "").trim();
+        var poinRaw = String(r["POIN PELANGGARAN"] || r["Poin Pelanggaran"] || r["poin"] || "0").trim();
+        var totalRaw = String(r["TOTAL POIN"] || r["TOTAL POIN "] || r["Total Poin"] || r["totalPoin"] || poinRaw || "0").trim();
+        var ketVal = String(r["KETERANGAN"] || r["Keterangan"] || r["keterangan"] || "").trim();
+        var statusVal = String(r["STATUS AKTIF/NONAKTIF"] || r["STATUS\nAKTIF/NONAKTIF"] || r["Status"] || r["status"] || "").trim();
+
+        var poinNum = parseAngka(poinRaw);
+        var totalNum = parseAngka(totalRaw);
 
         return {
           "No": noVal,
+          "Kode Pelanggaran": kodeVal || "-",
           "NIP": nipVal || "-",
           "Nama": namaVal,
           "Jabatan": jabVal || "-",
@@ -2350,12 +2450,21 @@
           "Divisi": divTampil,
           "Tanggal Pelanggaran": tglVal || "-",
           "Jenis Pelanggaran": jenisVal || "-",
-          "Poin Pelanggaran": poinVal,
-          "Total Poin": totalVal
+          "Poin Pelanggaran": poinNum > 0 ? String(poinNum) : "0",
+          "Total Poin": totalNum > 0 ? String(totalNum) : (poinNum > 0 ? String(poinNum) : "0"),
+          "Keterangan": ketVal || "-",
+          "Status": statusVal || "-",
+          "_rowOrder": Number(r.rowIndex) || (idx + 1),
+          "_timestamp": Number(r.timestamp) || parseTanggalPelanggaranMs(tglVal)
         };
       }).filter(function(row) {
         var n = String(row["Nama"] || "").trim().toLowerCase();
-        return n && n !== "nama" && n !== "total" && n !== "jumlah";
+        if (!n || n === "nama" || n === "total" || n === "jumlah") return false;
+        // Abaikan baris master nama di sheet yang belum punya kode & jenis pelanggaran (misal poin 0 tanpa pelanggaran)
+        var adaKode = row["Kode Pelanggaran"] && row["Kode Pelanggaran"] !== "-";
+        var adaJenis = row["Jenis Pelanggaran"] && row["Jenis Pelanggaran"] !== "-";
+        var adaPoin = parseAngka(row["Poin Pelanggaran"]) > 0;
+        return adaKode || adaJenis || adaPoin;
       });
     }
 
