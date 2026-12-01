@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DASHBOARD BM KPDJP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #eef2f6;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar ramping agar area tabel dan informasi lebih lebar */
+    .sidebar {
+      width: 205px;
+      min-width: 205px;
+      background: linear-gradient(180deg, #0b1120 0%, #172033 100%);
+    }
+
+    /* Kepadatan baris tabel agar 10 nama tampil penuh dalam 1 layar */
+    .table-wrap {
+      max-height: 382px;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+
+    .rekap-table th {
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      background-color: #f8fafc;
+      border-bottom: 2px solid #cbd5e1;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .rekap-table td {
+      padding: 4.5px 8px;
+      font-size: 12px;
+      color: #1e293b;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .rekap-table tbody tr:hover td {
+      background-color: #eff6ff;
+    }
+
+    .editable-val {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 5px;
+      transition: all 0.15s ease;
+    }
+
+    .editable-val:hover {
+      background-color: #dbeafe;
+      outline: 1px dashed #2563eb;
+    }
+
+    body.dark-theme {
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+    body.dark-theme .surface-card {
+      background-color: #1e293b;
+      color: #f1f5f9;
+      border-color: #334155;
+    }
+    body.dark-theme .rekap-table th {
+      background-color: #0f172a;
+      color: #cbd5e1;
+      border-bottom-color: #334155;
+    }
+    body.dark-theme .rekap-table td {
+      color: #e2e8f0;
+      border-bottom-color: #334155;
+    }
+    body.dark-theme .rekap-table tbody tr:hover td {
+      background-color: #273549;
+    }
+  </style>
+</head>
+<body class="flex h-screen text-slate-800">
+
+  <!-- SIDEBAR KIRI -->
+  <aside class="sidebar text-white flex flex-col justify-between p-3 select-none shrink-0">
+    <div>
+      <div class="border-b border-slate-700/80 pb-2.5 mb-3">
+        <div class="text-[12.5px] font-extrabold tracking-wide leading-tight text-white">
+          BUILDING MANAGEMENT KPDJP
+        </div>
+        <div class="text-[10px] text-slate-400 mt-1 leading-snug">
+          Jl. Gatot Subroto No. 40–42, Jakarta Selatan • Kantor Pusat DJP
+        </div>
+      </div>
+
+      <nav class="space-y-1.5">
+        <button onclick="switchTab('personel')" id="tab-personel" class="tab-btn w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+          <span class="bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">1</span>
+          <span>Data Personel</span>
+        </button>
+        <button onclick="switchTab('pelanggaran')" id="tab-pelanggaran" class="tab-btn w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+          <span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">2</span>
+          <span>Poin Pelanggaran</span>
+        </button>
+        <button onclick="switchTab('absensi')" id="tab-absensi" class="tab-btn w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow transition">
+          <span class="bg-blue-800 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">3</span>
+          <span>Rekap Absensi</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="border-t border-slate-700/80 pt-2.5 text-[10px] space-y-1">
+      <div id="syncIndicator" class="flex items-center gap-1.5 text-emerald-400 font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Auto-Update GS Aktif</span>
+      </div>
+      <div class="text-slate-400">Klik nilai sel untuk edit ke GS</div>
+    </div>
+  </aside>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 flex flex-col p-2.5 overflow-hidden w-full">
+
+    <!-- HEADER BANNER -->
+    <header class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e1b4b] text-white rounded-xl px-3.5 py-2.5 shadow mb-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div>
+          <h1 id="judulUtama" class="text-[15px] font-extrabold tracking-wide uppercase">REKAP ABSENSI BM KPDJP</h1>
+          <p id="subJudulUtama" class="text-[11px] text-blue-200">Memuat data...</p>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span id="jamWIB" class="bg-indigo-900/90 border border-indigo-400/30 text-[10.5px] px-2.5 py-1 rounded-full font-medium">
+            WIB: --:--:-- • Mode Otomatis
+          </span>
+          <button onclick="refreshFromServer(true)" class="bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow transition">
+            Refresh Data
+          </button>
+          <button onclick="toggleDarkTheme()" id="btnTema" class="bg-indigo-700 hover:bg-indigo-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg transition">
+            Tema: Otomatis WIB
+          </button>
+          <button onclick="resetAllFilters()" class="bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+        <input type="text" id="cariInput" oninput="applyAllFilters()" placeholder="Cari nama, NIP, jabatan, atau divisi..." class="lg:col-span-2 bg-white text-slate-800 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+
+        <select id="filterBulan" onchange="applyAllFilters()" class="bg-white text-slate-800 text-xs rounded-lg px-2 py-1.5 focus:outline-none">
+          <option value="ALL">Semua Bulan</option>
+          <option value="Januari">Januari</option>
+          <option value="Februari">Februari</option>
+          <option value="Maret">Maret</option>
+          <option value="April">April</option>
+          <option value="Mei">Mei</option>
+          <option value="Juni">Juni</option>
+          <option value="Juli">Juli</option>
+          <option value="Agustus">Agustus</option>
+          <option value="September">September</option>
+          <option value="Oktober">Oktober</option>
+          <option value="November">November</option>
+          <option value="Desember">Desember</option>
+        </select>
+
+        <select id="filterDivisi" onchange="applyAllFilters()" class="bg-white text-slate-800 text-xs rounded-lg px-2 py-1.5 focus:outline-none">
+          <option value="ALL">Semua Divisi</option>
+        </select>
+
+        <select id="filterGender" onchange="applyAllFilters()" class="bg-white text-slate-800 text-xs rounded-lg px-2 py-1.5 focus:outline-none">
+          <option value="ALL">Semua Gender</option>
+          <option value="Laki">Laki-Laki</option>
+          <option value="Perempuan">Perempuan</option>
+        </select>
+
+        <select id="filterStatus" onchange="applyAllFilters()" class="bg-white text-slate-800 text-xs rounded-lg px-2 py-1.5 focus:outline-none">
+          <option value="ALL">Semua Status</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Nonaktif">Nonaktif</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- KARTU RINGKASAN -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
+      <div onclick="resetAllFilters()" class="surface-card cursor-pointer bg-white rounded-lg px-3 py-1.5 border-l-4 border-blue-600 shadow-xs transition">
+        <div class="text-[9.5px] font-bold text-slate-400 uppercase">HASIL FILTER AKTIF</div>
+        <div class="flex items-baseline gap-2">
+          <span id="statAktif" class="text-base font-extrabold">0</span>
+          <span class="text-[10px] text-blue-600">Klik reset filter</span>
+        </div>
+      </div>
+
+      <div onclick="quickGender('Laki')" class="surface-card cursor-pointer bg-white rounded-lg px-3 py-1.5 border-l-4 border-sky-500 shadow-xs transition">
+        <div class="text-[9.5px] font-bold text-slate-400 uppercase">LAKI-LAKI</div>
+        <div class="flex items-baseline gap-2">
+          <span id="statLaki" class="text-base font-extrabold">0</span>
+          <span class="text-[10px] text-slate-400">Klik filter Laki-Laki</span>
+        </div>
+      </div>
+
+      <div onclick="quickGender('Perempuan')" class="surface-card cursor-pointer bg-white rounded-lg px-3 py-1.5 border-l-4 border-pink-500 shadow-xs transition">
+        <div class="text-[9.5px] font-bold text-slate-400 uppercase">PEREMPUAN</div>
+        <div class="flex items-baseline gap-2">
+          <span id="statPerempuan" class="text-base font-extrabold">0</span>
+          <span class="text-[10px] text-slate-400">Klik filter Perempuan</span>
+        </div>
+      </div>
+
+      <div onclick="togglePageSize()" class="surface-card cursor-pointer bg-white rounded-lg px-3 py-1.5 border-l-4 border-emerald-500 shadow-xs transition">
+        <div class="text-[9.5px] font-bold text-slate-400 uppercase">TOTAL PERSONEL</div>
+        <div class="flex items-baseline gap-2">
+          <span id="statTotal" class="text-base font-extrabold">0</span>
+          <span id="labelPerHal" class="text-[10px] text-slate-400">Klik tampil 10/hal</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- KARTU 7 DIVISI -->
+    <section id="divisiGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 mb-2"></section>
+
+    <!-- TABEL DATA -->
+    <section class="surface-card bg-white rounded-xl shadow-xs border border-slate-200 flex-1 flex flex-col overflow-hidden">
+      <div class="px-3 py-1.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 id="judulTabel" class="text-xs font-bold">Rekap Absensi</h2>
+          <span id="sumberBadge" class="text-[10px] text-slate-500"></span>
+        </div>
+
+        <button onclick="unduhCSVPersisTabel()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-[11px] font-semibold px-3 py-1 rounded-lg shadow-2xs transition">
+          Unduh CSV Hasil Filter
+        </button>
+      </div>
+
+      <div class="table-wrap flex-1">
+        <table id="tabelData" class="rekap-table w-full text-left border-collapse">
+          <thead id="theadData"></thead>
+          <tbody id="tbodyData"></tbody>
+        </table>
+      </div>
+
+      <!-- FOOTER PAGINASI -->
+      <div class="px-3 py-1.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+        <div id="infoBaris">Menampilkan 0 - 0 dari 0 data</div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="pindahHalaman(-1)" id="btnPrev" class="px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100 disabled:opacity-40">Sebelumnya</button>
+          <span id="infoHalaman" class="font-semibold px-1">Hal 1 / 1</span>
+          <button onclick="pindahHalaman(1)" id="btnNext" class="px-2 py-0.5 rounded border border-slate-300 hover:bg-slate-100 disabled:opacity-40">Berikutnya</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    // =========================================================================
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec';
+    const CACHE_KEY = 'bm_kpdjp_rekap_2027_cache_v1';
+
+    let semuaData = [];
+    let dataTersaring = [];
+    let daftarKolomAsli = [];
+    let tabAktif = 'absensi';
+    let halamanAktif = 1;
+    let barisPerHalaman = 10; // Default 10 nama agar muat penuh dalam 1 layar
+
+    const ALIAS_BULAN = {
+      Januari: ['jan', 'januari'],
+      Februari: ['feb', 'februari'],
+      Maret: ['mar', 'maret'],
+      April: ['apr', 'april'],
+      Mei: ['mei'],
+      Juni: ['jun', 'juni'],
+      Juli: ['jul', 'juli'],
+      Agustus: ['agu', 'agustus', 'ags'],
+      September: ['sep', 'september'],
+      Oktober: ['okt', 'oktober'],
+      November: ['nov', 'november'],
+      Desember: ['des', 'desember']
+    };
+
+    // Jam WIB Real-Time
+    function updateClock() {
+      const now = new Date();
+      const jam = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour12: false });
+      document.getElementById('jamWIB').textContent = `WIB: ${jam} • Mode Otomatis`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleDarkTheme() {
+      document.body.classList.toggle('dark-theme');
+    }
+
+    function setSyncIndicator(text, status = 'ok') {
+      const el = document.getElementById('syncIndicator');
+      if (status === 'saving') {
+        el.className = 'flex items-center gap-1.5 text-amber-400 font-semibold';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>${text}</span>`;
+      } else if (status === 'error') {
+        el.className = 'flex items-center gap-1.5 text-red-400 font-semibold';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span><span>${text}</span>`;
+      } else {
+        el.className = 'flex items-center gap-1.5 text-emerald-400 font-semibold';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${text}</span>`;
+      }
+    }
+
+    // Muat data dari cache lalu sinkronkan dengan Google Sheets
+    async function initApp() {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+            terapkanPayloadData(parsed.data, true);
+          }
+        } catch (e) {}
+      }
+      await refreshFromServer(false);
+    }
+
+    async function refreshFromServer(forceManual) {
+      setSyncIndicator('Menyinkronkan GS...', 'saving');
+      try {
+        const bulanParam = document.getElementById('filterBulan')?.value || 'ALL';
+        const url = bulanParam !== 'ALL'
+          ? `${GAS_WEB_APP_URL}?bulan=${encodeURIComponent(bulanParam)}&_t=${Date.now()}`
+          : `${GAS_WEB_APP_URL}?_t=${Date.now()}`;
+
+        const resp = await fetch(url);
+        const json = await resp.json();
+
+        if (json.status !== 'ok' || !Array.isArray(json.data)) {
+          throw new Error(json.error || 'Format respons tidak valid');
+        }
+
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          timestamp: Date.now(),
+          data: json.data
+        }));
+
+        terapkanPayloadData(json.data, false);
+        setSyncIndicator('Auto-Update GS Aktif', 'ok');
+      } catch (err) {
+        console.error(err);
+        setSyncIndicator('Gagal sinkron GS', 'error');
+        if (forceManual) {
+          alert('Gagal memuat data dari Google Sheets: ' + err.message);
+        }
+      }
+    }
+
+    function terapkanPayloadData(rows, dariCache) {
+      semuaData = rows;
+      daftarKolomAsli = rows.length > 0 ? Object.keys(rows[0]) : [];
+      document.getElementById('sumberBadge').textContent = dariCache ? '(dari cache)' : '(tersinkron GS)';
+      bangunFilterDivisi();
+      applyAllFilters();
+    }
+
+    function bangunFilterDivisi() {
+      const hitung = {};
+      semuaData.forEach(item => {
+        const div = String(item['Divisi'] || item['DIVISI'] || 'Lainnya').trim();
+        hitung[div] = (hitung[div] || 0) + 1;
+      });
+
+      const select = document.getElementById('filterDivisi');
+      const nilaiSebelumnya = select.value;
+      select.innerHTML = '<option value="ALL">Semua Divisi</option>';
+
+      Object.keys(hitung).sort().forEach(div => {
+        const opt = document.createElement('option');
+        opt.value = div;
+        opt.textContent = div;
+        select.appendChild(opt);
+      });
+
+      if (hitung[nilaiSebelumnya]) select.value = nilaiSebelumnya;
+
+      const urutanDivisi = [
+        'Management Office', 'Engineering', 'Security',
+        'Housekeeping', 'Banquet', 'Driver', 'Receptionist'
+      ];
+      const divisiTampil = [
+        ...urutanDivisi.filter(d => hitung[d] !== undefined),
+        ...Object.keys(hitung).filter(d => !urutanDivisi.includes(d))
+      ].slice(0, 7);
+
+      const grid = document.getElementById('divisiGrid');
+      grid.innerHTML = divisiTampil.map(div => `
+        <div onclick="pilihDivisiKartu('${div.replace(/'/g, "\\'")}')" class="surface-card cursor-pointer bg-white rounded-lg px-2.5 py-1.5 border-l-4 border-indigo-600 shadow-2xs hover:bg-indigo-50/50 transition">
+          <div class="text-[11px] font-bold truncate" title="${div}">${div}</div>
+          <div class="text-[10px] text-slate-500">${hitung[div] || 0} personel</div>
+        </div>
+      `).join('');
+    }
+
+    function pilihDivisiKartu(divName) {
+      const sel = document.getElementById('filterDivisi');
+      sel.value = sel.value === divName ? 'ALL' : divName;
+      applyAllFilters();
+    }
+
+    function quickGender(gender) {
+      const sel = document.getElementById('filterGender');
+      sel.value = sel.value === gender ? 'ALL' : gender;
+      applyAllFilters();
+    }
+
+    function togglePageSize() {
+      barisPerHalaman = barisPerHalaman === 10 ? 50 : 10;
+      document.getElementById('labelPerHal').textContent = `Klik tampil ${barisPerHalaman === 10 ? 50 : 10}/hal`;
+      halamanAktif = 1;
+      renderTable();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('cariInput').value = '';
+      document.getElementById('filterBulan').value = 'ALL';
+      document.getElementById('filterDivisi').value = 'ALL';
+      document.getElementById('filterGender').value = 'ALL';
+      document.getElementById('filterStatus').value = 'ALL';
+      applyAllFilters();
+    }
+
+    function switchTab(tab) {
+      tabAktif = tab;
+      halamanAktif = 1;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition';
+      });
+      document.getElementById(`tab-${tab}`).className =
+        'tab-btn w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow transition';
+
+      const mapJudul = {
+        personel: ['DATA PERSONEL BM KPDJP', 'Data Personel'],
+        pelanggaran: ['POIN PELANGGARAN BM KPDJP', 'Poin Pelanggaran'],
+        absensi: ['REKAP ABSENSI BM KPDJP', 'Rekap Absensi']
+      };
+      document.getElementById('judulUtama').textContent = mapJudul[tab][0];
+      document.getElementById('judulTabel').textContent = mapJudul[tab][1];
+      renderTable();
+    }
+
+    function applyAllFilters() {
+      const kataKunci = document.getElementById('cariInput').value.toLowerCase().trim();
+      const divisi = document.getElementById('filterDivisi').value;
+      const gender = document.getElementById('filterGender').value;
+      const status = document.getElementById('filterStatus').value;
+
+      dataTersaring = semuaData.filter(row => {
+        const nip = String(row['NIP'] || row['nip'] || '').toLowerCase();
+        const nama = String(row['Nama Pegawai'] || row['Nama'] || '').toLowerCase();
+        const jab = String(row['Jabatan'] || '').toLowerCase();
+        const div = String(row['Divisi'] || '');
+        const jk = String(row['Jenis Kelamin'] || '').toLowerCase();
+        const st = String(row['Status'] || '').toLowerCase();
+
+        const cocokCari = !kataKunci ||
+          nip.includes(kataKunci) ||
+          nama.includes(kataKunci) ||
+          jab.includes(kataKunci) ||
+          div.toLowerCase().includes(kataKunci);
+
+        const cocokDivisi = divisi === 'ALL' || div === divisi;
+        const cocokGender = gender === 'ALL' || jk.includes(gender.toLowerCase());
+        const cocokStatus = status === 'ALL' || st === status.toLowerCase();
+
+        return cocokCari && cocokDivisi && cocokGender && cocokStatus;
+      });
+
+      halamanAktif = 1;
+      updateStatistik();
+      renderTable();
+    }
+
+    function updateStatistik() {
+      let laki = 0;
+      let perempuan = 0;
+      dataTersaring.forEach(r => {
+        const jk = String(r['Jenis Kelamin'] || '').toLowerCase();
+        if (jk.includes('laki')) laki++;
+        else if (jk.includes('perempuan')) perempuan++;
+      });
+
+      document.getElementById('statAktif').textContent = dataTersaring.length;
+      document.getElementById('statLaki').textContent = laki;
+      document.getElementById('statPerempuan').textContent = perempuan;
+      document.getElementById('statTotal').textContent = semuaData.length;
+
+      const tampilSaatIni = Math.min(barisPerHalaman, dataTersaring.length);
+      document.getElementById('subJudulUtama').textContent =
+        `Menampilkan ${tampilSaatIni} dari ${dataTersaring.length} data cocok (${semuaData.length} total personel)`;
+    }
+
+    // Menentukan susunan kolom dengan "No" tepat di sebelah kiri "NIP"
+    function getKolomAktif() {
+      const bulanDipilih = document.getElementById('filterBulan').value;
+
+      // Buang kolom "No" bawaan sheet jika ada agar tidak ganda, lalu pasang "No" sebelum "NIP"
+      const kolomBersih = daftarKolomAsli.filter(k => k.toLowerCase() !== 'no');
+      const idxNip = kolomBersih.findIndex(k => k.toLowerCase() === 'nip');
+
+      let susunan = [...kolomBersih];
+      if (idxNip !== -1) {
+        susunan.splice(idxNip, 0, 'No');
+      } else {
+        susunan.unshift('No');
+      }
+
+      if (bulanDipilih !== 'ALL') {
+        const aliases = ALIAS_BULAN[bulanDipilih] || [bulanDipilih.toLowerCase()];
+        const kolomIdentitas = ['No', 'NIP', 'Nama Pegawai', 'Nama', 'Jabatan', 'Divisi', 'Jenis Kelamin', 'Status'];
+
+        susunan = susunan.filter(col => {
+          if (kolomIdentitas.some(id => id.toLowerCase() === col.toLowerCase())) return true;
+          const lowCol = col.toLowerCase();
+          // Sembunyikan kolom bulan lain yang tidak dipilih
+          const adalahKolomBulan = Object.values(ALIAS_BULAN).flat().some(a => lowCol === a || lowCol.startsWith(a + ' '));
+          if (!adalahKolomBulan) return true;
+          return aliases.some(a => lowCol === a || lowCol.startsWith(a + ' '));
+        });
+      }
+
+      return susunan;
+    }
+
+    function renderTable() {
+      const cols = getKolomAktif();
+      const thead = document.getElementById('theadData');
+      const tbody = document.getElementById('tbodyData');
+
+      // Header tabel dengan kolom "No" tepat di samping/sebelum "NIP"
+      thead.innerHTML = `
+        <tr>
+          ${cols.map(c => `<th class="${c === 'No' ? 'w-11 text-center' : ''}">${c}</th>`).join('')}
+        </tr>
+      `;
+
+      const startIdx = (halamanAktif - 1) * barisPerHalaman;
+      const items = dataTersaring.slice(startIdx, startIdx + barisPerHalaman);
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${cols.length}" class="text-center py-8 text-slate-400">Tidak ada data yang cocok dengan filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = items.map((row, index) => {
+          const nomorUrut = startIdx + index + 1;
+          const nip = row['NIP'] || row['nip'] || '';
+
+          const cells = cols.map(col => {
+            if (col === 'No') {
+              return `<td class="text-center font-semibold text-slate-500">${nomorUrut}</td>`;
+            }
+
+            if (col === 'NIP') {
+              return `<td class="font-semibold text-sky-700">${nip}</td>`;
+            }
+
+            if (col === 'Nama Pegawai' || col === 'Nama') {
+              const nama = row[col] || '-';
+              const inisial = nama.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+              return `
+                <td>
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold text-[9.5px] flex items-center justify-center shrink-0">${inisial}</span>
+                    <span class="font-semibold">${nama}</span>
+                  </div>
+                </td>
+              `;
+            }
+
+            if (col === 'Jenis Kelamin') {
+              const jk = row[col] || '-';
+              const badge = jk.toLowerCase().includes('laki')
+                ? 'bg-blue-100 text-blue-700'
+                : 'bg-pink-100 text-pink-700';
+              return `<td><span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${badge}">${jk}</span></td>`;
+            }
+
+            if (col === 'Status') {
+              const st = row[col] || '-';
+              const badge = st.toLowerCase() === 'aktif'
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-slate-200 text-slate-600';
+              return `
+                <td>
+                  <span onclick="editSelAutoUpdate(this, '${String(nip).replace(/'/g, "\\'")}', '${col.replace(/'/g, "\\'")}')" class="editable-val px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${badge}">${st}</span>
+                </td>
+              `;
+            }
+
+            const nilai = (row[col] !== undefined && row[col] !== '') ? row[col] : '-';
+            return `
+              <td>
+                <span onclick="editSelAutoUpdate(this, '${String(nip).replace(/'/g, "\\'")}', '${col.replace(/'/g, "\\'")}')" class="editable-val inline-block min-w-[24px]">${nilai}</span>
+              </td>
+            `;
+          }).join('');
+
+          return `<tr>${cells}</tr>`;
+        }).join('');
+      }
+
+      updatePaginasiUI();
+    }
+
+    // =========================================================================
+    // AUTO-UPDATE KE GOOGLE SHEETS SAAT ADA PERUBAHAN DI VERCEL
+    // =========================================================================
+    function editSelAutoUpdate(spanEl, nip, namaKolom) {
+      if (spanEl.querySelector('input')) return;
+      const teksLama = spanEl.textContent.trim();
+      const nilaiAwal = teksLama === '-' ? '' : teksLama;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = nilaiAwal;
+      input.className = 'border border-blue-500 rounded px-1.5 py-0.5 text-xs w-20 bg-white text-slate-900 focus:outline-none';
+
+      spanEl.innerHTML = '';
+      spanEl.appendChild(input);
+      input.focus();
+      input.select();
+
+      const simpanPerubahan = async () => {
+        const nilaiBaru = input.value.trim();
+        spanEl.textContent = nilaiBaru === '' ? '-' : nilaiBaru;
+
+        if (nilaiBaru === nilaiAwal) return;
+
+        // Perbarui state lokal dan cache
+        const target = semuaData.find(r => String(r['NIP'] || '').trim() === String(nip).trim());
+        if (target) {
+          target[namaKolom] = nilaiBaru;
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            timestamp: Date.now(),
+            data: semuaData
+          }));
+        }
+
+        setSyncIndicator('Menyimpan ke GS...', 'saving');
+        try {
+          const resp = await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              nip: nip,
+              kolom: namaKolom,
+              nilai: nilaiBaru
+            })
+          });
+          const resJson = await resp.json();
+          if (resJson.status !== 'ok') {
+            throw new Error(resJson.error || 'Gagal update ke Google Sheets');
+          }
+          setSyncIndicator('Tersimpan ke GS ✓', 'ok');
+        } catch (err) {
+          console.error(err);
+          setSyncIndicator('Gagal simpan ke GS!', 'error');
+          alert('Gagal menyimpan perubahan ke Google Sheets: ' + err.message);
+        }
+      };
+
+      input.addEventListener('blur', simpanPerubahan);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') input.blur();
+        if (e.key === 'Escape') spanEl.textContent = teksLama;
+      });
+    }
+
+    // =========================================================================
+    // UNDUH CSV PERSIS SAMA DENGAN TAMPILAN TABEL AKTIF
+    // =========================================================================
+    function unduhCSVPersisTabel() {
+      const cols = getKolomAktif();
+      const pemisah = ';';
+      const barisCSV = [];
+
+      // Header persis sama dengan header tabel aktif (termasuk "No" di sebelah "NIP")
+      barisCSV.push(cols.map(c => `"${String(c).replace(/"/g, '""')}"`).join(pemisah));
+
+      // Seluruh baris hasil filter yang aktif
+      dataTersaring.forEach((row, idx) => {
+        const nilaiBaris = cols.map(col => {
+          let isi = '';
+          if (col === 'No') {
+            isi = idx + 1;
+          } else {
+            isi = (row[col] !== undefined && row[col] !== '') ? row[col] : '-';
+          }
+          return `"${String(isi).replace(/"/g, '""')}"`;
+        });
+        barisCSV.push(nilaiBaris.join(pemisah));
+      });
+
+      const blob = new Blob(['\uFEFF' + barisCSV.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const bulanLabel = document.getElementById('filterBulan').value;
+      const tgl = new Date().toISOString().slice(0, 10);
+
+      link.href = url;
+      link.download = `BM_KPDJP_${tabAktif}_${bulanLabel}_${tgl}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function updatePaginasiUI() {
+      const total = dataTersaring.length;
+      const totalHal = Math.max(1, Math.ceil(total / barisPerHalaman));
+      const mulai = total === 0 ? 0 : (halamanAktif - 1) * barisPerHalaman + 1;
+      const akhir = Math.min(halamanAktif * barisPerHalaman, total);
+
+      document.getElementById('infoBaris').textContent = `Menampilkan ${mulai} - ${akhir} dari ${total} data`;
+      document.getElementById('infoHalaman').textContent = `Hal ${halamanAktif} / ${totalHal}`;
+      document.getElementById('btnPrev').disabled = halamanAktif <= 1;
+      document.getElementById('btnNext').disabled = halamanAktif >= totalHal;
+    }
+
+    function pindahHalaman(delta) {
+      const totalHal = Math.max(1, Math.ceil(dataTersaring.length / barisPerHalaman));
+      const tujuan = halamanAktif + delta;
+      if (tujuan >= 1 && tujuan <= totalHal) {
+        halamanAktif = tujuan;
+        renderTable();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
