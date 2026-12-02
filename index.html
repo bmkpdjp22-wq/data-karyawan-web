@@ -799,7 +799,7 @@
     /* ===== FORM INPUT (tulis ke Google Sheet) ===== */
     .fm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 12px; }
     .fm-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
-    .fm-grid input { flex: 0 0 auto; height: 34px; width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font-size: 13px; font-weight: 400; min-width: 0; }
+    .fm-grid input { flex: 0 0 auto; height: 30px; width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font-size: 13px; font-weight: 400; min-width: 0; }
     .fm-grid input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
     .fm-grid input[readonly] { opacity: 0.7; background: var(--pill-bg); }
     .fm-status { margin-top: 10px; font-size: 12px; min-height: 16px; color: var(--muted); }
@@ -3447,7 +3447,7 @@
     mulaiAutoRefresh();         // bila sesi login masih aktif (halaman di-reload)
 
     // ===== INPUT DATA DARI WEB -> GOOGLE SHEET (lewat Code_Tulis.gs) =====
-    var URL_TULIS = "ISI_URL_WEB_APP_GAS_TULIS";   // URL /exec dari Code_Tulis.gs
+    var URL_TULIS = "URL_EXEC_YANG_ANDA_SALIN";   // URL /exec dari Code_Tulis.gs
     var TOKEN_TULIS = "RAHASIA_BM_KPDJP_2026";       // harus sama dengan TOKEN di Code_Tulis.gs
 
     var formAktif = null; // { fields, awal, simpan }
