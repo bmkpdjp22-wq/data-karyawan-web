@@ -3621,6 +3621,73 @@
         setTimeout(function() { muatPelanggaran(true, true); }, 1500);
       });
     }
+    /* ===== ISI KODE PELANGGARAN (KP) DARI TAB "Daftar Kode Pelanggaran" ===== */
+var GID_DAFTAR_KODE = "958116419";
+var PETA_KODE = null;
+
+function normJenisKode(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function isiKodeKeBaris(list) {
+  if (!PETA_KODE || !Array.isArray(list)) return;
+  var kunci = Object.keys(PETA_KODE);
+  list.forEach(function (r) {
+    var ada = String(r["Kode Pelanggaran"] || "").trim();
+    if (ada && ada !== "-") return;
+    var jenis = normJenisKode(r["Jenis Pelanggaran"]);
+    if (!jenis || jenis === "-") return;
+    var kd = PETA_KODE[jenis];
+    if (!kd) {
+      for (var i = 0; i < kunci.length; i++) {
+        if (kunci[i].indexOf(jenis) === 0 || jenis.indexOf(kunci[i]) === 0) {
+          kd = PETA_KODE[kunci[i]];
+          break;
+        }
+      }
+    }
+    if (kd) r["Kode Pelanggaran"] = kd;
+  });
+}
+
+var normalisasiBarisPelanggaranAsli = normalisasiBarisPelanggaran;
+normalisasiBarisPelanggaran = function (raw) {
+  var hasil = normalisasiBarisPelanggaranAsli(raw);
+  isiKodeKeBaris(hasil);
+  return hasil;
+};
+
+function muatPetaKode() {
+  var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_PELANGGARAN_ID +
+    "/gviz/tq?tqx=out:csv&gid=" + GID_DAFTAR_KODE + "&t=" + Date.now();
+  return fetch(url, { redirect: "follow" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.text();
+    })
+    .then(function (csv) {
+      var peta = {};
+      parseCsvBaris(csv).forEach(function (b) {
+        var kode = String(b[0] || "").trim().toUpperCase();
+        var jenis = String(b[1] || "").trim();
+        if (/^[A-Z]\d{1,3}$/.test(kode) && jenis) peta[normJenisKode(jenis)] = kode;
+      });
+      var jml = Object.keys(peta).length;
+      console.log("Daftar kode terbaca:", jml, "kode");
+      if (!jml) throw new Error("Daftar kode kosong / tidak terbaca");
+      PETA_KODE = peta;
+      if (semuaPelanggaran.length) {
+        isiKodeKeBaris(semuaPelanggaran);
+        renderTabelPelanggaran();
+      }
+    })
+    .catch(function (e) {
+      console.error("Daftar kode gagal dimuat:", e);
+      setTimeout(muatPetaKode, 15000);
+    });
+}
+muatPetaKode();
+/* ===== AKHIR ===== */
   </script>
 </body>
 </html>
