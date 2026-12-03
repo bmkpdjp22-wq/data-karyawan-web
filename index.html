@@ -1153,20 +1153,6 @@
 
         <div class="cards" id="kartuDivisiRekap"></div>
 
-        <details id="dropdownRekapTahunan" class="dropdown-rekap">
-          <summary>Rekap Bulanan / Tahunan 2027 <span>▼</span></summary>
-          <div id="panelRekapBulan" style="display:none;">
-            <div class="table-top">
-              <span style="font-weight:700; font-size:13.5px;">Rekap Per Bulan (Januari – Desember 2027)</span>
-            </div>
-            <div class="box">
-              <table>
-                <thead id="kepalaRekapBulan"></thead>
-                <tbody id="isiRekapBulan"></tbody>
-              </table>
-            </div>
-          </div>
-        </details>
 
         <div class="table-top">
           <span style="font-weight:700; font-size:13.5px;" id="judulTabelRekap">Rekap Absensi</span>
@@ -2906,7 +2892,11 @@
     }
 
     function prosesDataRekap(raw, labelTambahan, bulan) {
-      semuaRekap = Array.isArray(raw) ? raw : [];
+        semuaRekap = (Array.isArray(raw) ? raw : []).filter(function(r) {
+      var nama = rekapNilai(r, ["nama", "nama pegawai", "nama lengkap (sesuai ktp)", "nama lengkap"]);
+      var nip = rekapNilai(r, ["nip"]);
+      return nama && nama.charAt(0) !== "#" && nip && nip.charAt(0) !== "#";
+    });
       if (Array.isArray(bulan)) bulanRekap = bulan;
       bangunIndeksRekap();
       renderRekapBulan();
