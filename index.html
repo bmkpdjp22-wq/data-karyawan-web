@@ -3465,18 +3465,28 @@
       return true;
     }
 
-    async function kirimTulis(payload) {
-      payload.token = TOKEN_TULIS;
-      var res = await fetch(URL_TULIS, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      var j = await res.json();
-      if (!j || j.status !== "ok") throw new Error(j && j.error ? j.error : "Server tidak mengonfirmasi penyimpanan.");
-      return j;
-    }
+   async function kirimTulis(payload) {
+  payload.token = TOKEN_TULIS;
+  var res;
+  try {
+    res = await fetch(URL_TULIS, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    throw new Error("Tidak bisa terhubung ke Web App. Pastikan deployment 'Who has access' = Anyone (bukan 'Anyone with Google account').");
+  }
+  var teks = await res.text();
+  var j;
+  try { j = JSON.parse(teks); }
+  catch (e) {
+    throw new Error("Respons server bukan JSON. Biasanya Web App belum diotorisasi / belum di-deploy ulang versi terbaru.");
+  }
+  if (!j || j.status !== "ok") throw new Error(j && j.error ? j.error : "Server tidak mengonfirmasi penyimpanan.");
+  return j;
+}
 
     function setStatusForm(teks, kelas) {
       var el = document.getElementById("formStatus");
