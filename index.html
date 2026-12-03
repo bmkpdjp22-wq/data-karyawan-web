@@ -833,22 +833,34 @@
       cursor: pointer;
     }
 
+.dropdown-rekap { margin: 4px 0 8px; position: relative; }
+.dropdown-rekap > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border: 1px solid var(--border, #dbe3ef);
+  border-radius: 10px; background: var(--card, #fff); color: var(--text, #172033);
+  font-weight: 700; font-size: 12.5px; box-shadow: 0 2px 8px rgba(15,23,42,.06);
+}
+.dropdown-rekap > summary::-webkit-details-marker { display: none; }
+.dropdown-rekap[open] > summary { border-radius: 10px 10px 0 0; }
+.dropdown-rekap #panelRekapBulan {
+  padding: 6px 8px; background: var(--card, #fff); border: 1px solid var(--border, #dbe3ef);
+  border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 8px 20px rgba(15,23,42,.10);
+}
 
-    .dropdown-rekap { margin: 10px 0 12px; position: relative; }
-    .dropdown-rekap > summary {
-      list-style: none; cursor: pointer; user-select: none;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 14px; border: 1px solid var(--border, #dbe3ef);
-      border-radius: 10px; background: var(--card, #fff); color: var(--text, #172033);
-      font-weight: 700; font-size: 13px; box-shadow: 0 2px 8px rgba(15,23,42,.06);
-    }
-    .dropdown-rekap > summary::-webkit-details-marker { display: none; }
-    .dropdown-rekap[open] > summary { border-radius: 10px 10px 0 0; }
-    .dropdown-rekap #panelRekapBulan {
-      padding: 10px; background: var(--card, #fff); border: 1px solid var(--border, #dbe3ef);
-      border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 8px 20px rgba(15,23,42,.10);
-    }
-    /* Rekap absensi: kontrol dan kartu lebih ringkas */
+/* Rekap absensi: kontrol, kartu, dan tabel lebih ringkas */
+#halamanRekap .hero { padding: 10px 14px; margin-bottom: 6px; }
+#halamanRekap .hero h1 { font-size: 18px; }
+#halamanRekap .kpi-grid { gap: 6px; margin-bottom: 6px; }
+#halamanRekap .kpi { padding: 5px 8px; }
+#halamanRekap .cards { gap: 6px; margin-bottom: 6px; }
+#halamanRekap .card { min-width: 105px; padding: 5px 8px; }
+#halamanRekap .box { min-height: 0; max-height: none; flex: 1 1 auto; padding: 4px 8px 6px; }
+#halamanRekap #panelRekapBulan .box { min-height: 0; max-height: none; }
+#halamanRekap table { font-size: 11px; border-spacing: 0 2px; }
+#halamanRekap thead th { padding: 6px 8px; font-size: 10px; }
+#halamanRekap tbody tr.data-row td { padding: 4px 8px; line-height: 1.25; }
+#filterBulanRekap { min-width: 0; }
     #halamanRekap .hero { padding: 12px 16px; margin-bottom: 7px; }
     #halamanRekap .hero h1 { font-size: 19px; }
     #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 7px; }
