@@ -199,10 +199,10 @@
       height: 100vh;
       align-self: flex-start;
       overflow-y: auto;
-      width: 260px;
+      width: 268px;
       background: var(--sidebar);
       color: #fff;
-      padding: 14px 14px 16px;
+      padding: 14px 12px 16px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -227,14 +227,20 @@
     .side-menu {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       margin-top: 2px;
+    }
+    .menu-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
     .side-menu-btn {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 9px;
+      justify-content: space-between;
+      gap: 8px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.1);
       color: #f1f5f9;
@@ -245,6 +251,12 @@
       cursor: pointer;
       text-align: left;
       transition: all 0.14s ease;
+    }
+    .side-menu-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
     .side-menu-btn:hover {
       background: var(--sidebar-hover);
@@ -258,6 +270,62 @@
       font-weight: 800;
       box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
     }
+    .dd-caret {
+      font-size: 9px;
+      opacity: 0.85;
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+    .side-menu-btn.terbuka .dd-caret {
+      transform: rotate(180deg);
+    }
+    .sub-menu-list {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      margin-left: 14px;
+      padding-left: 8px;
+      border-left: 2px solid rgba(250, 204, 21, 0.35);
+      margin-top: 2px;
+      margin-bottom: 3px;
+    }
+    .sub-menu-list.terbuka {
+      display: flex;
+    }
+    .sub-menu-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+    .sub-menu-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .sub-menu-btn.aktif {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      font-weight: 700;
+    }
+    .huruf-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #facc15;
+      min-width: 14px;
+      flex-shrink: 0;
+    }
+
     .num-chip {
       display: inline-grid;
       place-items: center;
@@ -275,12 +343,10 @@
       background: #0b1c3d;
       color: #facc15;
     }
-    .num-chip.danger {
-      background: #dc2626;
-    }
-    .num-chip.hijau {
-      background: #16a34a;
-    }
+    .num-chip.danger { background: #dc2626; }
+    .num-chip.hijau { background: #16a34a; }
+    .num-chip.emas { background: #b45309; }
+    .num-chip.ungu { background: #4338ca; }
 
     .side-foot {
       margin-top: auto;
@@ -296,9 +362,7 @@
       flex-direction: column;
       justify-content: center;
     }
-    .side-foot b {
-      color: #facc15;
-    }
+    .side-foot b { color: #facc15; }
 
     .main { flex: 1; padding: 14px 18px 16px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; }
 
@@ -360,20 +424,9 @@
       color: var(--text);
       outline: none;
     }
-    input:focus, select:focus {
-      border-color: var(--accent-gold);
-    }
-    .bar select {
-      max-width: 150px;
-      min-width: 0;
-      text-overflow: ellipsis;
-    }
-    select {
-      flex: 0 1 auto;
-      background: var(--card);
-      color: var(--text);
-      cursor: pointer;
-    }
+    input:focus, select:focus { border-color: var(--accent-gold); }
+    .bar select { max-width: 150px; min-width: 0; text-overflow: ellipsis; }
+    select { flex: 0 1 auto; background: var(--card); color: var(--text); cursor: pointer; }
     button.act {
       flex: 0 0 auto;
       white-space: nowrap;
@@ -390,17 +443,13 @@
       font-weight: 800;
       box-shadow: 0 3px 10px rgba(234, 179, 8, 0.35);
     }
-    button.act.primary:hover {
-      background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
-    }
+    button.act.primary:hover { background: linear-gradient(135deg, #fde047 0%, #facc15 100%); }
     button.act.tema {
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
       border: 1px solid rgba(250, 204, 21, 0.4);
     }
-    button.act.tema:hover {
-      background: rgba(250, 204, 21, 0.22);
-    }
+    button.act.tema:hover { background: rgba(250, 204, 21, 0.22); }
 
     .kpi-grid {
       display: grid;
@@ -424,10 +473,7 @@
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .kpi.klik:hover {
-      border-color: var(--accent-gold);
-      transform: translateY(-1px);
-    }
+    .kpi.klik:hover { border-color: var(--accent-gold); transform: translateY(-1px); }
     .kpi.klik.aktif {
       border-color: var(--accent-gold);
       border-top-color: var(--accent-gold);
@@ -442,12 +488,7 @@
       text-transform: uppercase;
       line-height: 1.15;
     }
-    .kpi .k-row {
-      display: flex;
-      align-items: baseline;
-      gap: 7px;
-      min-width: 0;
-    }
+    .kpi .k-row { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
     .kpi .k-val {
       font-size: 14.5px;
       font-weight: 800;
@@ -455,9 +496,7 @@
       color: var(--primary);
       flex-shrink: 0;
     }
-    body.mode-malam .kpi .k-val {
-      color: #facc15;
-    }
+    body.mode-malam .kpi .k-val { color: #facc15; }
     .kpi .k-hint {
       font-size: 10px;
       color: var(--muted);
@@ -558,11 +597,53 @@
     }
     .btn-mini.utama:hover { opacity: 0.94; color: #fef08a; }
 
-    #halamanPersonel, #halamanPelanggaran, #halamanRekap {
+    #halamanPersonel, #halamanPelanggaran, #halamanRekap, #halamanHelpdesk, #halamanGudang, #halamanBukuSaku, #halamanBmn {
       display: flex;
       flex-direction: column;
       flex: 1 1 auto;
       min-height: 0;
+    }
+
+    .info-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .panel-kartu {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel-kartu h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--primary);
+    }
+    body.mode-malam .panel-kartu h3 { color: #facc15; }
+    .panel-kartu p {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .dok-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--row-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    @media (max-width: 768px) {
+      .info-grid-2 { grid-template-columns: 1fr; }
     }
 
     .box {
@@ -579,8 +660,6 @@
       display: flex;
       flex-direction: column;
     }
-
-    #panelRekapBulan .box { flex: 0 0 auto; min-height: 0; max-height: none; margin-bottom: 4px; }
 
     table {
       width: 100%;
@@ -620,9 +699,7 @@
       background: var(--card);
       transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
     }
-    tbody tr.data-row:nth-child(even) {
-      background: var(--row-alt);
-    }
+    tbody tr.data-row:nth-child(even) { background: var(--row-alt); }
     tbody tr.data-row:hover {
       background: var(--row-hover);
       cursor: pointer;
@@ -645,33 +722,15 @@
       font-size: 11px;
       color: var(--primary);
     }
-    body.mode-malam tbody tr.data-row td:first-child {
-      color: #facc15;
-    }
+    body.mode-malam tbody tr.data-row td:first-child { color: #facc15; }
     tbody tr.data-row td:last-child {
       border-right: 1px solid var(--border);
       border-top-right-radius: 8px;
       border-bottom-right-radius: 8px;
     }
 
-    tbody tr.data-row[data-dup-bg] {
-      background: var(--dup-bg) !important;
-    }
-    tbody tr.data-row[data-dup-bg]:hover {
-      filter: brightness(0.97);
-    }
-    tbody tr.data-row[data-dup-accent] td:first-child {
-      border-left-color: var(--dup-accent) !important;
-      color: var(--dup-accent) !important;
-      font-weight: 800;
-    }
-
     .cell-nowrap { white-space: nowrap; }
-    .cell-nama {
-      white-space: nowrap;
-      font-weight: 700;
-      max-width: 220px;
-    }
+    .cell-nama { white-space: nowrap; font-weight: 700; max-width: 220px; }
     .nama-teks {
       display: inline-block;
       vertical-align: middle;
@@ -689,10 +748,7 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .cell-pendek {
-      white-space: normal;
-      max-width: 220px;
-    }
+    .cell-pendek { white-space: normal; max-width: 220px; }
 
     .avatar {
       display: inline-grid;
@@ -718,22 +774,10 @@
       font-weight: 700;
       white-space: nowrap;
     }
-    .badge-laki {
-      background: #dbeafe;
-      color: #1e3a8a;
-    }
-    .badge-perempuan {
-      background: #fef3c7;
-      color: #92400e;
-    }
-    body.mode-malam .badge-laki {
-      background: rgba(59, 130, 246, 0.22);
-      color: #93c5fd;
-    }
-    body.mode-malam .badge-perempuan {
-      background: rgba(234, 179, 8, 0.22);
-      color: #fde047;
-    }
+    .badge-laki { background: #dbeafe; color: #1e3a8a; }
+    .badge-perempuan { background: #fef3c7; color: #92400e; }
+    body.mode-malam .badge-laki { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    body.mode-malam .badge-perempuan { background: rgba(234, 179, 8, 0.22); color: #fde047; }
 
     .pel-poin-badge {
       display: inline-block;
@@ -744,17 +788,9 @@
       background: #fee2e2;
       color: #b91c1c;
     }
-    body.mode-malam .pel-poin-badge {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-    }
+    body.mode-malam .pel-poin-badge { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
-    .nama-wrap-dd {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 100%;
-    }
+    .nama-wrap-dd { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
     .btn-dd-pel {
       display: inline-flex;
       align-items: center;
@@ -771,22 +807,10 @@
       flex-shrink: 0;
       transition: all 0.14s ease;
     }
-    .btn-dd-pel:hover {
-      background: #0b1c3d;
-      color: #facc15;
-      border-color: #0b1c3d;
-    }
-    .btn-dd-pel .panah-dd {
-      display: inline-block;
-      font-size: 9px;
-      transition: transform 0.16s ease;
-    }
-    .btn-dd-pel.terbuka .panah-dd {
-      transform: rotate(180deg);
-    }
-    tbody tr.data-row.sub-pel-row {
-      background: var(--gold-soft) !important;
-    }
+    .btn-dd-pel:hover { background: #0b1c3d; color: #facc15; border-color: #0b1c3d; }
+    .btn-dd-pel .panah-dd { display: inline-block; font-size: 9px; transition: transform 0.16s ease; }
+    .btn-dd-pel.terbuka .panah-dd { transform: rotate(180deg); }
+    tbody tr.data-row.sub-pel-row { background: var(--gold-soft) !important; }
     tbody tr.data-row.sub-pel-row td {
       font-size: 11.5px;
       padding-top: 6px;
@@ -814,12 +838,7 @@
       font-size: 11.5px;
       color: var(--muted);
     }
-    .footer-nav {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .footer-nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .modal-backdrop {
       display: none;
@@ -877,21 +896,6 @@
       cursor: pointer;
     }
 
-    .dropdown-rekap { margin: 4px 0 8px; position: relative; }
-    .dropdown-rekap > summary {
-      list-style: none; cursor: pointer; user-select: none;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 12px; border: 1px solid var(--border, #dbe3ef);
-      border-radius: 10px; background: var(--card, #fff); color: var(--text, #172033);
-      font-weight: 700; font-size: 12.5px; box-shadow: 0 2px 8px rgba(15,23,42,.06);
-    }
-    .dropdown-rekap > summary::-webkit-details-marker { display: none; }
-    .dropdown-rekap[open] > summary { border-radius: 10px 10px 0 0; }
-    .dropdown-rekap #panelRekapBulan {
-      padding: 6px 8px; background: var(--card, #fff); border: 1px solid var(--border, #dbe3ef);
-      border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 8px 20px rgba(15,23,42,.10);
-    }
-
     #halamanRekap .hero { padding: 12px 16px; margin-bottom: 7px; }
     #halamanRekap .hero h1 { font-size: 19px; }
     #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 7px; }
@@ -899,7 +903,6 @@
     #halamanRekap .cards { gap: 6px; margin-bottom: 7px; }
     #halamanRekap .card { min-width: 105px; padding: 6px 8px; }
     #halamanRekap .box { min-height: 280px; max-height: 430px; padding: 7px 8px; }
-    #halamanRekap #panelRekapBulan .box { min-height: 0; max-height: 210px; }
     #halamanRekap table { font-size: 11px; border-spacing: 0 3px; }
     #halamanRekap thead th { padding: 7px 8px; font-size: 10px; }
     #halamanRekap tbody tr.data-row td { padding: 6px 8px; }
@@ -952,18 +955,110 @@
       </div>
 
       <div class="side-menu">
-        <button class="side-menu-btn aktif" id="btnMenuDataPersonel" onclick="pindahHalaman('personel')">
-          <span class="num-chip">1</span>
-          <span>Data Personel</span>
-        </button>
-        <button class="side-menu-btn" id="btnMenuPoinPelanggaran" onclick="pindahHalaman('pelanggaran')">
-          <span class="num-chip danger">2</span>
-          <span>Poin Pelanggaran</span>
-        </button>
-        <button class="side-menu-btn" id="btnMenuRekapAbsensi" onclick="pindahHalaman('rekap')">
-          <span class="num-chip hijau">3</span>
-          <span>Rekap Absensi</span>
-        </button>
+        <!-- 1. Data Personel -->
+        <div class="menu-group">
+          <button type="button" class="side-menu-btn aktif terbuka" id="btnMenuDataPersonel" onclick="klikMenuUtama('personel')">
+            <span class="side-menu-left">
+              <span class="num-chip">1</span>
+              <span>Data Personel</span>
+            </span>
+            <span class="dd-caret">▼</span>
+          </button>
+          <div class="sub-menu-list terbuka" id="ddPersonel">
+            <button type="button" class="sub-menu-btn" data-sub="personel:Management Office" onclick="pilihSubMenuDivisi('personel', 'Management Office', this)"><span class="huruf-chip">a.</span><span>Management Office</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Engineering" onclick="pilihSubMenuDivisi('personel', 'Engineering', this)"><span class="huruf-chip">b.</span><span>Engineering</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Security" onclick="pilihSubMenuDivisi('personel', 'Security', this)"><span class="huruf-chip">c.</span><span>Security</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Housekeeping" onclick="pilihSubMenuDivisi('personel', 'Housekeeping', this)"><span class="huruf-chip">d.</span><span>Housekeeping</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Banquet" onclick="pilihSubMenuDivisi('personel', 'Banquet', this)"><span class="huruf-chip">e.</span><span>Banquet</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Driver" onclick="pilihSubMenuDivisi('personel', 'Driver', this)"><span class="huruf-chip">f.</span><span>Driver</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Receptionist" onclick="pilihSubMenuDivisi('personel', 'Receptionist', this)"><span class="huruf-chip">g.</span><span>Receptionist</span></button>
+          </div>
+        </div>
+
+        <!-- 2. Rekap Absensi -->
+        <div class="menu-group">
+          <button type="button" class="side-menu-btn" id="btnMenuRekapAbsensi" onclick="klikMenuUtama('rekap')">
+            <span class="side-menu-left">
+              <span class="num-chip hijau">2</span>
+              <span>Rekap Absensi</span>
+            </span>
+            <span class="dd-caret">▼</span>
+          </button>
+          <div class="sub-menu-list" id="ddRekap">
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Management Office" onclick="pilihSubMenuDivisi('rekap', 'Management Office', this)"><span class="huruf-chip">a.</span><span>Management Office</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Engineering" onclick="pilihSubMenuDivisi('rekap', 'Engineering', this)"><span class="huruf-chip">b.</span><span>Engineering</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Security" onclick="pilihSubMenuDivisi('rekap', 'Security', this)"><span class="huruf-chip">c.</span><span>Security</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Housekeeping" onclick="pilihSubMenuDivisi('rekap', 'Housekeeping', this)"><span class="huruf-chip">d.</span><span>Housekeeping</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Banquet" onclick="pilihSubMenuDivisi('rekap', 'Banquet', this)"><span class="huruf-chip">e.</span><span>Banquet</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Driver" onclick="pilihSubMenuDivisi('rekap', 'Driver', this)"><span class="huruf-chip">f.</span><span>Driver</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Receptionist" onclick="pilihSubMenuDivisi('rekap', 'Receptionist', this)"><span class="huruf-chip">g.</span><span>Receptionist</span></button>
+          </div>
+        </div>
+
+        <!-- 3. Poin Pelanggaran -->
+        <div class="menu-group">
+          <button type="button" class="side-menu-btn" id="btnMenuPoinPelanggaran" onclick="klikMenuUtama('pelanggaran')">
+            <span class="side-menu-left">
+              <span class="num-chip danger">3</span>
+              <span>Poin Pelanggaran</span>
+            </span>
+            <span class="dd-caret">▼</span>
+          </button>
+          <div class="sub-menu-list" id="ddPelanggaran">
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Management Office" onclick="pilihSubMenuDivisi('pelanggaran', 'Management Office', this)"><span class="huruf-chip">a.</span><span>Management Office</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Engineering" onclick="pilihSubMenuDivisi('pelanggaran', 'Engineering', this)"><span class="huruf-chip">b.</span><span>Engineering</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Security" onclick="pilihSubMenuDivisi('pelanggaran', 'Security', this)"><span class="huruf-chip">c.</span><span>Security</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Housekeeping" onclick="pilihSubMenuDivisi('pelanggaran', 'Housekeeping', this)"><span class="huruf-chip">d.</span><span>Housekeeping</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Banquet" onclick="pilihSubMenuDivisi('pelanggaran', 'Banquet', this)"><span class="huruf-chip">e.</span><span>Banquet</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Driver" onclick="pilihSubMenuDivisi('pelanggaran', 'Driver', this)"><span class="huruf-chip">f.</span><span>Driver</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Receptionist" onclick="pilihSubMenuDivisi('pelanggaran', 'Receptionist', this)"><span class="huruf-chip">g.</span><span>Receptionist</span></button>
+          </div>
+        </div>
+
+        <!-- 4. Helpdesk BM -->
+        <div class="menu-group">
+          <button type="button" class="side-menu-btn" id="btnMenuHelpdesk" onclick="klikMenuUtama('helpdesk')">
+            <span class="side-menu-left">
+              <span class="num-chip emas">4</span>
+              <span>Helpdesk BM</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- 5. Gudang -->
+        <div class="menu-group">
+          <button type="button" class="side-menu-btn" id="btnMenuGudang" onclick="klikMenuUtama('gudang')">
+            <span class="side-menu-left">
+              <span class="num-chip ungu">5</span>
+              <span>Gudang</span>
+            </span>
+            <span class="dd-caret">▼</span>
+          </button>
+          <div class="sub-menu-list" id="ddGudang">
+            <button type="button" class="sub-menu-btn" data-sub="gudang:Engineering" onclick="pilihSubMenuGudang('Engineering', this)"><span class="huruf-chip">a.</span><span>Engineering</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="gudang:Housekeeping" onclick="pilihSubMenuGudang('Housekeeping', this)"><span class="huruf-chip">b.</span><span>Housekeeping</span></button>
+          </div>
+        </div>
+
+        <!-- 6. Buku Saku -->
+        <div class="menu-group">
+          <button type="button" class="side-menu-btn" id="btnMenuBukuSaku" onclick="klikMenuUtama('buku_saku')">
+            <span class="side-menu-left">
+              <span class="num-chip">6</span>
+              <span>Buku Saku</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- 7. BMN -->
+        <div class="menu-group">
+          <button type="button" class="side-menu-btn" id="btnMenuBmn" onclick="klikMenuUtama('bmn')">
+            <span class="side-menu-left">
+              <span class="num-chip emas">7</span>
+              <span>BMN</span>
+            </span>
+          </button>
+        </div>
       </div>
 
       <div class="side-foot">
@@ -973,7 +1068,7 @@
     </aside>
 
     <main class="main">
-      <!-- HALAMAN DATA PERSONEL -->
+      <!-- HALAMAN 1: DATA PERSONEL -->
       <section id="halamanPersonel" style="display:flex;">
         <div class="hero">
           <div class="hero-top">
@@ -1054,7 +1149,88 @@
         </div>
       </section>
 
-      <!-- HALAMAN POIN PELANGGARAN -->
+      <!-- HALAMAN 2: REKAP ABSENSI -->
+      <section id="halamanRekap" style="display:none;">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1>REKAP ABSENSI BM KPDJP</h1>
+              <p id="infoRekap">Memuat data rekap absensi...</p>
+            </div>
+            <span class="jam-pill" id="infoWaktuWIBRekap">WIB: --:--:-- • Mode Otomatis</span>
+          </div>
+          <div class="bar">
+            <input id="cariRekap" type="text" placeholder="Cari nama, NIP, jabatan, atau kata kunci..." />
+            <select id="filterBulanRekap" aria-label="Pilih bulan" onchange="pilihBulanRekap(this.value)"><option value="">Semua Bulan</option><option value="Januari">Januari</option><option value="Februari">Februari</option><option value="Maret">Maret</option><option value="April">April</option><option value="Mei">Mei</option><option value="Juni">Juni</option><option value="Juli">Juli</option><option value="Agustus">Agustus</option><option value="September">September</option><option value="Oktober">Oktober</option><option value="November">November</option><option value="Desember">Desember</option></select>
+            <select id="filterDivisiRekap"><option value="">Semua Divisi</option></select>
+            <select id="filterGenderRekap" onchange="pilihGenderRekap(this.value)">
+              <option value="">Semua Gender</option>
+              <option value="laki">Laki - Laki</option>
+              <option value="perempuan">Perempuan</option>
+            </select>
+            <select id="filterStatusRekap"><option value="">Semua Status</option></select>
+            <button class="act primary" id="btnRefreshRekap" onclick="muatRekap(true)">Refresh Data</button>
+            <button class="act tema" id="btnTemaRekap" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act tema" onclick="logoutDashboard()">Keluar</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi klik" id="kpiRekapSemua" onclick="pilihGenderRekap('')">
+            <div class="k-label">Hasil Filter Aktif</div>
+            <div class="k-row">
+              <span class="k-val" id="valRekapTampil">0</span>
+              <span class="k-hint" title="Klik reset gender ke semua data">Klik reset gender</span>
+            </div>
+          </div>
+          <div class="kpi klik" id="kpiRekapLaki" onclick="toggleGenderRekap('laki')">
+            <div class="k-label">Laki - Laki</div>
+            <div class="k-row">
+              <span class="k-val" id="valRekapLaki">0</span>
+              <span class="k-hint" title="Klik untuk filter Laki - Laki">Klik filter Laki - Laki</span>
+            </div>
+          </div>
+          <div class="kpi klik" id="kpiRekapPerempuan" onclick="toggleGenderRekap('perempuan')">
+            <div class="k-label">Perempuan</div>
+            <div class="k-row">
+              <span class="k-val" id="valRekapPerempuan">0</span>
+              <span class="k-hint" title="Klik untuk filter Perempuan">Klik filter Perempuan</span>
+            </div>
+          </div>
+          <div class="kpi klik" id="kpiRekapTotal" onclick="tampilkanSemuaRekapPer50()">
+            <div class="k-label">Total Personel</div>
+            <div class="k-row">
+              <span class="k-val" id="valRekapTotal">0</span>
+              <span class="k-hint" title="Klik tampilkan semua (per 50 data)">Klik semua (50/hal)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards" id="kartuDivisiRekap"></div>
+
+        <div class="table-top">
+          <span style="font-weight:700; font-size:13.5px;" id="judulTabelRekap">Rekap Absensi</span>
+          <div class="table-actions"></div>
+        </div>
+
+        <div class="box">
+          <table>
+            <thead><tr id="kepalaTabelRekap"></tr></thead>
+            <tbody id="isiTabelRekap"></tbody>
+          </table>
+        </div>
+
+        <div class="footer-bar">
+          <span id="infoBarisRekap">Baris tampil: 0</span>
+          <div class="footer-nav" id="navigasiRekapBawah">
+            <button class="btn-mini utama" id="btnRekapTambah" onclick="muatLebihBanyakRekap()">+50 Baris Lagi</button>
+            <button class="btn-mini" id="btnRekapSemua" onclick="tampilkanSemuaBarisRekap()">Tampilkan Semua</button>
+            <button class="btn-mini" id="btnRekapRingkas" onclick="ringkasKeAwalRekap()">Ringkas (50 Baris)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 3: POIN PELANGGARAN -->
       <section id="halamanPelanggaran" style="display:none;">
         <div class="hero">
           <div class="hero-top">
@@ -1135,84 +1311,191 @@
         </div>
       </section>
 
-      <!-- HALAMAN REKAP ABSENSI -->
-      <section id="halamanRekap" style="display:none;">
+      <!-- HALAMAN 4: HELPDESK BM -->
+      <section id="halamanHelpdesk" style="display:none;">
         <div class="hero">
           <div class="hero-top">
             <div>
-              <h1>REKAP ABSENSI BM KPDJP</h1>
-              <p id="infoRekap">Memuat data rekap absensi...</p>
+              <h1>HELPDESK BM KPDJP</h1>
+              <p>Layanan pengaduan fasilitas, permintaan pekerjaan/perbaikan, dan koordinasi operasional gedung</p>
             </div>
-            <span class="jam-pill" id="infoWaktuWIBRekap">WIB: --:--:-- • Mode Otomatis</span>
+            <span class="jam-pill" id="infoWaktuWIBHelpdesk">WIB: --:--:-- • Mode Otomatis</span>
           </div>
           <div class="bar">
-            <input id="cariRekap" type="text" placeholder="Cari nama, NIP, jabatan, atau kata kunci..." />
-            <select id="filterBulanRekap" aria-label="Pilih bulan" onchange="pilihBulanRekap(this.value)"><option value="">Semua Bulan</option><option value="Januari">Januari</option><option value="Februari">Februari</option><option value="Maret">Maret</option><option value="April">April</option><option value="Mei">Mei</option><option value="Juni">Juni</option><option value="Juli">Juli</option><option value="Agustus">Agustus</option><option value="September">September</option><option value="Oktober">Oktober</option><option value="November">November</option><option value="Desember">Desember</option></select>
-            <select id="filterDivisiRekap"><option value="">Semua Divisi</option></select>
-            <select id="filterGenderRekap" onchange="pilihGenderRekap(this.value)">
-              <option value="">Semua Gender</option>
-              <option value="laki">Laki - Laki</option>
-              <option value="perempuan">Perempuan</option>
+            <button class="act primary" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
+            <button class="act tema" id="btnTemaHelpdesk" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act tema" onclick="logoutDashboard()">Keluar</button>
+          </div>
+        </div>
+
+        <div class="info-grid-2">
+          <div class="panel-kartu">
+            <h3>Kontak Resmi Helpdesk BM</h3>
+            <p>Saluran komunikasi utama untuk pelaporan kendala gedung, AC, lift, listrik, kebersihan, dan keamanan di kompleks KPDJP.</p>
+            <div class="dok-item"><span><b>Telepon / Ekstensi</b></span><span>Ext. 50000</span></div>
+            <div class="dok-item"><span><b>WhatsApp Resmi</b></span><span>081188093005</span></div>
+            <div class="dok-item"><span><b>Email Helpdesk</b></span><span>bmkpdjp22@gmail.com</span></div>
+          </div>
+          <div class="panel-kartu">
+            <h3>Area Layanan Gedung</h3>
+            <p>Cakupan pelayanan Building Management meliputi seluruh gedung dan fasilitas pendukung di lingkungan KPDJP.</p>
+            <div class="dok-item"><span><b>Gedung Maríe Muhammad</b></span><span>27 Lantai Kerja &amp; 3 Basement</span></div>
+            <div class="dok-item"><span><b>Gedung Bhakti, Cakti &amp; Buddhi</b></span><span>Operasional &amp; Fasilitas Umum</span></div>
+            <div class="dok-item"><span><b>Jam Layanan</b></span><span>Senin–Jumat &amp; Shift Operasional 24 Jam</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 5: GUDANG (a. Engineering, b. Housekeeping) -->
+      <section id="halamanGudang" style="display:none;">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1 id="judulHeroGudang">GUDANG BM KPDJP</h1>
+              <p id="infoGudang">Kelola stok material, suku cadang, dan perlengkapan kebersihan (Engineering &amp; Housekeeping)</p>
+            </div>
+            <span class="jam-pill" id="infoWaktuWIBGudang">WIB: --:--:-- • Mode Otomatis</span>
+          </div>
+          <div class="bar">
+            <input id="cariGudang" type="text" placeholder="Cari kode barang, nama material/alat, atau satuan..." oninput="renderTabelGudang()" />
+            <select id="filterBagianGudang" onchange="pilihBagianGudang(this.value)">
+              <option value="">Semua Bagian Gudang</option>
+              <option value="Engineering">a. Engineering</option>
+              <option value="Housekeeping">b. Housekeeping</option>
             </select>
-            <select id="filterStatusRekap"><option value="">Semua Status</option></select>
-            <button class="act primary" id="btnRefreshRekap" onclick="muatRekap(true)">Refresh Data</button>
-            <button class="act tema" id="btnTemaRekap" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act primary" onclick="pilihBagianGudang('')">Reset Filter</button>
+            <button class="act tema" id="btnTemaGudang" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
           </div>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi klik" id="kpiRekapSemua" onclick="pilihGenderRekap('')">
-            <div class="k-label">Hasil Filter Aktif</div>
+          <div class="kpi klik" id="kpiGudangSemua" onclick="pilihBagianGudang('')">
+            <div class="k-label">Item Tampil</div>
             <div class="k-row">
-              <span class="k-val" id="valRekapTampil">0</span>
-              <span class="k-hint" title="Klik reset gender ke semua data">Klik reset gender</span>
+              <span class="k-val" id="valGudangTampil">0</span>
+              <span class="k-hint">Klik tampilkan semua</span>
             </div>
           </div>
-          <div class="kpi klik" id="kpiRekapLaki" onclick="toggleGenderRekap('laki')">
-            <div class="k-label">Laki - Laki</div>
+          <div class="kpi klik" id="kpiGudangEng" onclick="pilihBagianGudang('Engineering')">
+            <div class="k-label">Gudang Engineering</div>
             <div class="k-row">
-              <span class="k-val" id="valRekapLaki">0</span>
-              <span class="k-hint" title="Klik untuk filter Laki - Laki">Klik filter Laki - Laki</span>
+              <span class="k-val" id="valGudangEng">0</span>
+              <span class="k-hint">Klik filter Engineering</span>
             </div>
           </div>
-          <div class="kpi klik" id="kpiRekapPerempuan" onclick="toggleGenderRekap('perempuan')">
-            <div class="k-label">Perempuan</div>
+          <div class="kpi klik" id="kpiGudangHk" onclick="pilihBagianGudang('Housekeeping')">
+            <div class="k-label">Gudang Housekeeping</div>
             <div class="k-row">
-              <span class="k-val" id="valRekapPerempuan">0</span>
-              <span class="k-hint" title="Klik untuk filter Perempuan">Klik filter Perempuan</span>
+              <span class="k-val" id="valGudangHk">0</span>
+              <span class="k-hint">Klik filter Housekeeping</span>
             </div>
           </div>
-          <div class="kpi klik" id="kpiRekapTotal" onclick="tampilkanSemuaRekapPer50()">
-            <div class="k-label">Total Personel</div>
+          <div class="kpi">
+            <div class="k-label">Stok Rendah</div>
             <div class="k-row">
-              <span class="k-val" id="valRekapTotal">0</span>
-              <span class="k-hint" title="Klik tampilkan semua (per 50 data)">Klik semua (50/hal)</span>
+              <span class="k-val" id="valGudangRendah">0</span>
+              <span class="k-hint">Perlu pengadaan</span>
             </div>
           </div>
         </div>
 
-        <div class="cards" id="kartuDivisiRekap"></div>
-
         <div class="table-top">
-          <span style="font-weight:700; font-size:13.5px;" id="judulTabelRekap">Rekap Absensi</span>
-          <div class="table-actions"></div>
+          <span style="font-weight:700; font-size:13.5px;" id="judulTabelGudang">Daftar Stok Gudang</span>
         </div>
 
         <div class="box">
           <table>
-            <thead><tr id="kepalaTabelRekap"></tr></thead>
-            <tbody id="isiTabelRekap"></tbody>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kode Item</th>
+                <th>Bagian Gudang</th>
+                <th>Nama Barang / Material</th>
+                <th>Satuan</th>
+                <th>Stok Saat Ini</th>
+                <th>Status Stok</th>
+              </tr>
+            </thead>
+            <tbody id="isiTabelGudang"></tbody>
           </table>
         </div>
 
         <div class="footer-bar">
-          <span id="infoBarisRekap">Baris tampil: 0</span>
-          <div class="footer-nav" id="navigasiRekapBawah">
-            <button class="btn-mini utama" id="btnRekapTambah" onclick="muatLebihBanyakRekap()">+50 Baris Lagi</button>
-            <button class="btn-mini" id="btnRekapSemua" onclick="tampilkanSemuaBarisRekap()">Tampilkan Semua</button>
-            <button class="btn-mini" id="btnRekapRingkas" onclick="ringkasKeAwalRekap()">Ringkas (50 Baris)</button>
+          <span id="infoBarisGudang">Item tampil: 0</span>
+          <div class="footer-nav">
+            <button class="btn-mini" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
           </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 6: BUKU SAKU -->
+      <section id="halamanBukuSaku" style="display:none;">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1>BUKU SAKU BM KPDJP</h1>
+              <p>Panduan standar kerja, tata tertib, etika pelayanan 5S, dan prosedur keselamatan (K3)</p>
+            </div>
+            <span class="jam-pill" id="infoWaktuWIBBukuSaku">WIB: --:--:-- • Mode Otomatis</span>
+          </div>
+          <div class="bar">
+            <button class="act primary" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
+            <button class="act tema" id="btnTemaBukuSaku" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act tema" onclick="logoutDashboard()">Keluar</button>
+          </div>
+        </div>
+
+        <div class="info-grid-2">
+          <div class="panel-kartu">
+            <h3>Standar Pelayanan &amp; Disiplin</h3>
+            <p>Pedoman perilaku dan ketertiban seluruh personel operasional Building Management di lingkungan KPDJP.</p>
+            <div class="dok-item"><span><b>Budaya 5S</b></span><span>Senyum, Salam, Sapa, Sopan, Santun</span></div>
+            <div class="dok-item"><span><b>Seragam &amp; Atribut</b></span><span>Wajib rapi, lengkap, dan ID aktif saat bertugas</span></div>
+            <div class="dok-item"><span><b>Poin Pelanggaran &amp; Pembinaan</b></span><span>Tercatat transparan pada menu Poin Pelanggaran</span></div>
+          </div>
+          <div class="panel-kartu">
+            <h3>Prosedur Operasional &amp; K3</h3>
+            <p>Acuan pelaksanaan pekerjaan harian, izin kerja vendor, dan tanggap darurat gedung.</p>
+            <div class="dok-item"><span><b>Keselamatan &amp; Kesehatan Kerja</b></span><span>Gunakan APD sesuai risiko pekerjaan</span></div>
+            <div class="dok-item"><span><b>Izin Kerja (SIK) &amp; Serah Terima</b></span><span>Pastikan dokumen &amp; aset terverifikasi</span></div>
+            <div class="dok-item"><span><b>Pelaporan Rutin</b></span><span>Absensi, temuan engineering, dan laporan berkala</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN 7: BMN -->
+      <section id="halamanBmn" style="display:none;">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1>BARANG MILIK NEGARA (BMN)</h1>
+              <p>Pendataan, penatausahaan, pemeliharaan, dan serah terima aset BMN di lingkungan KPDJP</p>
+            </div>
+            <span class="jam-pill" id="infoWaktuWIBBmn">WIB: --:--:-- • Mode Otomatis</span>
+          </div>
+          <div class="bar">
+            <input id="cariBmn" type="text" placeholder="Cari kode BMN, nama aset, lokasi gedung, atau kondisi..." oninput="renderTabelBmn()" />
+            <button class="act primary" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
+            <button class="act tema" id="btnTemaBmn" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act tema" onclick="logoutDashboard()">Keluar</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kode BMN</th>
+                <th>Nama Aset / Barang</th>
+                <th>Lokasi Gedung</th>
+                <th>Jumlah</th>
+                <th>Kondisi</th>
+              </tr>
+            </thead>
+            <tbody id="isiTabelBmn"></tbody>
+          </table>
         </div>
       </section>
     </main>
@@ -1414,6 +1697,23 @@
     let modeTema = localStorage.getItem("modeTemaKpdjp") || "auto";
     let filterGenderAktif = "";
     let halamanAktif = "personel";
+    let bagianGudangAktif = "";
+
+    const DATA_GUDANG_CONTOH = [
+      { kode: "GDG-ENG-01", bagian: "Engineering", nama: "Lampu LED Tube T8 18W", satuan: "Buah", stok: 120, min: 30 },
+      { kode: "GDG-ENG-02", bagian: "Engineering", nama: "Filter Udara AHU / FCU", satuan: "Lembar", stok: 18, min: 25 },
+      { kode: "GDG-ENG-03", bagian: "Engineering", nama: "MCB Schneider 1 Phase 16A", satuan: "Buah", stok: 45, min: 15 },
+      { kode: "GDG-HK-01", bagian: "Housekeeping", nama: "Cairan Pembersih Lantai (Floor Cleaner)", satuan: "Jerigen 5L", stok: 38, min: 15 },
+      { kode: "GDG-HK-02", bagian: "Housekeeping", nama: "Kantong Sampah Besar (Trash Bag)", satuan: "Pack", stok: 12, min: 20 },
+      { kode: "GDG-HK-03", bagian: "Housekeeping", nama: "Microfiber Cloth All-Purpose", satuan: "Lusin", stok: 28, min: 10 }
+    ];
+
+    const DATA_BMN_CONTOH = [
+      { kode: "BMN-3050101001", nama: "Server & Perangkat Jaringan Gedung", gedung: "Gedung Maríe Muhammad", jumlah: 4, kondisi: "Baik" },
+      { kode: "BMN-3050204012", nama: "Genset & Panel Distribusi Utama", gedung: "Gedung Bhakti", jumlah: 2, kondisi: "Baik" },
+      { kode: "BMN-3060102005", nama: "Unit Pompa Booster & Hydrant", gedung: "Gedung Cakti", jumlah: 3, kondisi: "Baik" },
+      { kode: "BMN-3060201009", nama: "Peralatan Kebersihan & Operasional", gedung: "Gedung Buddhi", jumlah: 16, kondisi: "Baik" }
+    ];
 
     const BATAS_PELANGGARAN_AWAL = 50;
     let batasPelanggaranTampil = BATAS_PELANGGARAN_AWAL;
@@ -1850,27 +2150,6 @@
       if (btn) btn.disabled = false;
     }
 
-    function unduhCSVPelanggaran() {
-      if (!hasilPelanggaranTerakhir.length) {
-        alert("Tidak ada data pelanggaran untuk diunduh.");
-        return;
-      }
-      var kolomPelUrut = urutkanKolomJabatanSebelumDivisi(KOLOM_PELANGGARAN);
-      var sep = ";";
-      var barisCsv = [kolomPelUrut.map(function(k) { return '"' + String(k).replace(/"/g, '""') + '"'; }).join(sep)];
-      hasilPelanggaranTerakhir.forEach(function(r) {
-        var rowCsv = kolomPelUrut.map(function(k) {
-          return '"' + String(r[k] || "").replace(/[\r\n]+/g, " ").replace(/"/g, '""') + '"';
-        }).join(sep);
-        barisCsv.push(rowCsv);
-      });
-      var blob = new Blob(["\uFEFF" + barisCsv.join("\n")], { type: "text/csv;charset=utf-8;" });
-      var link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "poin-pelanggaran-bm-kpdjp-2026.csv";
-      link.click();
-    }
-
     // BAGIAN DATA PERSONEL
     const BATAS_AWAL = 50;
     let batasTampil = BATAS_AWAL;
@@ -2096,6 +2375,7 @@
         var amanJs = d.replace(/'/g, "\\'");
         return '<div class="card' + aktifClass + '" data-div="' + amanAttr + '" onclick="pilihDivisi(\'' + amanJs + '\')"><b>' + d + '</b><div class="card-sub">' + hitung[d] + ' personel</div></div>';
       }).join("");
+      sinkronSubMenuAktif();
     }
 
     function pilihDivisi(d) {
@@ -2105,6 +2385,7 @@
         var judul = c.querySelector("b") ? c.querySelector("b").textContent.trim() : "";
         c.classList.toggle("aktif", Boolean(d) && judul === d);
       });
+      sinkronSubMenuAktif();
       tampil();
     }
 
@@ -2183,6 +2464,7 @@
         c.classList.remove("aktif");
       });
       batasTampil = BATAS_AWAL;
+      sinkronSubMenuAktif();
       tampil();
     }
 
@@ -2290,28 +2572,6 @@
       return '<span class="cell-nowrap" title="' + aman + '">' + aman + '</span>';
     }
 
-    function unduhCSV() {
-      if (!hasilTerakhir.length) {
-        alert("Tidak ada data personel untuk diunduh.");
-        return;
-      }
-      var sep = ";";
-      var barisCsv = [kolomList.map(function(k) { return '"' + String(k).replace(/"/g, '""') + '"'; }).join(sep)];
-      hasilTerakhir.forEach(function(r) {
-        var rowCsv = kolomList.map(function(k) {
-          var val = r[k] || "";
-          return '"' + String(val).replace(/[\r\n]+/g, " ").replace(/"/g, '""') + '"';
-        }).join(sep);
-        barisCsv.push(rowCsv);
-      });
-      var bom = "\uFEFF";
-      var blob = new Blob([bom + barisCsv.join("\n")], { type: "text/csv;charset=utf-8;" });
-      var link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "data-personel-bm-kpdjp.csv";
-      link.click();
-    }
-
     function tampil(labelTambahan) {
       var kata = document.getElementById("cari").value.toLowerCase().trim();
       var div = document.getElementById("filterDivisi").value;
@@ -2376,9 +2636,7 @@
         }
         listTr[p] = '<tr class="data-row" data-idx="' + p + '">' + listTd.join("") + "</tr>";
       }
-      var htmlRows = listTr.join("");
-
-      document.getElementById("isiTabel").innerHTML = htmlRows;
+      document.getElementById("isiTabel").innerHTML = listTr.join("");
     }
 
     document.getElementById("isiTabel").addEventListener("click", function(e) {
@@ -2608,6 +2866,7 @@
           return '<div class="card' + aktif + '" data-div="' + amanAttr + '" onclick="pilihDivisiPelanggaran(\'' + amanJs + '\')"><b>' + amanAttr + '</b><div class="card-sub">' + jmlOrang + ' orang' + subPct + '</div></div>';
         }).join("");
       }
+      sinkronSubMenuAktif();
     }
 
     function pilihDivisiPelanggaran(d) {
@@ -2618,6 +2877,7 @@
         var judul = c.querySelector("b") ? c.querySelector("b").textContent.trim() : "";
         c.classList.toggle("aktif", Boolean(d) && judul === d);
       });
+      sinkronSubMenuAktif();
       renderTabelPelanggaran();
     }
 
@@ -2651,13 +2911,13 @@
 
       var labelMode = modeTema === "dark" ? "Mode Gelap" : (modeTema === "light" ? "Mode Terang" : "Mode Otomatis");
       var infoJam = "WIB: " + jamWIB + " • " + labelMode;
-      ["infoWaktuWIBPersonel", "infoWaktuWIBPelanggaran", "infoWaktuWIBRekap"].forEach(function(id) {
+      ["infoWaktuWIBPersonel", "infoWaktuWIBPelanggaran", "infoWaktuWIBRekap", "infoWaktuWIBHelpdesk", "infoWaktuWIBGudang", "infoWaktuWIBBukuSaku", "infoWaktuWIBBmn"].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.textContent = infoJam;
       });
 
       var labelTombol = modeTema === "dark" ? "Tema: Gelap" : (modeTema === "light" ? "Tema: Terang" : "Tema: Otomatis WIB");
-      ["btnTemaPersonel", "btnTemaPelanggaran", "btnTemaRekap"].forEach(function(id) {
+      ["btnTemaPersonel", "btnTemaPelanggaran", "btnTemaRekap", "btnTemaHelpdesk", "btnTemaGudang", "btnTemaBukuSaku", "btnTemaBmn"].forEach(function(id) {
         var b = document.getElementById(id);
         if (b) b.textContent = labelTombol;
       });
@@ -2669,12 +2929,212 @@
       perbaruiTampilanTema();
     }
 
+    function aturDropdownSidebar(idList, idBtn, buka) {
+      var listEl = document.getElementById(idList);
+      var btnEl = document.getElementById(idBtn);
+      if (listEl) listEl.classList.toggle("terbuka", buka);
+      if (btnEl) btnEl.classList.toggle("terbuka", buka);
+    }
+
+    function sinkronSubMenuAktif() {
+      var divPers = (document.getElementById("filterDivisi") && document.getElementById("filterDivisi").value) || "";
+      var divRek = (document.getElementById("filterDivisiRekap") && document.getElementById("filterDivisiRekap").value) || "";
+      var divPel = (document.getElementById("filterDivisiPelanggaran") && document.getElementById("filterDivisiPelanggaran").value) || "";
+
+      document.querySelectorAll(".sub-menu-btn").forEach(function(btn) {
+        var sub = btn.getAttribute("data-sub") || "";
+        var aktif = false;
+        if (sub.indexOf("personel:") === 0) {
+          aktif = halamanAktif === "personel" && divPers === sub.slice("personel:".length);
+        } else if (sub.indexOf("rekap:") === 0) {
+          aktif = halamanAktif === "rekap" && divRek === sub.slice("rekap:".length);
+        } else if (sub.indexOf("pelanggaran:") === 0) {
+          aktif = halamanAktif === "pelanggaran" && divPel === sub.slice("pelanggaran:".length);
+        } else if (sub.indexOf("gudang:") === 0) {
+          aktif = halamanAktif === "gudang" && bagianGudangAktif === sub.slice("gudang:".length);
+        }
+        btn.classList.toggle("aktif", aktif);
+      });
+    }
+
+    function klikMenuUtama(hal) {
+      var petaDd = {
+        personel: ["ddPersonel", "btnMenuDataPersonel"],
+        rekap: ["ddRekap", "btnMenuRekapAbsensi"],
+        pelanggaran: ["ddPelanggaran", "btnMenuPoinPelanggaran"],
+        gudang: ["ddGudang", "btnMenuGudang"]
+      };
+
+      if (halamanAktif === hal && petaDd[hal]) {
+        var listEl = document.getElementById(petaDd[hal][0]);
+        var sedangBuka = listEl && listEl.classList.contains("terbuka");
+        aturDropdownSidebar(petaDd[hal][0], petaDd[hal][1], !sedangBuka);
+        return;
+      }
+
+      if (hal === "personel") {
+        var selP = document.getElementById("filterDivisi");
+        if (selP && selP.value) {
+          selP.value = "";
+          document.querySelectorAll("#kartuDivisi .card").forEach(function(c) { c.classList.remove("aktif"); });
+          batasTampil = BATAS_AWAL;
+          tampil();
+        }
+      } else if (hal === "rekap") {
+        var selR = document.getElementById("filterDivisiRekap");
+        if (selR && selR.value) {
+          selR.value = "";
+          document.querySelectorAll("#kartuDivisiRekap .card").forEach(function(c) { c.classList.remove("aktif"); });
+          batasRekapTampil = BATAS_REKAP_AWAL;
+          if (semuaRekap.length) tampilRekap();
+        }
+      } else if (hal === "pelanggaran") {
+        var selPel = document.getElementById("filterDivisiPelanggaran");
+        if (selPel && selPel.value) {
+          selPel.value = "";
+          document.querySelectorAll("#kartuDivisiPelanggaran .card").forEach(function(c) { c.classList.remove("aktif"); });
+          batasPelanggaranTampil = BATAS_PELANGGARAN_AWAL;
+          if (semuaPelanggaran.length) renderTabelPelanggaran();
+        }
+      } else if (hal === "gudang") {
+        bagianGudangAktif = "";
+        var selG = document.getElementById("filterBagianGudang");
+        if (selG) selG.value = "";
+        renderTabelGudang();
+      } else if (hal === "bmn") {
+        renderTabelBmn();
+      }
+
+      Object.keys(petaDd).forEach(function(k) {
+        aturDropdownSidebar(petaDd[k][0], petaDd[k][1], k === hal);
+      });
+
+      pindahHalaman(hal);
+    }
+
+    function pilihSubMenuDivisi(hal, divisi) {
+      Object.keys({ personel: 1, rekap: 1, pelanggaran: 1, gudang: 1 }).forEach(function(k) {
+        var mapK = {
+          personel: ["ddPersonel", "btnMenuDataPersonel"],
+          rekap: ["ddRekap", "btnMenuRekapAbsensi"],
+          pelanggaran: ["ddPelanggaran", "btnMenuPoinPelanggaran"],
+          gudang: ["ddGudang", "btnMenuGudang"]
+        };
+        aturDropdownSidebar(mapK[k][0], mapK[k][1], k === hal);
+      });
+      pindahHalaman(hal);
+
+      if (hal === "personel") {
+        pilihDivisi(divisi);
+      } else if (hal === "rekap") {
+        if (!semuaRekap.length) {
+          document.getElementById("filterDivisiRekap").value = divisi;
+          muatRekap(false).then(function() { pilihDivisiRekap(divisi); });
+        } else {
+          pilihDivisiRekap(divisi);
+        }
+      } else if (hal === "pelanggaran") {
+        if (!semuaPelanggaran.length) {
+          document.getElementById("filterDivisiPelanggaran").value = divisi;
+          muatPelanggaran(false).then(function() { pilihDivisiPelanggaran(divisi); });
+        } else {
+          pilihDivisiPelanggaran(divisi);
+        }
+      }
+    }
+
+    function pilihBagianGudang(bagian) {
+      bagianGudangAktif = bagian || "";
+      var sel = document.getElementById("filterBagianGudang");
+      if (sel) sel.value = bagianGudangAktif;
+      sinkronSubMenuAktif();
+      renderTabelGudang();
+    }
+
+    function pilihSubMenuGudang(bagian) {
+      aturDropdownSidebar("ddGudang", "btnMenuGudang", true);
+      pindahHalaman("gudang");
+      pilihBagianGudang(bagian);
+    }
+
+    function renderTabelGudang() {
+      var kata = (document.getElementById("cariGudang") ? document.getElementById("cariGudang").value : "").toLowerCase().trim();
+      var bag = bagianGudangAktif || (document.getElementById("filterBagianGudang") ? document.getElementById("filterBagianGudang").value : "");
+
+      var jmlEng = DATA_GUDANG_CONTOH.filter(function(x) { return x.bagian === "Engineering"; }).length;
+      var jmlHk = DATA_GUDANG_CONTOH.filter(function(x) { return x.bagian === "Housekeeping"; }).length;
+      var jmlRendah = DATA_GUDANG_CONTOH.filter(function(x) { return x.stok <= x.min; }).length;
+
+      document.getElementById("valGudangEng").textContent = jmlEng;
+      document.getElementById("valGudangHk").textContent = jmlHk;
+      document.getElementById("valGudangRendah").textContent = jmlRendah;
+
+      var tersaring = DATA_GUDANG_CONTOH.filter(function(item) {
+        var okB = !bag || item.bagian === bag;
+        var okK = !kata || (item.kode + " " + item.bagian + " " + item.nama + " " + item.satuan).toLowerCase().indexOf(kata) !== -1;
+        return okB && okK;
+      });
+
+      document.getElementById("valGudangTampil").textContent = tersaring.length;
+      document.getElementById("infoBarisGudang").textContent = "Item tampil: " + tersaring.length + " dari " + DATA_GUDANG_CONTOH.length;
+      document.getElementById("judulTabelGudang").textContent = bag ? "Daftar Stok Gudang • " + bag : "Daftar Stok Gudang (Engineering & Housekeeping)";
+      document.getElementById("judulHeroGudang").textContent = bag ? "GUDANG BM KPDJP • " + bag.toUpperCase() : "GUDANG BM KPDJP";
+
+      document.getElementById("kpiGudangSemua").classList.toggle("aktif", !bag);
+      document.getElementById("kpiGudangEng").classList.toggle("aktif", bag === "Engineering");
+      document.getElementById("kpiGudangHk").classList.toggle("aktif", bag === "Housekeeping");
+
+      if (!tersaring.length) {
+        document.getElementById("isiTabelGudang").innerHTML = "<tr><td colspan='7' style='text-align:center;padding:18px;color:var(--muted);'>Tidak ada item gudang yang cocok.</td></tr>";
+        return;
+      }
+
+      document.getElementById("isiTabelGudang").innerHTML = tersaring.map(function(it, idx) {
+        var rendah = it.stok <= it.min;
+        var badge = rendah
+          ? '<span class="badge-gender" style="background:#fee2e2;color:#b91c1c;">Stok Rendah</span>'
+          : '<span class="badge-gender" style="background:#dcfce7;color:#15803d;">Aman</span>';
+        return '<tr class="data-row">' +
+          "<td>" + (idx + 1) + "</td>" +
+          "<td><span class='cell-nowrap'>" + escapeHtml(it.kode) + "</span></td>" +
+          "<td><span class='badge-gender badge-laki'>" + escapeHtml(it.bagian) + "</span></td>" +
+          "<td><b>" + escapeHtml(it.nama) + "</b></td>" +
+          "<td>" + escapeHtml(it.satuan) + "</td>" +
+          "<td><b>" + escapeHtml(String(it.stok)) + "</b></td>" +
+          "<td>" + badge + "</td>" +
+          "</tr>";
+      }).join("");
+    }
+
+    function renderTabelBmn() {
+      var kata = (document.getElementById("cariBmn") ? document.getElementById("cariBmn").value : "").toLowerCase().trim();
+      var tersaring = DATA_BMN_CONTOH.filter(function(it) {
+        if (!kata) return true;
+        return (it.kode + " " + it.nama + " " + it.gedung + " " + it.kondisi).toLowerCase().indexOf(kata) !== -1;
+      });
+      document.getElementById("isiTabelBmn").innerHTML = tersaring.map(function(it, idx) {
+        return '<tr class="data-row">' +
+          "<td>" + (idx + 1) + "</td>" +
+          "<td><span class='cell-nowrap'>" + escapeHtml(it.kode) + "</span></td>" +
+          "<td><b>" + escapeHtml(it.nama) + "</b></td>" +
+          "<td>" + escapeHtml(it.gedung) + "</td>" +
+          "<td>" + escapeHtml(String(it.jumlah)) + "</td>" +
+          "<td><span class='badge-gender' style='background:#dcfce7;color:#15803d;'>" + escapeHtml(it.kondisi) + "</span></td>" +
+          "</tr>";
+      }).join("");
+    }
+
     function pindahHalaman(hal) {
-      halamanAktif = hal === "pelanggaran" ? "pelanggaran" : (hal === "rekap" ? "rekap" : "personel");
+      var valid = ["personel", "pelanggaran", "rekap", "helpdesk", "gudang", "buku_saku", "bmn"];
+      halamanAktif = valid.indexOf(hal) !== -1 ? hal : "personel";
       var peta = {
         personel: ["halamanPersonel", "btnMenuDataPersonel"],
+        rekap: ["halamanRekap", "btnMenuRekapAbsensi"],
         pelanggaran: ["halamanPelanggaran", "btnMenuPoinPelanggaran"],
-        rekap: ["halamanRekap", "btnMenuRekapAbsensi"]
+        helpdesk: ["halamanHelpdesk", "btnMenuHelpdesk"],
+        gudang: ["halamanGudang", "btnMenuGudang"],
+        buku_saku: ["halamanBukuSaku", "btnMenuBukuSaku"],
+        bmn: ["halamanBmn", "btnMenuBmn"]
       };
       Object.keys(peta).forEach(function(k) {
         var sec = document.getElementById(peta[k][0]);
@@ -2683,8 +3143,12 @@
         if (btn) btn.classList.toggle("aktif", halamanAktif === k);
       });
 
+      sinkronSubMenuAktif();
+
       if (halamanAktif === "pelanggaran" && !semuaPelanggaran.length) muatPelanggaran(false);
       if (halamanAktif === "rekap" && !semuaRekap.length) muatRekap(false);
+      if (halamanAktif === "gudang") renderTabelGudang();
+      if (halamanAktif === "bmn") renderTabelBmn();
     }
 
     perbaruiTampilanTema();
@@ -2897,7 +3361,6 @@
       });
       if (Array.isArray(bulan)) bulanRekap = bulan;
       bangunIndeksRekap();
-      renderRekapBulan();
       tampilRekap(labelTambahan);
     }
 
@@ -2936,33 +3399,8 @@
     function pilihBulanRekap(bulan) {
       bulanRekapAktif = bulan || "";
       batasRekapTampil = BATAS_REKAP_AWAL;
-      renderRekapBulan();
       bangunIndeksRekap();
       tampilRekap();
-    }
-
-    function renderRekapBulan() {
-      var panel = document.getElementById("panelRekapBulan");
-      if (!panel) return;
-      if (!bulanRekap.length) { panel.style.display = "none"; return; }
-      var kol = Object.keys(bulanRekap[0]).filter(function(k) { return k.toLowerCase() !== "no."; });
-      var data = bulanRekap;
-      if (bulanRekapAktif) {
-        data = bulanRekap.filter(function(r) {
-          var b = String(r.Bulan || r.bulan || "").toLowerCase();
-          return b.indexOf(bulanRekapAktif.toLowerCase()) !== -1;
-        });
-      }
-      document.getElementById("kepalaRekapBulan").innerHTML =
-        "<tr>" + kol.map(function(k) { return "<th>" + escapeHtml(k) + "</th>"; }).join("") + "</tr>";
-      document.getElementById("isiRekapBulan").innerHTML = data.map(function(r) {
-        var total = /^total/i.test(String(r["Bulan"] || ""));
-        return "<tr" + (total ? ' style="font-weight:800;"' : "") + ">" + kol.map(function(k) {
-          var isi = kolomPersenRekap(k) ? badgePersen(r[k]) : escapeHtml(r[k] === "" || r[k] == null ? "-" : r[k]);
-          return "<td>" + isi + "</td>";
-        }).join("") + "</tr>";
-      }).join("");
-      panel.style.display = "block";
     }
 
     function bangunDivisiRekap() {
@@ -2978,6 +3416,7 @@
         var amanJs = d.replace(/'/g, "\\'");
         return '<div class="card' + aktifClass + '" data-div="' + escapeHtml(d) + '" onclick="pilihDivisiRekap(\'' + amanJs + '\')"><b>' + escapeHtml(d) + '</b><div class="card-sub">' + jumlahTetap[d] + ' personel</div></div>';
       }).join("");
+      sinkronSubMenuAktif();
     }
 
     function bangunStatusRekap() {
@@ -3004,6 +3443,7 @@
         var judul = c.querySelector("b") ? c.querySelector("b").textContent.trim() : "";
         c.classList.toggle("aktif", Boolean(d) && judul === d);
       });
+      sinkronSubMenuAktif();
       tampilRekap();
     }
 
@@ -3023,13 +3463,13 @@
       filterGenderRekapAktif = "";
       bulanRekapAktif = "";
       document.getElementById("filterBulanRekap").value = "";
-      renderRekapBulan();
       document.getElementById("filterGenderRekap").value = "";
       document.getElementById("filterDivisiRekap").value = "";
       document.getElementById("filterStatusRekap").value = "";
       document.getElementById("cariRekap").value = "";
       document.querySelectorAll("#kartuDivisiRekap .card").forEach(function(c) { c.classList.remove("aktif"); });
       batasRekapTampil = BATAS_REKAP_AWAL;
+      sinkronSubMenuAktif();
       tampilRekap();
     }
 
@@ -3133,41 +3573,6 @@
     function muatLebihBanyakRekap() { batasRekapTampil += 50; tampilRekap(); }
     function tampilkanSemuaBarisRekap() { batasRekapTampil = hasilRekapTerakhir.length || semuaRekap.length; tampilRekap(); }
     function ringkasKeAwalRekap() { batasRekapTampil = BATAS_REKAP_AWAL; tampilRekap(); }
-
-    function unduhCSVRekap() {
-      if (!hasilRekapTerakhir.length) {
-        alert("Tidak ada data rekap absensi untuk diunduh.");
-        return;
-      }
-
-      var kolCSV = kolomRekapTampilTerakhir.length
-        ? kolomRekapTampilTerakhir.slice()
-        : ["No"].concat(kolomRekap.filter(function(k) {
-            return !/^(no|no\.)$/i.test(String(k).trim());
-          }));
-
-      var sep = ";";
-      function csvCell(value) {
-        return '"' + String(value == null || value === "" ? "-" : value)
-          .replace(/[\r\n]+/g, " ")
-          .replace(/"/g, '""') + '"';
-      }
-
-      var baris = [kolCSV.map(csvCell).join(sep)];
-      hasilRekapTerakhir.forEach(function(r, index) {
-        baris.push(kolCSV.map(function(k) {
-          if (k === "No") return csvCell(index + 1);
-          return csvCell(r[k]);
-        }).join(sep));
-      });
-
-      var blob = new Blob(["\uFEFF" + baris.join("\n")], { type: "text/csv;charset=utf-8;" });
-      var link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "rekap-absensi-bm-kpdjp.csv";
-      link.click();
-      setTimeout(function() { URL.revokeObjectURL(link.href); }, 1000);
-    }
 
     function ambilRekapViaGviz() {
       var urlCsv = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_REKAP_ID +
@@ -3679,4 +4084,3 @@
 </body>
 </html>
 ```[cite: 6]
-
