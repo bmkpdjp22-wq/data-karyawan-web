@@ -2792,96 +2792,133 @@
       pilihBagianGudang(bagian);
     }
 
-    // ===================== GUDANG ENGINEERING (3 tabel dari spreadsheet) =====================
-    var SS_ENG_ID = "15EyaoHQWJcjXElJlaEzYuOtlqBesdfIdKpwyPo6FqBA";
-    var TAB_ENG = { master: "Daftar_Barang", keluar: "Barang_Keluar", masuk: "Barang_Masuk" }; // sesuaikan nama tab
-    var dataEng = { master: null, keluar: null, masuk: null };
-    var tabEngAktif = "master";
-    var sedangMuatEng = false;
+ // ===================== GUDANG ENGINEERING (3 tabel dari spreadsheet) =====================
+var SS_ENG_ID = "15EyaoHQWJcjXElJlaEzYuOtlqBesdfIdKpwyPo6FqBA";
+var TAB_ENG = {
+  master: ["Daftar_Barang", "Daftar Barang"],
+  keluar: ["Barang_Keluar", "Barang Keluar"],
+  masuk:  ["Barang_Masuk", "Barang Masuk"]
+};
+var CEK_HEADER_ENG = { master: "stok saat", keluar: "jumlah keluar", masuk: "jumlah masuk" };
+var dataEng = { master: null, keluar: null, masuk: null };
+var tabEngAktif = "master";
+var sedangMuatEng = false;
 
-    function ambilTabEng(nama) {
-      var url = "https://docs.google.com/spreadsheets/d/" + SS_ENG_ID +
-        "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
-      return fetch(url, { redirect: "follow" }).then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.text();
-      }).then(function (csv) {
-        var cek = csv.trim().toLowerCase();
-        if (cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) throw new Error("Spreadsheet belum publik");
-        var m = parseCsvBaris(csv).filter(function (b) {
-          return b.some(function (c) { return String(c).trim() !== ""; });
-        });
-        if (!m.length) return { head: [], rows: [] };
-        return { head: m[0], rows: m.slice(1) };
-      });
+function ambilTabEng(nama) {
+  var url = "https://docs.google.com/spreadsheets/d/" + SS_ENG_ID +
+    "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
+  return fetch(url, { redirect: "follow" }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }).then(function (csv) {
+    var cek = csv.trim().toLowerCase();
+    if (cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) {
+      var e = new Error("Spreadsheet belum publik (atur Share: Anyone with the link - Viewer)");
+      e.akses = true; throw e;
     }
+    var m = parseCsvBaris(csv).filter(function (b) {
+      return b.some(function (c) { return String(c).trim() !== ""; });
+    });
+    if (!m.length) return { head: [], rows: [], nama: nama };
+    return { head: m[0], rows: m.slice(1), nama: nama };
+  }, function () {
+    var e = new Error("Diblokir browser. Spreadsheet kemungkinan belum publik / bukan Google Sheets asli.");
+    e.akses = true; throw e;
+  });
+}
 
-    async function muatEng(paksa) {
-      if (sedangMuatEng) return;
-      sedangMuatEng = true;
-      document.getElementById("infoEng").textContent = "Memuat data...";
-      var kunci = ["master", "keluar", "masuk"];
-      for (var i = 0; i < kunci.length; i++) {
-        var k = kunci[i];
-        if (!paksa && dataEng[k]) continue;
-        try { dataEng[k] = await ambilTabEng(TAB_ENG[k]); }
-        catch (e) { dataEng[k] = { head: [], rows: [], err: String(e.message || e) }; }
+async function ambilTabEngCoba(k) {
+  var daftar = TAB_ENG[k], errAkhir = null;
+  for (var i = 0; i < daftar.length; i++) {
+    try {
+      var d = await ambilTabEng(daftar[i]);
+      var h = d.head.join(" ").toLowerCase();
+      if (h.indexOf(CEK_HEADER_ENG[k]) === -1) {
+        errAkhir = new Error("Tab '" + daftar[i] + "' tidak ditemukan / judul kolom tidak sesuai");
+        continue;
       }
-      sedangMuatEng = false;
-      renderEng();
+      return d;
+    } catch (e) {
+      errAkhir = e;
+      if (e.akses) break;
     }
+  }
+  throw errAkhir || new Error("Tab tidak ditemukan");
+}
 
-    function pilihTabEng(t) {
-      tabEngAktif = t;
-      ["master", "keluar", "masuk"].forEach(function (k) {
-        document.getElementById("tabEng_" + k).classList.toggle("utama", k === t);
-      });
-      renderEng();
-    }
+async function muatEng(paksa) {
+  if (sedangMuatEng) return;
+  sedangMuatEng = true;
+  document.getElementById("infoEng").textContent = "Memuat data...";
+  var kunci = ["master", "keluar", "masuk"];
+  await Promise.all(kunci.map(async function (k) {
+    if (!paksa && dataEng[k] && !dataEng[k].err) return;
+    try { dataEng[k] = await ambilTabEngCoba(k); }
+    catch (e) { dataEng[k] = { head: [], rows: [], nama: TAB_ENG[k][0], err: String(e.message || e) }; }
+  }));
+  sedangMuatEng = false;
+  renderEng();
+}
 
-    function renderEng() {
-      if (!dataEng.master || !dataEng.keluar || !dataEng.masuk) { muatEng(false); return; }
+function pilihTabEng(t) {
+  tabEngAktif = t;
+  ["master", "keluar", "masuk"].forEach(function (k) {
+    document.getElementById("tabEng_" + k).classList.toggle("utama", k === t);
+  });
+  renderEng();
+}
 
-      document.getElementById("valEngMaster").textContent = dataEng.master.rows.length;
-      document.getElementById("valEngKeluar").textContent = dataEng.keluar.rows.length;
-      document.getElementById("valEngMasuk").textContent = dataEng.masuk.rows.length;
+function renderEng() {
+  if (!dataEng.master || !dataEng.keluar || !dataEng.masuk) {
+    if (!sedangMuatEng) muatEng(false);
+    return;
+  }
 
-      var hm = dataEng.master.head.map(function (h) { return String(h).trim().toLowerCase(); });
-      var iSt = hm.findIndex(function (h) { return h.indexOf("stok saat") === 0; });
-      var iMin = hm.findIndex(function (h) { return h.indexOf("stok minimum") === 0; });
-      var rendah = 0;
-      if (iSt !== -1 && iMin !== -1) {
-        dataEng.master.rows.forEach(function (r) {
-          if (parseAngka(r[iSt]) <= parseAngka(r[iMin])) rendah++;
-        });
-      }
-      document.getElementById("valEngRendah").textContent = rendah;
+  document.getElementById("valEngMaster").textContent = dataEng.master.rows.length;
+  document.getElementById("valEngKeluar").textContent = dataEng.keluar.rows.length;
+  document.getElementById("valEngMasuk").textContent = dataEng.masuk.rows.length;
 
-      var d = dataEng[tabEngAktif];
-      var kata = (document.getElementById("cariGudang").value || "").toLowerCase().trim();
-      var idx = [];
-      d.head.forEach(function (h, i) { if (String(h).trim()) idx.push(i); });
-      var rows = d.rows.filter(function (r) {
-        return !kata || r.join(" ").toLowerCase().indexOf(kata) !== -1;
-      });
-      if (tabEngAktif !== "master") rows = rows.slice().reverse();
+  var hm = dataEng.master.head.map(function (h) { return String(h).trim().toLowerCase(); });
+  var iSt = hm.findIndex(function (h) { return h.indexOf("stok saat") === 0; });
+  var iMin = hm.findIndex(function (h) { return h.indexOf("stok minimum") === 0; });
+  var rendah = 0;
+  if (iSt !== -1 && iMin !== -1) {
+    dataEng.master.rows.forEach(function (r) {
+      if (parseAngka(r[iSt]) <= parseAngka(r[iMin])) rendah++;
+    });
+  }
+  document.getElementById("valEngRendah").textContent = rendah;
 
-      document.getElementById("kepalaEng").innerHTML = "<th>No</th>" +
-        idx.map(function (i) { return "<th>" + escapeHtml(d.head[i]) + "</th>"; }).join("");
+  var d = dataEng[tabEngAktif];
+  var kata = (document.getElementById("cariGudang").value || "").toLowerCase().trim();
+  var idx = [];
+  d.head.forEach(function (h, i) { if (String(h).trim()) idx.push(i); });
+  var rows = d.rows.filter(function (r) {
+    return !kata || r.join(" ").toLowerCase().indexOf(kata) !== -1;
+  });
+  if (tabEngAktif !== "master") rows = rows.slice().reverse();
 
-      document.getElementById("isiEng").innerHTML = rows.length
-        ? rows.map(function (r, n) {
-            return '<tr class="data-row"><td>' + (n + 1) + "</td>" + idx.map(function (i) {
-              var v = r[i] || "";
-              return "<td><span class='cell-nowrap' title='" + escapeHtml(v) + "'>" + escapeHtml(v || "-") + "</span></td>";
-            }).join("") + "</tr>";
-          }).join("")
-        : "<tr><td colspan='" + (idx.length + 1) + "' style='text-align:center;padding:18px;color:var(--muted);'>" +
-          (d.err ? "Gagal memuat: " + escapeHtml(d.err) : "Tidak ada data.") + "</td></tr>";
+  document.getElementById("kepalaEng").innerHTML = "<th>No</th>" +
+    idx.map(function (i) { return "<th>" + escapeHtml(d.head[i]) + "</th>"; }).join("");
 
-      document.getElementById("infoEng").textContent = "— " + rows.length + " baris • " + TAB_ENG[tabEngAktif];
-      document.getElementById("infoBarisGudang").textContent = "Baris tampil: " + rows.length + " dari " + d.rows.length;
-    }
+  document.getElementById("isiEng").innerHTML = rows.length
+    ? rows.map(function (r, n) {
+        var stokRendah = tabEngAktif === "master" && iSt !== -1 && iMin !== -1 &&
+          parseAngka(r[iSt]) <= parseAngka(r[iMin]);
+        return '<tr class="data-row"><td>' + (n + 1) + "</td>" + idx.map(function (i) {
+          var v = r[i] || "";
+          var gaya = (stokRendah && i === iSt) ? " style='color:#b91c1c;font-weight:700;'" : "";
+          return "<td><span class='cell-nowrap'" + gaya + " title='" + escapeHtml(v) + "'>" + escapeHtml(v || "-") + "</span></td>";
+        }).join("") + "</tr>";
+      }).join("")
+    : "<tr><td colspan='" + (idx.length + 1) + "' style='text-align:center;padding:18px;color:var(--muted);'>" +
+      (d.err ? "Gagal memuat: " + escapeHtml(d.err) : "Tidak ada data.") + "</td></tr>";
+
+  document.getElementById("infoEng").textContent = d.err
+    ? "— gagal memuat"
+    : "— " + rows.length + " baris • " + (d.nama || "");
+  document.getElementById("infoBarisGudang").textContent = "Baris tampil: " + rows.length + " dari " + d.rows.length;
+}
 
     function renderTabelGudang() {
       var bag = bagianGudangAktif || (document.getElementById("filterBagianGudang") ? document.getElementById("filterBagianGudang").value : "");
