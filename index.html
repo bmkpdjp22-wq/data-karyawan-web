@@ -388,6 +388,51 @@
     }
     .cell-pendek { white-space: normal; max-width: 220px; }
 
+    /* Penyesuaian lebar kolom khusus halaman Poin Pelanggaran (Poin 1 - 3) */
+    #halamanPelanggaran table {
+      table-layout: auto;
+      width: 100%;
+    }
+    #halamanPelanggaran thead th,
+    #halamanPelanggaran tbody tr.data-row td {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+    #halamanPelanggaran .cell-nama {
+      max-width: 155px;
+    }
+    #halamanPelanggaran .nama-wrap-dd {
+      max-width: 195px;
+      gap: 4px;
+    }
+    #halamanPelanggaran .btn-dd-pel {
+      padding: 2px 5px;
+      font-size: 10px;
+    }
+    #halamanPelanggaran .cell-jenis-pel {
+      white-space: normal;
+      word-break: break-word;
+      min-width: 260px;
+      max-width: 440px;
+      line-height: 1.35;
+    }
+    #halamanPelanggaran .cell-poin-sempit {
+      max-width: 58px;
+      text-align: center;
+    }
+    #halamanPelanggaran .cell-ket-sempit {
+      white-space: normal;
+      word-break: break-word;
+      min-width: 70px;
+      max-width: 115px;
+      line-height: 1.25;
+    }
+    #halamanPelanggaran .badge-gender,
+    #halamanPelanggaran .pel-poin-badge {
+      padding: 2px 6px;
+      font-size: 10px;
+    }
+
     .avatar {
       display: inline-grid;
       place-items: center;
@@ -1767,6 +1812,9 @@
       var kolomPelUrut = urutkanKolomJabatanSebelumDivisi(KOLOM_PELANGGARAN);
       document.getElementById("kepalaTabelPelanggaran").innerHTML = kolomPelUrut.map(function(k) {
         if (k === "Kode Pelanggaran") return '<th title="Kode Pelanggaran">KP</th>';
+        if (k === "Poin Pelanggaran" || k === "Total Poin" || k === "Keterangan" || k === "Status") {
+          return '<th style="padding-left:4px;padding-right:4px;text-align:center;">' + escapeHtml(k) + '</th>';
+        }
         return "<th>" + escapeHtml(k) + "</th>";
       }).join("");
 
@@ -1917,7 +1965,7 @@
           } else if (col === "Nama") {
             cells += "<td><div class='nama-wrap-dd'><span class='cell-nama' title='" + aman + "'><span class='avatar'>" + inisial(val) + "</span><span class='nama-teks'>" + aman + "</span></span>" + tombolDropdown + "</div></td>";
           } else if (col === "Poin Pelanggaran" || col === "Total Poin") {
-            cells += "<td>" + (val !== "-" && val !== "0" ? '<span class="pel-poin-badge">' + aman + "</span>" : "-") + "</td>";
+            cells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-poin-sempit'>" + (val !== "-" && val !== "0" ? '<span class="pel-poin-badge">' + aman + "</span>" : "-") + "</div></td>";
           } else if (col === "Keterangan") {
             var badgeKet = "-";
             if (val !== "-") {
@@ -1927,14 +1975,14 @@
                           (kUp.indexOf("SP1") !== -1 ? "background:#fef3c7;color:#b45309;" : "background:var(--pill-bg);color:var(--pill-text);"));
               badgeKet = '<span class="badge-gender" style="' + bgKet + '">' + aman + "</span>";
             }
-            cells += "<td>" + badgeKet + "</td>";
+            cells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-ket-sempit'>" + badgeKet + "</div></td>";
           } else if (col === "Status") {
-            cells += "<td>" + formatSel("Status", val, g + 1) + "</td>";
+            cells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-poin-sempit'>" + formatSel("Status", val, g + 1) + "</div></td>";
           } else if (col === "Jenis Pelanggaran") {
             var teksJenis = jumlahCatatan > 1 && !terbuka
               ? escapeHtml(val) + ' <span style="color:var(--muted); font-size:11px;">(+' + (jumlahCatatan - 1) + ' lainnya)</span>'
               : aman;
-            cells += "<td><div class='cell-pendek' title='" + aman + "'>" + teksJenis + "</div></td>";
+            cells += "<td><div class='cell-jenis-pel' title='" + aman + "'>" + teksJenis + "</div></td>";
           } else if (col === "Jabatan") {
             cells += "<td><div class='cell-pendek' title='" + aman + "'>" + aman + "</div></td>";
           } else {
@@ -1959,14 +2007,16 @@
               } else if (sCol === "Kode Pelanggaran") {
                 subCells += "<td>" + (sVal !== "-" ? '<span class="badge-gender badge-laki">' + sAman + "</span>" : "-") + "</td>";
               } else if (sCol === "Nama") {
-                subCells += "<td><span style='color:var(--muted); font-size:11px; padding-left:28px;'>↳ Riwayat ke-" + (jumlahCatatan - s) + "</span></td>";
+                subCells += "<td><span style='color:var(--muted); font-size:11px; padding-left:20px;'>↳ Riwayat ke-" + (jumlahCatatan - s) + "</span></td>";
               } else if (sCol === "Poin Pelanggaran" || sCol === "Total Poin") {
-                subCells += "<td>" + (sVal !== "-" && sVal !== "0" ? '<span class="pel-poin-badge">' + sAman + "</span>" : "-") + "</td>";
+                subCells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-poin-sempit'>" + (sVal !== "-" && sVal !== "0" ? '<span class="pel-poin-badge">' + sAman + "</span>" : "-") + "</div></td>";
               } else if (sCol === "Keterangan") {
-                subCells += "<td><span class='cell-nowrap'>" + sAman + "</span></td>";
+                subCells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-ket-sempit'><span class='cell-nowrap'>" + sAman + "</span></div></td>";
               } else if (sCol === "Status") {
-                subCells += "<td>" + formatSel("Status", sVal, s + 1) + "</td>";
-              } else if (sCol === "Jenis Pelanggaran" || sCol === "Jabatan") {
+                subCells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-poin-sempit'>" + formatSel("Status", sVal, s + 1) + "</div></td>";
+              } else if (sCol === "Jenis Pelanggaran") {
+                subCells += "<td><div class='cell-jenis-pel' title='" + sAman + "'>" + sAman + "</div></td>";
+              } else if (sCol === "Jabatan") {
                 subCells += "<td><div class='cell-pendek' title='" + sAman + "'>" + sAman + "</div></td>";
               } else {
                 subCells += "<td><span class='cell-nowrap' title='" + sAman + "'>" + sAman + "</span></td>";
