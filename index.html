@@ -2792,7 +2792,7 @@
       pilihBagianGudang(bagian);
     }
 
- // ===================== GUDANG ENGINEERING (3 tabel dari spreadsheet) =====================
+// ===================== GUDANG ENGINEERING (3 tabel dari spreadsheet) =====================
 var SS_ENG_ID = "15EyaoHQWJcjXElJlaEzYuOtlqBesdfIdKpwyPo6FqBA";
 var TAB_ENG = {
   master: ["Daftar_Barang", "Daftar Barang"],
@@ -2804,27 +2804,28 @@ var dataEng = { master: null, keluar: null, masuk: null };
 var tabEngAktif = "master";
 var sedangMuatEng = false;
 
-function ambilTabEng(nama) {
+async function ambilTabEng(nama) {
   var url = "https://docs.google.com/spreadsheets/d/" + SS_ENG_ID +
-  "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
-  return fetch(url, { redirect: "follow" }).then(function (r) {
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.text();
-  }).then(function (csv) {
-    var cek = csv.trim().toLowerCase();
-    if (cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) {
-      var e = new Error("Spreadsheet belum publik (atur Share: Anyone with the link - Viewer)");
-      e.akses = true; throw e;
-    }
-    var m = parseCsvBaris(csv).filter(function (b) {
-      return b.some(function (c) { return String(c).trim() !== ""; });
-    });
-    if (!m.length) return { head: [], rows: [], nama: nama };
-    return { head: m[0], rows: m.slice(1), nama: nama };
-  }, function () {
-    var e = new Error("Diblokir browser. Spreadsheet kemungkinan belum publik / bukan Google Sheets asli.");
-    e.akses = true; throw e;
+    "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
+  var r;
+  try {
+    r = await fetch(url, { redirect: "follow" });
+  } catch (err) {
+    var e1 = new Error("Koneksi/CORS gagal untuk tab '" + nama + "' (" + (err && err.message ? err.message : err) + ")");
+    e1.akses = true; throw e1;
+  }
+  if (!r.ok) throw new Error("HTTP " + r.status + " untuk tab '" + nama + "'");
+  var csv = await r.text();
+  var cek = csv.trim().toLowerCase();
+  if (cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) {
+    var e2 = new Error("Spreadsheet belum publik (Share: Anyone with the link - Viewer)");
+    e2.akses = true; throw e2;
+  }
+  var m = parseCsvBaris(csv).filter(function (b) {
+    return b.some(function (c) { return String(c).trim() !== ""; });
   });
+  if (!m.length) return { head: [], rows: [], nama: nama };
+  return { head: m[0], rows: m.slice(1), nama: nama };
 }
 
 async function ambilTabEngCoba(k) {
@@ -2832,8 +2833,7 @@ async function ambilTabEngCoba(k) {
   for (var i = 0; i < daftar.length; i++) {
     try {
       var d = await ambilTabEng(daftar[i]);
-      // Tab kosong (belum ada data) dianggap valid
-      if (!d.head.length || !d.rows.length && k === "masuk") return d;
+      if (!d.head.length || (!d.rows.length && k === "masuk")) return d;
       var h = d.head.join(" ").toLowerCase();
       if (h.indexOf(CEK_HEADER_ENG[k]) === -1) {
         errAkhir = new Error("Tab '" + daftar[i] + "' judul kolomnya tidak sesuai. Terbaca: " + d.head.slice(0, 4).join(", "));
