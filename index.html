@@ -388,21 +388,30 @@
     }
     .cell-pendek { white-space: normal; max-width: 220px; }
 
-    /* Penyesuaian lebar kolom khusus halaman Poin Pelanggaran (Poin 1 - 3) */
+    /* Penyesuaian lebar kolom khusus halaman Poin Pelanggaran: Nama utuh tidak terpotong, kolom Poin/Total Poin/Keterangan/Status diperkecil */
     #halamanPelanggaran table {
       table-layout: auto;
       width: 100%;
     }
     #halamanPelanggaran thead th,
     #halamanPelanggaran tbody tr.data-row td {
-      padding-left: 6px;
-      padding-right: 6px;
+      padding-left: 5px;
+      padding-right: 5px;
     }
     #halamanPelanggaran .cell-nama {
-      max-width: 155px;
+      white-space: normal;
+      word-break: break-word;
+      max-width: none;
+      min-width: 130px;
+      line-height: 1.25;
+    }
+    #halamanPelanggaran .nama-teks {
+      overflow: visible;
+      text-overflow: clip;
     }
     #halamanPelanggaran .nama-wrap-dd {
-      max-width: 195px;
+      white-space: normal;
+      max-width: none;
       gap: 4px;
     }
     #halamanPelanggaran .btn-dd-pel {
@@ -412,25 +421,35 @@
     #halamanPelanggaran .cell-jenis-pel {
       white-space: normal;
       word-break: break-word;
-      min-width: 260px;
-      max-width: 440px;
+      min-width: 250px;
+      max-width: 450px;
       line-height: 1.35;
     }
     #halamanPelanggaran .cell-poin-sempit {
-      max-width: 58px;
+      width: 44px;
+      max-width: 52px;
       text-align: center;
     }
     #halamanPelanggaran .cell-ket-sempit {
       white-space: normal;
       word-break: break-word;
-      min-width: 70px;
-      max-width: 115px;
-      line-height: 1.25;
+      width: 56px;
+      max-width: 66px;
+      line-height: 1.2;
+      text-align: center;
+    }
+    #halamanPelanggaran .cell-status-sempit {
+      white-space: normal;
+      word-break: break-word;
+      width: 56px;
+      max-width: 68px;
+      line-height: 1.2;
+      text-align: center;
     }
     #halamanPelanggaran .badge-gender,
     #halamanPelanggaran .pel-poin-badge {
-      padding: 2px 6px;
-      font-size: 10px;
+      padding: 2px 5px;
+      font-size: 9.5px;
     }
 
     .avatar {
@@ -1812,8 +1831,11 @@
       var kolomPelUrut = urutkanKolomJabatanSebelumDivisi(KOLOM_PELANGGARAN);
       document.getElementById("kepalaTabelPelanggaran").innerHTML = kolomPelUrut.map(function(k) {
         if (k === "Kode Pelanggaran") return '<th title="Kode Pelanggaran">KP</th>';
-        if (k === "Poin Pelanggaran" || k === "Total Poin" || k === "Keterangan" || k === "Status") {
-          return '<th style="padding-left:4px;padding-right:4px;text-align:center;">' + escapeHtml(k) + '</th>';
+        if (k === "Poin Pelanggaran" || k === "Total Poin") {
+          return '<th style="width:44px;max-width:52px;padding-left:2px;padding-right:2px;text-align:center;font-size:9.5px;line-height:1.15;white-space:normal;">' + escapeHtml(k) + '</th>';
+        }
+        if (k === "Keterangan" || k === "Status") {
+          return '<th style="width:56px;max-width:68px;padding-left:2px;padding-right:2px;text-align:center;font-size:9.5px;line-height:1.15;white-space:normal;">' + escapeHtml(k) + '</th>';
         }
         return "<th>" + escapeHtml(k) + "</th>";
       }).join("");
@@ -1965,7 +1987,7 @@
           } else if (col === "Nama") {
             cells += "<td><div class='nama-wrap-dd'><span class='cell-nama' title='" + aman + "'><span class='avatar'>" + inisial(val) + "</span><span class='nama-teks'>" + aman + "</span></span>" + tombolDropdown + "</div></td>";
           } else if (col === "Poin Pelanggaran" || col === "Total Poin") {
-            cells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-poin-sempit'>" + (val !== "-" && val !== "0" ? '<span class="pel-poin-badge">' + aman + "</span>" : "-") + "</div></td>";
+            cells += "<td style='width:44px;max-width:52px;padding-left:2px;padding-right:2px;text-align:center;'><div class='cell-poin-sempit'>" + (val !== "-" && val !== "0" ? '<span class="pel-poin-badge">' + aman + "</span>" : "-") + "</div></td>";
           } else if (col === "Keterangan") {
             var badgeKet = "-";
             if (val !== "-") {
@@ -1975,9 +1997,9 @@
                           (kUp.indexOf("SP1") !== -1 ? "background:#fef3c7;color:#b45309;" : "background:var(--pill-bg);color:var(--pill-text);"));
               badgeKet = '<span class="badge-gender" style="' + bgKet + '">' + aman + "</span>";
             }
-            cells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-ket-sempit'>" + badgeKet + "</div></td>";
+            cells += "<td style='width:56px;max-width:68px;padding-left:2px;padding-right:2px;text-align:center;'><div class='cell-ket-sempit'>" + badgeKet + "</div></td>";
           } else if (col === "Status") {
-            cells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-poin-sempit'>" + formatSel("Status", val, g + 1) + "</div></td>";
+            cells += "<td style='width:56px;max-width:68px;padding-left:2px;padding-right:2px;text-align:center;'><div class='cell-status-sempit'>" + formatSel("Status", val, g + 1) + "</div></td>";
           } else if (col === "Jenis Pelanggaran") {
             var teksJenis = jumlahCatatan > 1 && !terbuka
               ? escapeHtml(val) + ' <span style="color:var(--muted); font-size:11px;">(+' + (jumlahCatatan - 1) + ' lainnya)</span>'
@@ -2007,13 +2029,13 @@
               } else if (sCol === "Kode Pelanggaran") {
                 subCells += "<td>" + (sVal !== "-" ? '<span class="badge-gender badge-laki">' + sAman + "</span>" : "-") + "</td>";
               } else if (sCol === "Nama") {
-                subCells += "<td><span style='color:var(--muted); font-size:11px; padding-left:20px;'>↳ Riwayat ke-" + (jumlahCatatan - s) + "</span></td>";
+                subCells += "<td><span style='color:var(--muted); font-size:11px; padding-left:14px;'>↳ Riwayat ke-" + (jumlahCatatan - s) + "</span></td>";
               } else if (sCol === "Poin Pelanggaran" || sCol === "Total Poin") {
-                subCells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-poin-sempit'>" + (sVal !== "-" && sVal !== "0" ? '<span class="pel-poin-badge">' + sAman + "</span>" : "-") + "</div></td>";
+                subCells += "<td style='width:44px;max-width:52px;padding-left:2px;padding-right:2px;text-align:center;'><div class='cell-poin-sempit'>" + (sVal !== "-" && sVal !== "0" ? '<span class="pel-poin-badge">' + sAman + "</span>" : "-") + "</div></td>";
               } else if (sCol === "Keterangan") {
-                subCells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-ket-sempit'><span class='cell-nowrap'>" + sAman + "</span></div></td>";
+                subCells += "<td style='width:56px;max-width:68px;padding-left:2px;padding-right:2px;text-align:center;'><div class='cell-ket-sempit'><span class='cell-nowrap' style='max-width:none;'>" + sAman + "</span></div></td>";
               } else if (sCol === "Status") {
-                subCells += "<td style='padding-left:4px;padding-right:4px;text-align:center;'><div class='cell-poin-sempit'>" + formatSel("Status", sVal, s + 1) + "</div></td>";
+                subCells += "<td style='width:56px;max-width:68px;padding-left:2px;padding-right:2px;text-align:center;'><div class='cell-status-sempit'>" + formatSel("Status", sVal, s + 1) + "</div></td>";
               } else if (sCol === "Jenis Pelanggaran") {
                 subCells += "<td><div class='cell-jenis-pel' title='" + sAman + "'>" + sAman + "</div></td>";
               } else if (sCol === "Jabatan") {
@@ -4686,22 +4708,9 @@
         }
       });
 
-      inpKode.addEventListener("input", function() {
-        var v = inpKode.value.trim().toLowerCase();
-        if (!v) return;
-        var keys = Object.keys(peta);
-        for (var i = 0; i < keys.length; i++) {
-          if (peta[keys[i]].kode.toLowerCase() === v) {
-            if (!inpJenis.value) inpJenis.value = keys[i];
-            if (inpPoin && peta[keys[i]].poin) inpPoin.value = peta[keys[i]].poin;
-            break;
-          }
-        }
-      });
-
       var simpanAsli = formAktif.simpan;
       formAktif.simpan = async function(nilai) {
-        if (!nilai["Kode Pelanggaran"] && nilai["Jenis Pelanggaran"]) {
+        if (!nilai["Kode Pelanggaran"]) {
           var cocok = cariKodeOtomatis(nilai["Jenis Pelanggaran"], peta);
           if (cocok) nilai["Kode Pelanggaran"] = cocok.kode;
         }
