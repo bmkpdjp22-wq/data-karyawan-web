@@ -537,13 +537,56 @@
 
     #halamanRekap .hero { padding: 12px 16px; margin-bottom: 7px; }
     #halamanRekap .hero h1 { font-size: 19px; }
-    #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 7px; }
+    #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 18px; }
     #halamanRekap .kpi { padding: 5px 8px; }
-    #halamanRekap .box { min-height: 310px; max-height: 470px; padding: 8px 10px; }
+    #halamanRekap .table-top { margin-top: 6px; margin-bottom: 8px; }
+    #halamanRekap .box { min-height: 310px; max-height: 455px; padding: 8px 10px; }
     #halamanRekap table { font-size: 11px; border-spacing: 0 3px; }
     #halamanRekap thead th { padding: 7px 8px; font-size: 10px; }
     #halamanRekap tbody tr.data-row td { padding: 6px 8px; }
     #filterBulanRekap { min-width: 0; }
+
+    #halamanSuratIzinVendor .table-top { margin-top: 18px; margin-bottom: 8px; }
+    #halamanSuratIzinVendor .box { max-height: 465px; }
+
+    .sik-form-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+    .sik-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .sik-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .sik-field { display: flex; flex-direction: column; gap: 4px; }
+    .sik-field label { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .sik-field input, .sik-field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .sik-field input { height: 34px; padding: 6px 10px; flex: 0 0 auto; min-width: 0; }
+    .sik-field textarea { padding: 8px 10px; resize: vertical; }
+    .sik-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .sik-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sik-chip.aktif { background: #0b1c3d; color: #facc15; border-color: #eab308; }
+    .sik-alert { padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+    @media (max-width: 960px) { .sik-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sik-grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .sik-grid-4 { grid-template-columns: 1fr; } }
 
     @media (max-width: 1100px) {
       .bar { flex-wrap: wrap; }
@@ -1074,7 +1117,6 @@
           </div>
         </div>
 
-        <!-- Tampilan umum / Housekeeping -->
         <div id="gudangUmum">
           <div class="kpi-grid">
             <div class="kpi klik" id="kpiGudangSemua" onclick="pilihBagianGudang('')">
@@ -1120,7 +1162,6 @@
           </div>
         </div>
 
-        <!-- Tampilan Engineering: 3 tabel dari spreadsheet -->
         <div id="panelEng" style="display:none;">
           <div class="kpi-grid">
             <div class="kpi"><div class="k-label">Master Barang</div><div class="k-row"><span class="k-val" id="valEngMaster">0</span><span class="k-hint">Jenis barang</span></div></div>
@@ -1195,33 +1236,139 @@
         <div class="hero">
           <div class="hero-top">
             <div>
-              <h1>SURAT IZIN VENDOR BM KPDJP</h1>
-              <p>Pengajuan, verifikasi, dan administrasi izin kerja serta akses vendor di lingkungan KPDJP</p>
+              <h1>SURAT IZIN KERJA (SIK) VENDOR</h1>
+              <p>Building Management • Kantor Pusat Direktorat Jenderal Pajak</p>
             </div>
             <span class="jam-pill" id="infoWaktuWIBSuratIzinVendor">WIB: --:--:-- • Mode Otomatis</span>
           </div>
           <div class="bar">
-            <a class="act primary" style="display:inline-flex;align-items:center;text-decoration:none;" href="https://suratizinkerjavendor.vercel.app/#tabel-sik" target="_blank" rel="noopener noreferrer">Buka Tabel SIK Vendor</a>
-            <button class="act tema" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
+            <button class="act primary" id="toggleSikFormBtn" onclick="toggleSikForm()">+ Input Data SIK</button>
+            <button class="act tema" onclick="cetakSikFormatA4()">Cetak (A4)</button>
+            <button class="act tema" onclick="loadSikData()">Refresh</button>
             <button class="act tema" id="btnTemaSuratIzinVendor" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
           </div>
         </div>
 
-        <div class="info-grid-2">
-          <div class="panel-kartu">
-            <h3>Ketentuan Surat Izin Kerja (SIK) Vendor</h3>
-            <p>Persyaratan utama sebelum pelaksanaan pekerjaan instalasi, perawatan, atau perbaikan oleh vendor di area gedung.</p>
-            <div class="dok-item"><span><b>Pengajuan Izin</b></span><span>Diajukan sebelum jadwal pekerjaan berlangsung</span></div>
-            <div class="dok-item"><span><b>Kelengkapan Personel &amp; APD</b></span><span>Daftar pekerja, identitas, dan APD wajib sesuai standar K3</span></div>
-            <div class="dok-item"><span><b>Koordinasi Area Kerja</b></span><span>Terkoordinasi dengan Helpdesk BM &amp; Security/Engineering</span></div>
+        <div id="sikAlertBox" class="sik-alert" style="display:none;"></div>
+
+        <div id="sikFormSection" class="sik-form-box" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0 0 2px; font-size:15px;">Formulir Pengisian Data SIK</h3>
+              <span style="font-size:11.5px; color:var(--muted);">Nomor SIK otomatis melanjutkan dari Kolom B terakhir (<code>SI-XXX/PJ.0155/YYYY</code>) dan tetap bisa diketik manual.</span>
+            </div>
+            <button type="button" class="btn-mini" onclick="toggleSikForm()">Tutup ✕</button>
           </div>
-          <div class="panel-kartu">
-            <h3>Alur Verifikasi &amp; Pengawasan</h3>
-            <p>Tahapan pengendalian pekerjaan vendor guna menjaga keamanan, keselamatan, dan kelancaran operasional gedung.</p>
-            <div class="dok-item"><span><b>Pemeriksaan Dokumen</b></span><span>Verifikasi lingkup pekerjaan, waktu, dan lokasi</span></div>
-            <div class="dok-item"><span><b>Pengawasan Lapangan</b></span><span>Pemantauan selama pekerjaan berlangsung hingga selesai</span></div>
-            <div class="dok-item"><span><b>Serah Terima &amp; Penutupan</b></span><span>Pengecekan kondisi area dan kerapihan sebelum keluar</span></div>
+
+          <form id="sikForm">
+            <div class="sik-grid-4">
+              <div class="sik-field">
+                <label>Kode Internal (Otomatis)</label>
+                <input type="text" id="sikKode" readonly tabindex="-1" />
+              </div>
+              <div class="sik-field">
+                <label>Nomor SIK * (Auto / Manual)</label>
+                <input type="text" id="sikNomor" required placeholder="SI-381/PJ.0155/2026" />
+              </div>
+              <div class="sik-field">
+                <label>Nama Penanggung Jawab *</label>
+                <input type="text" id="sikNama" required placeholder="Nama lengkap penanggung jawab" />
+              </div>
+              <div class="sik-field">
+                <label>Badan Usaha / PT *</label>
+                <input type="text" id="sikBadan" required placeholder="Contoh: PT. Galia Citra Utama" />
+              </div>
+            </div>
+
+            <div class="sik-grid-3">
+              <div class="sik-field">
+                <label>Nomor KTP / NIK *</label>
+                <input type="text" id="sikKtp" required maxlength="16" pattern="[0-9]{16}" placeholder="16 digit NIK KTP" />
+              </div>
+              <div class="sik-field">
+                <label>No. HP / WhatsApp *</label>
+                <input type="tel" id="sikNoHp" required placeholder="Contoh: 081234567890" />
+              </div>
+              <div class="sik-field">
+                <label>Lokasi / Gedung &amp; Lantai *</label>
+                <input type="text" id="sikLokasi" required placeholder="Contoh: Lantai 15 Gedung Bhakti KPDJP" />
+              </div>
+            </div>
+
+            <div class="sik-field" style="margin-bottom:10px;">
+              <label>Alamat Lengkap Penanggung Jawab *</label>
+              <input type="text" id="sikAlamat" required placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten" />
+            </div>
+
+            <div class="sik-grid-4">
+              <div class="sik-field">
+                <label>Tanggal Mulai *</label>
+                <input type="date" id="sikTanggalMulai" required />
+              </div>
+              <div class="sik-field">
+                <label>s.d. Tanggal Selesai</label>
+                <input type="date" id="sikTanggalSelesai" />
+              </div>
+              <div class="sik-field">
+                <label>Waktu Mulai *</label>
+                <input type="time" id="sikWaktuMulai" required value="08:00" />
+              </div>
+              <div class="sik-field">
+                <label>s.d. Waktu Selesai *</label>
+                <input type="text" id="sikWaktuSelesai" required value="Selesai" placeholder="17:00 atau Selesai" />
+              </div>
+            </div>
+
+            <div class="sik-field" style="margin-bottom:12px;">
+              <label>Uraian Pekerjaan *</label>
+              <textarea id="sikPekerjaan" rows="2" required placeholder="Jelaskan detail pekerjaan yang akan dilakukan..."></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn-mini" onclick="resetSikFormKeepNumbers()">Reset</button>
+              <button type="submit" id="sikSubmitBtn" class="btn-mini utama">Simpan ke Google Sheet</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-top">
+          <div class="sik-chips" id="sikStatusFilterChips">
+            <span style="font-weight:700; font-size:13.5px; margin-right:4px;">Data SIK Terbaru</span>
+            <button type="button" id="sikChipAll" class="sik-chip aktif" onclick="selectSikStatusFilter('ALL')">Semua: <span id="sikCountAll">0</span></button>
+            <button type="button" id="sikChipAktif" class="sik-chip" onclick="selectSikStatusFilter('AKTIF')">Aktif: <span id="sikCountAktif">0</span></button>
+            <button type="button" id="sikChipNonaktif" class="sik-chip" onclick="selectSikStatusFilter('NONAKTIF')">Nonaktif: <span id="sikCountNonaktif">0</span></button>
+          </div>
+          <div class="table-actions">
+            <input type="text" id="sikSearchInput" oninput="applySikFilters()" placeholder="Cari nomor SIK, nama, PT, lokasi..." style="height:28px; min-width:210px; font-size:11.5px;" />
+          </div>
+        </div>
+
+        <div class="box">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>No. SIK</th>
+                <th>Penanggung Jawab</th>
+                <th>Badan / PT</th>
+                <th>No. HP</th>
+                <th>Tanggal</th>
+                <th>Waktu</th>
+                <th>Pekerjaan &amp; Lokasi</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="sikTableBody">
+              <tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">Memuat data SIK...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="footer-bar">
+          <span id="sikFooterInfo">Menampilkan data dari sheet SIK</span>
+          <div class="footer-nav">
+            <button class="btn-mini" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
           </div>
         </div>
       </section>
@@ -1232,32 +1379,16 @@
           <div class="hero-top">
             <div>
               <h1>BARANG MILIK NEGARA (BMN)</h1>
-              <p>Pendataan, penatausahaan, pemeliharaan, dan serah terima aset BMN di lingkungan KPDJP</p>
+              <p>Mengalihkan ke portal Gudang &amp; BMN...</p>
             </div>
             <span class="jam-pill" id="infoWaktuWIBBmn">WIB: --:--:-- • Mode Otomatis</span>
           </div>
           <div class="bar">
-            <input id="cariBmn" type="text" placeholder="Cari kode BMN, nama aset, lokasi gedung, atau kondisi..." oninput="renderTabelBmn()" />
-            <button class="act primary" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
+            <a class="act primary" style="display:inline-flex;align-items:center;text-decoration:none;" href="https://penguasa-gudang.up.railway.app/#sheet2" target="_blank" rel="noopener noreferrer">Buka Portal BMN</a>
+            <button class="act tema" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
             <button class="act tema" id="btnTemaBmn" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
           </div>
-        </div>
-
-        <div class="box">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Kode BMN</th>
-                <th>Nama Aset / Barang</th>
-                <th>Lokasi Gedung</th>
-                <th>Jumlah</th>
-                <th>Kondisi</th>
-              </tr>
-            </thead>
-            <tbody id="isiTabelBmn"></tbody>
-          </table>
         </div>
       </section>
     </main>
@@ -1469,13 +1600,6 @@
       { kode: "GDG-HK-01", bagian: "Housekeeping", nama: "Cairan Pembersih Lantai (Floor Cleaner)", satuan: "Jerigen 5L", stok: 38, min: 15 },
       { kode: "GDG-HK-02", bagian: "Housekeeping", nama: "Kantong Sampah Besar (Trash Bag)", satuan: "Pack", stok: 12, min: 20 },
       { kode: "GDG-HK-03", bagian: "Housekeeping", nama: "Microfiber Cloth All-Purpose", satuan: "Lusin", stok: 28, min: 10 }
-    ];
-
-    const DATA_BMN_CONTOH = [
-      { kode: "BMN-3050101001", nama: "Server & Perangkat Jaringan Gedung", gedung: "Gedung Maríe Muhammad", jumlah: 4, kondisi: "Baik" },
-      { kode: "BMN-3050204012", nama: "Genset & Panel Distribusi Utama", gedung: "Gedung Bhakti", jumlah: 2, kondisi: "Baik" },
-      { kode: "BMN-3060102005", nama: "Unit Pompa Booster & Hydrant", gedung: "Gedung Cakti", jumlah: 3, kondisi: "Baik" },
-      { kode: "BMN-3060201009", nama: "Peralatan Kebersihan & Operasional", gedung: "Gedung Buddhi", jumlah: 16, kondisi: "Baik" }
     ];
 
     const BATAS_PELANGGARAN_AWAL = 50;
@@ -2733,16 +2857,19 @@
           aktif = halamanAktif === "pelanggaran" && divPel === sub.slice("pelanggaran:".length);
         } else if (sub.indexOf("gudang:") === 0) {
           var targetGudang = sub.slice("gudang:".length);
-          aktif = (targetGudang === "BMN" && halamanAktif === "bmn") ||
-                  (halamanAktif === "gudang" && bagianGudangAktif === targetGudang);
+          aktif = halamanAktif === "gudang" && bagianGudangAktif === targetGudang;
         }
         btn.classList.toggle("aktif", aktif);
       });
     }
 
+    function bukaPortalBmn() {
+      window.open("https://penguasa-gudang.up.railway.app/#sheet2", "_blank", "noopener,noreferrer");
+    }
+
     function klikMenuUtama(hal) {
-      if (hal === "surat_izin_vendor") {
-        window.open("https://suratizinkerjavendor.vercel.app/#tabel-sik", "_blank", "noopener,noreferrer");
+      if (hal === "bmn") {
+        bukaPortalBmn();
         return;
       }
 
@@ -2750,8 +2877,7 @@
         personel: ["ddPersonel", "btnMenuDataPersonel"],
         rekap: ["ddRekap", "btnMenuRekapAbsensi"],
         pelanggaran: ["ddPelanggaran", "btnMenuPoinPelanggaran"],
-        gudang: ["ddGudang", "btnMenuGudang"],
-        bmn: ["ddGudang", "btnMenuGudang"]
+        gudang: ["ddGudang", "btnMenuGudang"]
       };
 
       if (halamanAktif === hal && petaDd[hal]) {
@@ -2787,14 +2913,10 @@
         var selG = document.getElementById("filterBagianGudang");
         if (selG) selG.value = "";
         renderTabelGudang();
-      } else if (hal === "bmn") {
-        renderTabelBmn();
       }
 
-      var grupTerbuka = hal === "bmn" ? "gudang" : hal;
       Object.keys(petaDd).forEach(function(k) {
-        if (k === "bmn") return;
-        aturDropdownSidebar(petaDd[k][0], petaDd[k][1], k === grupTerbuka);
+        aturDropdownSidebar(petaDd[k][0], petaDd[k][1], k === hal);
       });
 
       pindahHalaman(hal);
@@ -2845,201 +2967,200 @@
       pilihBagianGudang(bagian);
     }
 
-// ===================== GUDANG ENGINEERING (3 tabel dari spreadsheet) =====================
-var SS_ENG_ID = "15EyaoHQWJcjXElJlaEzYuOtlqBesdfIdKpwyPo6FqBA";
-var TAB_ENG = {
-  master: ["Daftar_Barang", "Daftar Barang", "Master_Barang", "Master Barang", "Stok_Engineering"],
-  keluar: ["Barang_Keluar", "Barang Keluar", "Keluar"],
-  masuk:  ["Barang_Masuk", "Barang Masuk", "Masuk"]
-};
-var CEK_HEADER_ENG = {
-  master: ["stok saat", "stok", "sisa stok", "jumlah stok", "kode"],
-  keluar: ["jumlah keluar", "keluar", "qty keluar", "qty", "jumlah"],
-  masuk:  ["jumlah masuk", "masuk", "qty masuk", "qty", "jumlah"]
-};
-var dataEng = { master: null, keluar: null, masuk: null };
-var tabEngAktif = "master";
-var sedangMuatEng = false;
+    var SS_ENG_ID = "15EyaoHQWJcjXElJlaEzYuOtlqBesdfIdKpwyPo6FqBA";
+    var TAB_ENG = {
+      master: ["Daftar_Barang", "Daftar Barang", "Master_Barang", "Master Barang", "Stok_Engineering"],
+      keluar: ["Barang_Keluar", "Barang Keluar", "Keluar"],
+      masuk:  ["Barang_Masuk", "Barang Masuk", "Masuk"]
+    };
+    var CEK_HEADER_ENG = {
+      master: ["stok saat", "stok", "sisa stok", "jumlah stok", "kode"],
+      keluar: ["jumlah keluar", "keluar", "qty keluar", "qty", "jumlah"],
+      masuk:  ["jumlah masuk", "masuk", "qty masuk", "qty", "jumlah"]
+    };
+    var dataEng = { master: null, keluar: null, masuk: null };
+    var tabEngAktif = "master";
+    var sedangMuatEng = false;
 
-async function ambilTabEng(nama) {
-  var url = "https://docs.google.com/spreadsheets/d/" + SS_ENG_ID +
-    "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
-  var r;
-  try {
-    r = await fetch(url, { redirect: "follow" });
-  } catch (err) {
-    var e1 = new Error("Koneksi/CORS gagal untuk tab '" + nama + "' (" + (err && err.message ? err.message : err) + ")");
-    e1.akses = true;
-    throw e1;
-  }
-  if (!r.ok) throw new Error("HTTP " + r.status + " untuk tab '" + nama + "'");
-  var csv = await r.text();
-  var cek = (csv || "").trim().toLowerCase();
-  if (!cek || cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) {
-    var e2 = new Error("Spreadsheet belum publik (Share: Anyone with the link - Viewer)");
-    e2.akses = true;
-    throw e2;
-  }
-  var m = parseCsvBaris(csv).filter(function (b) {
-    return Array.isArray(b) && b.some(function (c) { return String(c || "").trim() !== ""; });
-  });
-  if (!m.length) return { head: [], rows: [], nama: nama };
-  return { head: m[0], rows: m.slice(1), nama: nama };
-}
-
-function headerCocokEng(headArr, kunciTab) {
-  var h = (headArr || []).join(" ").toLowerCase().trim();
-  if (!h) return false;
-  var kandidat = CEK_HEADER_ENG[kunciTab] || [];
-  for (var i = 0; i < kandidat.length; i++) {
-    if (h.indexOf(kandidat[i]) !== -1) return true;
-  }
-  return false;
-}
-
-async function ambilTabEngCoba(k) {
-  var daftar = TAB_ENG[k] || [];
-  var errAkhir = null;
-  var fallbackKosong = null;
-
-  for (var i = 0; i < daftar.length; i++) {
-    try {
-      var d = await ambilTabEng(daftar[i]);
-      if (!d.head.length) {
-        if (!fallbackKosong) fallbackKosong = d;
-        continue;
+    async function ambilTabEng(nama) {
+      var url = "https://docs.google.com/spreadsheets/d/" + SS_ENG_ID +
+        "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
+      var r;
+      try {
+        r = await fetch(url, { redirect: "follow" });
+      } catch (err) {
+        var e1 = new Error("Koneksi/CORS gagal untuk tab '" + nama + "' (" + (err && err.message ? err.message : err) + ")");
+        e1.akses = true;
+        throw e1;
       }
-      if (headerCocokEng(d.head, k)) {
-        return d;
+      if (!r.ok) throw new Error("HTTP " + r.status + " untuk tab '" + nama + "'");
+      var csv = await r.text();
+      var cek = (csv || "").trim().toLowerCase();
+      if (!cek || cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) {
+        var e2 = new Error("Spreadsheet belum publik (Share: Anyone with the link - Viewer)");
+        e2.akses = true;
+        throw e2;
       }
-      if (!fallbackKosong) fallbackKosong = d;
-      errAkhir = new Error("Tab '" + daftar[i] + "' tidak memiliki kolom sesuai. Header: " + d.head.slice(0, 5).join(", "));
-    } catch (e) {
-      errAkhir = e;
-      if (e && e.akses) break;
+      var m = parseCsvBaris(csv).filter(function (b) {
+        return Array.isArray(b) && b.some(function (c) { return String(c || "").trim() !== ""; });
+      });
+      if (!m.length) return { head: [], rows: [], nama: nama };
+      return { head: m[0], rows: m.slice(1), nama: nama };
     }
-  }
 
-  if (fallbackKosong && fallbackKosong.head && fallbackKosong.head.length) {
-    return fallbackKosong;
-  }
-  throw errAkhir || new Error("Tab tidak ditemukan");
-}
-
-async function muatEng(paksa) {
-  if (sedangMuatEng) return;
-  sedangMuatEng = true;
-  var elInfo = document.getElementById("infoEng");
-  if (elInfo) elInfo.textContent = "— Memuat data...";
-
-  var kunci = ["master", "keluar", "masuk"];
-  await Promise.all(kunci.map(async function (k) {
-    if (!paksa && dataEng[k] && !dataEng[k].err) return;
-    try {
-      dataEng[k] = await ambilTabEngCoba(k);
-    } catch (e) {
-      dataEng[k] = {
-        head: ["No", "Keterangan"],
-        rows: [],
-        nama: (TAB_ENG[k] && TAB_ENG[k][0]) || k,
-        err: String((e && e.message) || e)
-      };
+    function headerCocokEng(headArr, kunciTab) {
+      var h = (headArr || []).join(" ").toLowerCase().trim();
+      if (!h) return false;
+      var kandidat = CEK_HEADER_ENG[kunciTab] || [];
+      for (var i = 0; i < kandidat.length; i++) {
+        if (h.indexOf(kandidat[i]) !== -1) return true;
+      }
+      return false;
     }
-  }));
 
-  sedangMuatEng = false;
-  renderEng();
-}
+    async function ambilTabEngCoba(k) {
+      var daftar = TAB_ENG[k] || [];
+      var errAkhir = null;
+      var fallbackKosong = null;
 
-function pilihTabEng(t) {
-  tabEngAktif = t;
-  ["master", "keluar", "masuk"].forEach(function (k) {
-    var btn = document.getElementById("tabEng_" + k);
-    if (btn) btn.classList.toggle("utama", k === t);
-  });
-  renderEng();
-}
+      for (var i = 0; i < daftar.length; i++) {
+        try {
+          var d = await ambilTabEng(daftar[i]);
+          if (!d.head.length) {
+            if (!fallbackKosong) fallbackKosong = d;
+            continue;
+          }
+          if (headerCocokEng(d.head, k)) {
+            return d;
+          }
+          if (!fallbackKosong) fallbackKosong = d;
+          errAkhir = new Error("Tab '" + daftar[i] + "' tidak memiliki kolom sesuai. Header: " + d.head.slice(0, 5).join(", "));
+        } catch (e) {
+          errAkhir = e;
+          if (e && e.akses) break;
+        }
+      }
 
-function renderEng() {
-  var elKepala = document.getElementById("kepalaEng");
-  var elIsi = document.getElementById("isiEng");
-  var elInfo = document.getElementById("infoEng");
-  var elBaris = document.getElementById("infoBarisGudang");
-
-  if (!dataEng.master || !dataEng.keluar || !dataEng.masuk) {
-    if (elKepala) elKepala.innerHTML = "<th>No</th><th>Status</th>";
-    if (elIsi) {
-      elIsi.innerHTML = "<tr><td colspan='2' style='text-align:center;padding:18px;color:var(--muted);'>Memuat data Gudang Engineering...</td></tr>";
+      if (fallbackKosong && fallbackKosong.head && fallbackKosong.head.length) {
+        return fallbackKosong;
+      }
+      throw errAkhir || new Error("Tab tidak ditemukan");
     }
-    if (!sedangMuatEng) muatEng(false);
-    return;
-  }
 
-  document.getElementById("valEngMaster").textContent = (dataEng.master.rows || []).length;
-  document.getElementById("valEngKeluar").textContent = (dataEng.keluar.rows || []).length;
-  document.getElementById("valEngMasuk").textContent = (dataEng.masuk.rows || []).length;
+    async function muatEng(paksa) {
+      if (sedangMuatEng) return;
+      sedangMuatEng = true;
+      var elInfo = document.getElementById("infoEng");
+      if (elInfo) elInfo.textContent = "— Memuat data...";
 
-  var mHead = dataEng.master.head || [];
-  var mRows = dataEng.master.rows || [];
-  var hm = mHead.map(function (h) { return String(h || "").trim().toLowerCase(); });
-  var iSt = hm.findIndex(function (h) { return h.indexOf("stok saat") === 0 || h === "stok" || h.indexOf("sisa stok") !== -1; });
-  var iMin = hm.findIndex(function (h) { return h.indexOf("stok minimum") === 0 || h.indexOf("min") === 0 || h.indexOf("batas") === 0; });
-  var rendah = 0;
-  if (iSt !== -1 && iMin !== -1) {
-    mRows.forEach(function (r) {
-      if (parseAngka(r[iSt]) <= parseAngka(r[iMin])) rendah++;
-    });
-  }
-  document.getElementById("valEngRendah").textContent = rendah;
+      var kunci = ["master", "keluar", "masuk"];
+      await Promise.all(kunci.map(async function (k) {
+        if (!paksa && dataEng[k] && !dataEng[k].err) return;
+        try {
+          dataEng[k] = await ambilTabEngCoba(k);
+        } catch (e) {
+          dataEng[k] = {
+            head: ["No", "Keterangan"],
+            rows: [],
+            nama: (TAB_ENG[k] && TAB_ENG[k][0]) || k,
+            err: String((e && e.message) || e)
+          };
+        }
+      }));
 
-  var d = dataEng[tabEngAktif] || { head: [], rows: [], nama: tabEngAktif };
-  var dHead = Array.isArray(d.head) && d.head.length ? d.head : ["No", "Data"];
-  var dRows = Array.isArray(d.rows) ? d.rows : [];
-  var kata = ((document.getElementById("cariGudang") && document.getElementById("cariGudang").value) || "").toLowerCase().trim();
+      sedangMuatEng = false;
+      renderEng();
+    }
 
-  var idx = [];
-  dHead.forEach(function (h, i) {
-    if (String(h || "").trim() !== "") idx.push(i);
-  });
-  if (!idx.length) idx = [0];
+    function pilihTabEng(t) {
+      tabEngAktif = t;
+      ["master", "keluar", "masuk"].forEach(function (k) {
+        var btn = document.getElementById("tabEng_" + k);
+        if (btn) btn.classList.toggle("utama", k === t);
+      });
+      renderEng();
+    }
 
-  var rows = dRows.filter(function (r) {
-    if (!kata) return true;
-    return (Array.isArray(r) ? r.join(" ") : String(r || "")).toLowerCase().indexOf(kata) !== -1;
-  });
-  if (tabEngAktif !== "master") rows = rows.slice().reverse();
+    function renderEng() {
+      var elKepala = document.getElementById("kepalaEng");
+      var elIsi = document.getElementById("isiEng");
+      var elInfo = document.getElementById("infoEng");
+      var elBaris = document.getElementById("infoBarisGudang");
 
-  if (elKepala) {
-    elKepala.innerHTML = "<th>No</th>" +
-      idx.map(function (i) { return "<th>" + escapeHtml(dHead[i] || ("Kolom " + (i + 1))) + "</th>"; }).join("");
-  }
+      if (!dataEng.master || !dataEng.keluar || !dataEng.masuk) {
+        if (elKepala) elKepala.innerHTML = "<th>No</th><th>Status</th>";
+        if (elIsi) {
+          elIsi.innerHTML = "<tr><td colspan='2' style='text-align:center;padding:18px;color:var(--muted);'>Memuat data Gudang Engineering...</td></tr>";
+        }
+        if (!sedangMuatEng) muatEng(false);
+        return;
+      }
 
-  if (elIsi) {
-    elIsi.innerHTML = rows.length
-      ? rows.map(function (r, n) {
-          var rowArr = Array.isArray(r) ? r : [r];
-          var stokRendah = tabEngAktif === "master" && iSt !== -1 && iMin !== -1 &&
-            parseAngka(rowArr[iSt]) <= parseAngka(rowArr[iMin]);
-          return '<tr class="data-row"><td>' + (n + 1) + "</td>" + idx.map(function (i) {
-            var v = rowArr[i] != null ? String(rowArr[i]).trim() : "";
-            var gaya = (stokRendah && i === iSt) ? " style='color:#b91c1c;font-weight:700;'" : "";
-            return "<td><span class='cell-nowrap'" + gaya + " title='" + escapeHtml(v) + "'>" + escapeHtml(v || "-") + "</span></td>";
-          }).join("") + "</tr>";
-        }).join("")
-      : "<tr><td colspan='" + (idx.length + 1) + "' style='text-align:center;padding:18px;color:var(--muted);'>" +
-        (d.err ? "Gagal memuat: " + escapeHtml(d.err) : "Belum ada data pada tab " + escapeHtml(d.nama || tabEngAktif) + ".") +
-        "</td></tr>";
-  }
+      document.getElementById("valEngMaster").textContent = (dataEng.master.rows || []).length;
+      document.getElementById("valEngKeluar").textContent = (dataEng.keluar.rows || []).length;
+      document.getElementById("valEngMasuk").textContent = (dataEng.masuk.rows || []).length;
 
-  if (elInfo) {
-    elInfo.textContent = d.err
-      ? "— gagal memuat (" + (d.nama || tabEngAktif) + ")"
-      : "— " + rows.length + " baris • " + (d.nama || tabEngAktif);
-  }
-  if (elBaris) {
-    elBaris.textContent = "Baris tampil: " + rows.length + " dari " + dRows.length;
-  }
-}
+      var mHead = dataEng.master.head || [];
+      var mRows = dataEng.master.rows || [];
+      var hm = mHead.map(function (h) { return String(h || "").trim().toLowerCase(); });
+      var iSt = hm.findIndex(function (h) { return h.indexOf("stok saat") === 0 || h === "stok" || h.indexOf("sisa stok") !== -1; });
+      var iMin = hm.findIndex(function (h) { return h.indexOf("stok minimum") === 0 || h.indexOf("min") === 0 || h.indexOf("batas") === 0; });
+      var rendah = 0;
+      if (iSt !== -1 && iMin !== -1) {
+        mRows.forEach(function (r) {
+          if (parseAngka(r[iSt]) <= parseAngka(r[iMin])) rendah++;
+        });
+      }
+      document.getElementById("valEngRendah").textContent = rendah;
+
+      var d = dataEng[tabEngAktif] || { head: [], rows: [], nama: tabEngAktif };
+      var dHead = Array.isArray(d.head) && d.head.length ? d.head : ["No", "Data"];
+      var dRows = Array.isArray(d.rows) ? d.rows : [];
+      var kata = ((document.getElementById("cariGudang") && document.getElementById("cariGudang").value) || "").toLowerCase().trim();
+
+      var idx = [];
+      dHead.forEach(function (h, i) {
+        if (String(h || "").trim() !== "") idx.push(i);
+      });
+      if (!idx.length) idx = [0];
+
+      var rows = dRows.filter(function (r) {
+        if (!kata) return true;
+        return (Array.isArray(r) ? r.join(" ") : String(r || "")).toLowerCase().indexOf(kata) !== -1;
+      });
+      if (tabEngAktif !== "master") rows = rows.slice().reverse();
+
+      if (elKepala) {
+        elKepala.innerHTML = "<th>No</th>" +
+          idx.map(function (i) { return "<th>" + escapeHtml(dHead[i] || ("Kolom " + (i + 1))) + "</th>"; }).join("");
+      }
+
+      if (elIsi) {
+        elIsi.innerHTML = rows.length
+          ? rows.map(function (r, n) {
+              var rowArr = Array.isArray(r) ? r : [r];
+              var stokRendah = tabEngAktif === "master" && iSt !== -1 && iMin !== -1 &&
+                parseAngka(rowArr[iSt]) <= parseAngka(rowArr[iMin]);
+              return '<tr class="data-row"><td>' + (n + 1) + "</td>" + idx.map(function (i) {
+                var v = rowArr[i] != null ? String(rowArr[i]).trim() : "";
+                var gaya = (stokRendah && i === iSt) ? " style='color:#b91c1c;font-weight:700;'" : "";
+                return "<td><span class='cell-nowrap'" + gaya + " title='" + escapeHtml(v) + "'>" + escapeHtml(v || "-") + "</span></td>";
+              }).join("") + "</tr>";
+            }).join("")
+          : "<tr><td colspan='" + (idx.length + 1) + "' style='text-align:center;padding:18px;color:var(--muted);'>" +
+            (d.err ? "Gagal memuat: " + escapeHtml(d.err) : "Belum ada data pada tab " + escapeHtml(d.nama || tabEngAktif) + ".") +
+            "</td></tr>";
+      }
+
+      if (elInfo) {
+        elInfo.textContent = d.err
+          ? "— gagal memuat (" + (d.nama || tabEngAktif) + ")"
+          : "— " + rows.length + " baris • " + (d.nama || tabEngAktif);
+      }
+      if (elBaris) {
+        elBaris.textContent = "Baris tampil: " + rows.length + " dari " + dRows.length;
+      }
+    }
 
     function renderTabelGudang() {
       var bag = bagianGudangAktif || (document.getElementById("filterBagianGudang") ? document.getElementById("filterBagianGudang").value : "");
@@ -3100,31 +3221,248 @@ function renderEng() {
       }).join("");
     }
 
-    function renderTabelBmn() {
-      var kata = (document.getElementById("cariBmn") ? document.getElementById("cariBmn").value : "").toLowerCase().trim();
-      var tersaring = DATA_BMN_CONTOH.filter(function(it) {
-        if (!kata) return true;
-        return (it.kode + " " + it.nama + " " + it.gedung + " " + it.kondisi).toLowerCase().indexOf(kata) !== -1;
+    const SIK_GAS_URL = "https://script.google.com/macros/s/AKfycbyHXGt16GJVhJI2Iy5s8tNRKswBKL-6dfstaDl_uYoryGJIL6KxDFO3uJuwnwX3GrsR/exec";
+    let sikRecords = [];
+    let sikNextKode = "";
+    let sikFormattedNomor = "";
+    let sikActiveStatus = "ALL";
+    const SIK_BULAN_MAP = {
+      januari: 0, jan: 0, februari: 1, feb: 1, maret: 2, mar: 2,
+      april: 3, apr: 3, mei: 4, may: 4, juni: 5, jun: 5, juli: 6, jul: 6,
+      agustus: 7, agu: 7, agt: 7, aug: 7, september: 8, sep: 8,
+      oktober: 9, okt: 9, oct: 9, november: 10, nov: 10, desember: 11, des: 11, dec: 11
+    };
+
+    function sikExtractUrut(rawNomor) {
+      const text = String(rawNomor || "").trim();
+      if (!text) return null;
+      const mSi = text.match(/SI-(\d+)/i);
+      if (mSi) return parseInt(mSi[1], 10);
+      const mNum = text.match(/(\d+)/);
+      return mNum ? parseInt(mNum[1], 10) : null;
+    }
+
+    function sikFormatNomor(rawNomor) {
+      const year = new Date().getFullYear();
+      const text = String(rawNomor || "").trim();
+      if (/^SI-/i.test(text)) return text.replace(/\/\d{4}$/, "/" + year);
+      const num = sikExtractUrut(text);
+      return "SI-" + (num !== null ? num : 1) + "/PJ.0155/" + year;
+    }
+
+    function sikHitungKelanjutan(records) {
+      const year = new Date().getFullYear();
+      const nums = (records || [])
+        .map(function(r) { return sikExtractUrut(r.nomor); })
+        .filter(function(n) { return typeof n === "number" && !Number.isNaN(n); });
+      return nums.length ? ("SI-" + (Math.max.apply(null, nums) + 1) + "/PJ.0155/" + year) : ("SI-1/PJ.0155/" + year);
+    }
+
+    function sikParseDate(str) {
+      if (!str) return null;
+      const clean = String(str).trim().replace(/^[a-zA-Z]+,\s*/, "");
+      const dmy = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (dmy) return new Date(parseInt(dmy[3], 10), parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10), 23, 59, 59);
+      const ymd = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (ymd) return new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10), 23, 59, 59);
+      const tm = clean.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})$/);
+      if (tm && SIK_BULAN_MAP[tm[2].toLowerCase()] !== undefined) {
+        return new Date(parseInt(tm[3], 10), SIK_BULAN_MAP[tm[2].toLowerCase()], parseInt(tm[1], 10), 23, 59, 59);
+      }
+      return null;
+    }
+
+    function sikGetStatus(row) {
+      const endDate = sikParseDate(row.tanggalSd) || sikParseDate(row.tanggal);
+      if (!endDate) return "AKTIF";
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      return endDate < todayStart ? "NONAKTIF" : "AKTIF";
+    }
+
+    function toggleSikForm() {
+      const sec = document.getElementById("sikFormSection");
+      const btn = document.getElementById("toggleSikFormBtn");
+      const hidden = sec.style.display === "none";
+      sec.style.display = hidden ? "block" : "none";
+      if (btn) btn.textContent = hidden ? "Tutup Form ✕" : "+ Input Data SIK";
+      if (hidden) {
+        document.getElementById("sikKode").value = sikNextKode;
+        document.getElementById("sikNomor").value = sikFormattedNomor;
+      }
+    }
+
+    function resetSikFormKeepNumbers() {
+      document.getElementById("sikForm").reset();
+      document.getElementById("sikKode").value = sikNextKode;
+      document.getElementById("sikNomor").value = sikFormattedNomor;
+      document.getElementById("sikWaktuMulai").value = "08:00";
+      document.getElementById("sikWaktuSelesai").value = "Selesai";
+    }
+
+    function showSikAlert(msg, ok) {
+      const box = document.getElementById("sikAlertBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.style.display = "block";
+      box.style.background = ok ? "#dcfce7" : "#fee2e2";
+      box.style.color = ok ? "#15803d" : "#b91c1c";
+      box.style.border = ok ? "1px solid #86efac" : "1px solid #fca5a5";
+      setTimeout(function() { box.style.display = "none"; }, 5000);
+    }
+
+    function selectSikStatusFilter(st) {
+      sikActiveStatus = st;
+      ["ALL", "AKTIF", "NONAKTIF"].forEach(function(k) {
+        const chip = document.getElementById("sikChip" + (k === "ALL" ? "All" : (k === "AKTIF" ? "Aktif" : "Nonaktif")));
+        if (chip) chip.classList.toggle("aktif", k === st);
       });
-      document.getElementById("isiTabelBmn").innerHTML = tersaring.map(function(it, idx) {
+      applySikFilters();
+    }
+
+    function cetakSikFormatA4() {
+      window.print();
+    }
+
+    async function loadSikData() {
+      const tbody = document.getElementById("sikTableBody");
+      if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">Memuat data SIK...</td></tr>';
+      try {
+        const res = await fetch(SIK_GAS_URL + "?t=" + Date.now());
+        const json = await res.json();
+        if (json && json.status === "success") {
+          sikRecords = (json.data || []).map(function(item) {
+            return Object.assign({}, item, {
+              formattedNomor: sikFormatNomor(item.nomor),
+              computedStatus: sikGetStatus(item)
+            });
+          });
+          sikNextKode = json.nextKode || "";
+          sikFormattedNomor = sikHitungKelanjutan(sikRecords);
+          document.getElementById("sikKode").value = sikNextKode;
+          document.getElementById("sikNomor").value = sikFormattedNomor;
+          updateSikCounters();
+          applySikFilters();
+        } else {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#dc2626;">Gagal memuat data SIK.</td></tr>';
+        }
+      } catch (e) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#dc2626;">Koneksi data SIK gagal dimuat.</td></tr>';
+      }
+    }
+
+    function updateSikCounters() {
+      const aktif = sikRecords.filter(function(r) { return r.computedStatus === "AKTIF"; }).length;
+      const nonaktif = sikRecords.filter(function(r) { return r.computedStatus === "NONAKTIF"; }).length;
+      document.getElementById("sikCountAll").textContent = sikRecords.length;
+      document.getElementById("sikCountAktif").textContent = aktif;
+      document.getElementById("sikCountNonaktif").textContent = nonaktif;
+    }
+
+    function applySikFilters() {
+      const kw = ((document.getElementById("sikSearchInput") && document.getElementById("sikSearchInput").value) || "").toLowerCase().trim();
+      const list = sikRecords.filter(function(r) {
+        const okSt = sikActiveStatus === "ALL" || r.computedStatus === sikActiveStatus;
+        const okTxt = !kw ||
+          String(r.formattedNomor || "").toLowerCase().indexOf(kw) !== -1 ||
+          String(r.nomor || "").toLowerCase().indexOf(kw) !== -1 ||
+          String(r.nama || "").toLowerCase().indexOf(kw) !== -1 ||
+          String(r.badan || "").toLowerCase().indexOf(kw) !== -1 ||
+          String(r.pekerjaan || "").toLowerCase().indexOf(kw) !== -1 ||
+          String(r.lokasi || "").toLowerCase().indexOf(kw) !== -1;
+        return okSt && okTxt;
+      });
+      renderSikTable(list);
+    }
+
+    function renderSikTable(data) {
+      const tbody = document.getElementById("sikTableBody");
+      const foot = document.getElementById("sikFooterInfo");
+      if (foot) foot.textContent = "Menampilkan " + (data ? data.length : 0) + " dari " + sikRecords.length + " entri SIK";
+      if (!tbody) return;
+      if (!data || !data.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada data SIK yang sesuai.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(function(row, idx) {
+        const isNonaktif = row.computedStatus === "NONAKTIF";
+        const badge = isNonaktif
+          ? '<span class="badge-gender" style="background:#fee2e2;color:#b91c1c;">NONAKTIF</span>'
+          : '<span class="badge-gender" style="background:#dcfce7;color:#15803d;">AKTIF</span>';
+        const tglHtml = row.tanggalSd
+          ? '<div>' + escapeHtml(row.tanggal || "-") + '</div><div style="font-size:10.5px;color:var(--muted);">s.d. ' + escapeHtml(row.tanggalSd) + '</div>'
+          : '<div>' + escapeHtml(row.tanggal || "-") + '</div>';
+        const wktHtml = row.waktuSd
+          ? '<div>' + escapeHtml(row.waktu || "-") + '</div><div style="font-size:10.5px;color:var(--muted);">s.d. ' + escapeHtml(row.waktuSd) + '</div>'
+          : '<div>' + escapeHtml(row.waktu || "-") + '</div>';
         return '<tr class="data-row">' +
-          "<td>" + (idx + 1) + "</td>" +
-          "<td><span class='cell-nowrap'>" + escapeHtml(it.kode) + "</span></td>" +
-          "<td><b>" + escapeHtml(it.nama) + "</b></td>" +
-          "<td>" + escapeHtml(it.gedung) + "</td>" +
-          "<td>" + escapeHtml(String(it.jumlah)) + "</td>" +
-          "<td><span class='badge-gender' style='background:#dcfce7;color:#15803d;'>" + escapeHtml(it.kondisi) + "</span></td>" +
-          "</tr>";
+          '<td>' + (idx + 1) + '</td>' +
+          '<td><span class="cell-nowrap"><b>' + escapeHtml(row.formattedNomor || "-") + '</b></span></td>' +
+          '<td><span class="cell-nowrap"><b>' + escapeHtml(row.nama || "-") + '</b></span></td>' +
+          '<td><span class="cell-pendek">' + escapeHtml(row.badan || "-") + '</span></td>' +
+          '<td><span class="cell-nowrap">' + escapeHtml(row.noHp || "-") + '</span></td>' +
+          '<td>' + tglHtml + '</td>' +
+          '<td>' + wktHtml + '</td>' +
+          '<td><div class="cell-pendek"><b>' + escapeHtml(row.pekerjaan || "-") + '</b><div style="font-size:10.5px;color:var(--muted);">Lokasi: ' + escapeHtml(row.lokasi || "-") + '</div></div></td>' +
+          '<td>' + badge + '</td>' +
+          '</tr>';
       }).join("");
     }
 
+    document.getElementById("sikForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById("sikSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      const nomorInput = document.getElementById("sikNomor").value.trim();
+      const tglMulaiRaw = document.getElementById("sikTanggalMulai").value;
+      const tglSelesaiRaw = document.getElementById("sikTanggalSelesai").value;
+      const formatTgl = function(iso) {
+        if (!iso) return "";
+        const p = iso.split("-");
+        return p.length === 3 ? (p[2] + "/" + p[1] + "/" + p[0]) : iso;
+      };
+      const payload = {
+        kode: sikNextKode,
+        nomor: nomorInput,
+        nama: document.getElementById("sikNama").value.trim(),
+        badan: document.getElementById("sikBadan").value.trim(),
+        alamat: document.getElementById("sikAlamat").value.trim(),
+        ktp: document.getElementById("sikKtp").value.trim(),
+        noHp: document.getElementById("sikNoHp").value.trim(),
+        tanggal: formatTgl(tglMulaiRaw),
+        tanggalSd: formatTgl(tglSelesaiRaw),
+        waktu: document.getElementById("sikWaktuMulai").value.replace(":", "."),
+        waktuSd: document.getElementById("sikWaktuSelesai").value.trim(),
+        pekerjaan: document.getElementById("sikPekerjaan").value.trim(),
+        lokasi: document.getElementById("sikLokasi").value.trim()
+      };
+      try {
+        await fetch(SIK_GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(payload)
+        });
+        showSikAlert("Data SIK " + nomorInput + " berhasil dikirim ke Google Sheet!", true);
+        resetSikFormKeepNumbers();
+        document.getElementById("sikFormSection").style.display = "none";
+        document.getElementById("toggleSikFormBtn").textContent = "+ Input Data SIK";
+        setTimeout(loadSikData, 1500);
+      } catch (err) {
+        showSikAlert("Gagal mengirim data ke Google Sheets.", false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan ke Google Sheet";
+      }
+    });
+
     function pindahHalaman(hal) {
-      if (hal === "surat_izin_vendor") {
-        window.open("https://suratizinkerjavendor.vercel.app/#tabel-sik", "_blank", "noopener,noreferrer");
+      if (hal === "bmn") {
+        bukaPortalBmn();
         return;
       }
 
-      var valid = ["personel", "pelanggaran", "rekap", "helpdesk", "gudang", "buku_saku", "bmn"];
+      var valid = ["personel", "pelanggaran", "rekap", "helpdesk", "gudang", "buku_saku", "surat_izin_vendor"];
       halamanAktif = valid.indexOf(hal) !== -1 ? hal : "personel";
       var peta = {
         personel: ["halamanPersonel", "btnMenuDataPersonel"],
@@ -3133,7 +3471,7 @@ function renderEng() {
         helpdesk: ["halamanHelpdesk", "btnMenuHelpdesk"],
         gudang: ["halamanGudang", "btnMenuGudang"],
         buku_saku: ["halamanBukuSaku", "btnMenuBukuSaku"],
-        bmn: ["halamanBmn", "btnMenuBmn"]
+        surat_izin_vendor: ["halamanSuratIzinVendor", "btnMenuSuratIzinVendor"]
       };
       Object.keys(peta).forEach(function(k) {
         var sec = document.getElementById(peta[k][0]);
@@ -3146,13 +3484,13 @@ function renderEng() {
 
       if (halamanAktif === "pelanggaran" && !semuaPelanggaran.length) muatPelanggaran(false);
       if (halamanAktif === "rekap" && !semuaRekap.length) muatRekap(false);
+      if (halamanAktif === "surat_izin_vendor" && !sikRecords.length) loadSikData();
       if (halamanAktif === "gudang") {
         renderTabelGudang();
         if (bagianGudangAktif === "Engineering" && !dataEng.master) {
           muatEng(false);
         }
       }
-      if (halamanAktif === "bmn") renderTabelBmn();
     }
 
     perbaruiTampilanTema();
@@ -4107,62 +4445,104 @@ function renderEng() {
       return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     }
 
-    function isiKodeKeBaris(list) {
-      if (!PETA_KODE || !Array.isArray(list)) return;
-      var kunci = Object.keys(PETA_KODE);
-      list.forEach(function (r) {
-        var ada = String(r["Kode Pelanggaran"] || "").trim();
-        if (ada && ada !== "-") return;
-        var jenis = normJenisKode(r["Jenis Pelanggaran"]);
-        if (!jenis || jenis === "-") return;
-        var kd = PETA_KODE[jenis];
-        if (!kd) {
-          for (var i = 0; i < kunci.length; i++) {
-            if (kunci[i].indexOf(jenis) === 0 || jenis.indexOf(kunci[i]) === 0) {
-              kd = PETA_KODE[kunci[i]];
-              break;
-            }
+    async function muatPetaKode() {
+      if (PETA_KODE) return PETA_KODE;
+      try {
+        var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_PELANGGARAN_ID +
+          "/gviz/tq?tqx=out:csv&gid=" + GID_DAFTAR_KODE + "&t=" + Date.now();
+        var r = await fetch(url, { redirect: "follow" });
+        var csv = await r.text();
+        if (!csv || csv.trim().indexOf("<!DOCTYPE") === 0 || csv.trim().indexOf("<html") === 0) return {};
+        var m = parseCsvBaris(csv);
+        var peta = {};
+        for (var i = 0; i < m.length; i++) {
+          var row = m[i] || [];
+          var c0 = String(row[0] || "").trim();
+          var c1 = String(row[1] || "").trim();
+          var c2 = String(row[2] || "").trim();
+          if (/^kp[-_ ]?\d+/i.test(c0) && c1) {
+            peta[normJenisKode(c1)] = { kode: c0, poin: c2 };
+          } else if (/^kp[-_ ]?\d+/i.test(c1) && c0) {
+            peta[normJenisKode(c0)] = { kode: c1, poin: c2 };
           }
         }
-        if (kd) r["Kode Pelanggaran"] = kd;
+        PETA_KODE = peta;
+      } catch (e) {
+        PETA_KODE = {};
+      }
+      return PETA_KODE;
+    }
+
+    function cariKodeOtomatis(jenis, peta) {
+      var k = normJenisKode(jenis);
+      if (!k || !peta) return null;
+      if (peta[k]) return peta[k];
+      var keys = Object.keys(peta);
+      for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf(k) !== -1 || k.indexOf(keys[i]) !== -1) return peta[keys[i]];
+      }
+      return null;
+    }
+
+    var bukaFormPelanggaranAsli = bukaFormPelanggaran;
+    bukaFormPelanggaran = async function() {
+      var peta = await muatPetaKode();
+      bukaFormPelanggaranAsli();
+      if (!formAktif) return;
+
+      var idxKode = -1, idxJenis = -1, idxPoin = -1;
+      formAktif.fields.forEach(function(f, i) {
+        if (f.k === "Kode Pelanggaran") idxKode = i;
+        if (f.k === "Jenis Pelanggaran") idxJenis = i;
+        if (f.k === "Poin Pelanggaran") idxPoin = i;
       });
-    }
+      if (idxKode === -1 || idxJenis === -1) return;
 
-    var normalisasiBarisPelanggaranAsli = normalisasiBarisPelanggaran;
-    normalisasiBarisPelanggaran = function (raw) {
-      var hasil = normalisasiBarisPelanggaranAsli(raw);
-      isiKodeKeBaris(hasil);
-      return hasil;
-    };
+      var inpKode = document.getElementById("fm_" + idxKode);
+      var inpJenis = document.getElementById("fm_" + idxJenis);
+      var inpPoin = idxPoin !== -1 ? document.getElementById("fm_" + idxPoin) : null;
 
-    function muatPetaKode() {
-      var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_PELANGGARAN_ID +
-        "/gviz/tq?tqx=out:csv&gid=" + GID_DAFTAR_KODE + "&t=" + Date.now();
-      return fetch(url, { redirect: "follow" })
-        .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.text();
-        })
-        .then(function (csv) {
-          var peta = {};
-          parseCsvBaris(csv).forEach(function (b) {
-            var kode = String(b[0] || "").trim().toUpperCase();
-            var jenis = String(b[1] || "").trim();
-            if (/^[A-Z]\d{1,3}$/.test(kode) && jenis) peta[normJenisKode(jenis)] = kode;
-          });
-          var jml = Object.keys(peta).length;
-          if (!jml) throw new Error("Daftar kode kosong / tidak terbaca");
-          PETA_KODE = peta;
-          if (semuaPelanggaran.length) {
-            isiKodeKeBaris(semuaPelanggaran);
-            renderTabelPelanggaran();
+      var listJenis = Object.keys(peta).map(function(k) { return peta[k].kode + " - " + k; });
+      if (listJenis.length && !document.getElementById("dlJenisPel")) {
+        var dl = document.createElement("datalist");
+        dl.id = "dlJenisPel";
+        dl.innerHTML = Object.keys(peta).map(function(k) {
+          return '<option value="' + escapeHtml(k) + '">' + escapeHtml(peta[k].kode + " (" + (peta[k].poin || 0) + " poin)") + "</option>";
+        }).join("");
+        document.body.appendChild(dl);
+      }
+      if (document.getElementById("dlJenisPel")) inpJenis.setAttribute("list", "dlJenisPel");
+
+      inpJenis.addEventListener("input", function() {
+        var cocok = cariKodeOtomatis(inpJenis.value, peta);
+        if (cocok) {
+          inpKode.value = cocok.kode;
+          if (inpPoin && cocok.poin) inpPoin.value = cocok.poin;
+        }
+      });
+
+      inpKode.addEventListener("input", function() {
+        var v = inpKode.value.trim().toLowerCase();
+        if (!v) return;
+        var keys = Object.keys(peta);
+        for (var i = 0; i < keys.length; i++) {
+          if (peta[keys[i]].kode.toLowerCase() === v) {
+            if (!inpJenis.value) inpJenis.value = keys[i];
+            if (inpPoin && peta[keys[i]].poin) inpPoin.value = peta[keys[i]].poin;
+            break;
           }
-        })
-        .catch(function () {
-          setTimeout(muatPetaKode, 15000);
-        });
-    }
-    muatPetaKode();
+        }
+      });
+
+      var simpanAsli = formAktif.simpan;
+      formAktif.simpan = async function(nilai) {
+        if (!nilai["Kode Pelanggaran"] && nilai["Jenis Pelanggaran"]) {
+          var cocok = cariKodeOtomatis(nilai["Jenis Pelanggaran"], peta);
+          if (cocok) nilai["Kode Pelanggaran"] = cocok.kode;
+        }
+        return simpanAsli(nilai);
+      };
+    };
   </script>
 </body>
 </html>
