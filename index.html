@@ -3,741 +3,360 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DASHBOARD BM KPDJP</title>
+  <title>Dashboard Building Management KPDJP</title>
   <style>
     :root {
-      /* Palet Warna Khas DJP (Biru Navy & Emas/Kuning) */
-      --sidebar: #0b1c3d;
-      --sidebar-hover: #142c5c;
-      --sidebar-active: #eab308;
-      --sidebar-active-text: #0b1c3d;
-      --bg: #f4f6fa;
+      --bg: #f4f6fb;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --row-alt: #f8fafc;
-      --row-hover: #fef9c3;
-      --th-bg: #0f2954;
-      --th-text: #facc15;
-      --pill-bg: #f1f5f9;
-      --pill-text: #334155;
-      --primary: #14366e;
+      --muted: #475569;
+      --border: #dbe3ef;
+      --accent: #0b1c3d;
+      --accent-2: #14366e;
       --accent-gold: #eab308;
-      --primary-soft: #eff6ff;
-      --gold-soft: #fefce8;
-      --hero: linear-gradient(135deg, #091733 0%, #14366e 65%, #1e4b96 100%);
-      --shadow: 0 10px 24px -6px rgba(11, 28, 61, 0.1);
+      --gold-soft: #fef9c3;
+      --pill-bg: #eef2ff;
+      --pill-text: #0b1c3d;
+      --row-hover: #f8fafc;
+      --sidebar-bg: linear-gradient(180deg, #07132b 0%, #0b1c3d 55%, #102a56 100%);
     }
 
     body.mode-malam {
-      --sidebar: #050b18;
-      --sidebar-hover: #0e1d3b;
-      --sidebar-active: #eab308;
-      --sidebar-active-text: #050b18;
       --bg: #070d19;
       --card: #0f1a2e;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --border: #1e2d4a;
-      --row-alt: #122038;
-      --row-hover: #242118;
-      --th-bg: #091326;
-      --th-text: #facc15;
-      --pill-bg: #1e293b;
-      --pill-text: #e2e8f0;
-      --primary: #3b82f6;
+      --accent: #facc15;
+      --accent-2: #eab308;
       --accent-gold: #facc15;
-      --primary-soft: #172554;
-      --gold-soft: #26200d;
-      --hero: linear-gradient(135deg, #050b18 0%, #0f254e 62%, #18366e 100%);
-      --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.7);
+      --gold-soft: rgba(250, 204, 21, 0.14);
+      --pill-bg: #172540;
+      --pill-text: #fde047;
+      --row-hover: #14223b;
+      --sidebar-bg: linear-gradient(180deg, #050914 0%, #0a1428 60%, #0f1d38 100%);
     }
 
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      transition: background 0.2s ease, color 0.2s ease;
-    }
+    html, body { margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
 
     .login-overlay {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at 18% 20%, rgba(234, 179, 8, 0.18), transparent 42%),
-        radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.2), transparent 45%),
-        var(--hero);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 9999;
+      background: radial-gradient(circle at top, #14366e 0%, #07132b 70%);
+      z-index: 100;
     }
     .login-card {
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(14px);
-      color: var(--text);
-      border: 2px solid rgba(234, 179, 8, 0.55);
-      border-radius: 22px;
-      padding: 32px 26px 28px;
       width: 100%;
-      max-width: 375px;
-      box-shadow: 0 28px 60px -12px rgba(2, 6, 23, 0.65);
+      max-width: 390px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 26px 24px;
+      border-top: 4px solid #eab308;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
     .login-badge-icon {
-      width: 54px;
-      height: 54px;
-      margin: 0 auto 14px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, #0b1c3d 0%, #14366e 100%);
-      border: 2px solid #eab308;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      background: #0b1c3d;
       color: #facc15;
       display: grid;
       place-items: center;
-      box-shadow: 0 12px 24px -6px rgba(11, 28, 61, 0.45);
+      border: 1.5px solid #eab308;
     }
-    .login-tag {
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #b45309;
-      margin-bottom: 6px;
-    }
-    .login-card h2 {
-      margin: 0 0 6px;
-      font-size: 21px;
-      font-weight: 800;
-      color: #0b1c3d;
-      letter-spacing: -0.01em;
-    }
-    .login-card p {
-      margin: 0 0 20px;
-      font-size: 13px;
-      color: #64748b;
-      line-height: 1.5;
-    }
-    .sandi-box {
-      position: relative;
-      margin-bottom: 12px;
-    }
+    .login-tag { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; color: #14366e; }
+    .login-card h2 { margin: 4px 0 4px; font-size: 20px; color: #0b1c3d; }
+    .login-card p { margin: 0 0 16px; font-size: 12.5px; color: #475569; }
+    .sandi-box { display: flex; gap: 6px; margin-bottom: 12px; }
     .login-input {
-      width: 100%;
-      padding: 12px 68px 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 13.5px;
-      transition: all 0.16s ease;
-      outline: none;
-    }
-    .login-input:focus {
-      background: #ffffff;
-      border-color: #eab308;
-      box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.22);
-    }
-    .btn-intip {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
+      flex: 1;
+      height: 38px;
+      padding: 8px 12px;
       border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0b1c3d;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.14s ease;
+      border-radius: 9px;
+      font-size: 13.5px;
+      color: #0f172a;
+      background: #f8fafc;
     }
-    .btn-intip:hover {
-      color: #0b1c3d;
-      border-color: #eab308;
-      background: #fef9c3;
+    .login-input:focus { outline: 2px solid #eab308; border-color: #eab308; background: #fff; }
+    .btn-intip {
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .login-btn {
       width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 0;
-      background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-      color: #0b1c3d;
-      font-size: 14px;
+      height: 38px;
+      border: 1px solid #eab308;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0b1c3d 0%, #14366e 100%);
+      color: #facc15;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 10px 20px -6px rgba(202, 138, 4, 0.45);
-      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
-    .login-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 24px -6px rgba(202, 138, 4, 0.58);
-      opacity: 0.98;
-    }
-    .login-err {
-      display: none;
-      margin-top: 12px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      font-size: 12px;
-      font-weight: 600;
-      color: #dc2626;
-    }
+    .login-err { display: none; margin-top: 10px; font-size: 12px; font-weight: 600; color: #dc2626; }
 
-    .wrap { display: flex; min-height: 100vh; align-items: stretch; }
+    .wrap { display: flex; min-height: 100vh; width: 100%; }
 
     .side {
+      width: 245px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      color: #f8fafc;
+      border-right: 3px solid var(--accent-gold);
+      display: flex;
+      flex-direction: column;
       position: sticky;
       top: 0;
       height: 100vh;
-      align-self: flex-start;
       overflow-y: auto;
-      width: 268px;
-      background: var(--sidebar);
-      color: #fff;
-      padding: 14px 12px 16px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      border-right: 3px solid var(--accent-gold);
     }
-    .side-head h3 {
-      margin: 0 0 4px;
-      font-size: 14.5px;
-      line-height: 1.35;
-      color: #facc15;
-      letter-spacing: 0.02em;
+    .side-head {
+      padding: 16px 15px 13px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.22);
     }
-    .side-loc {
-      font-size: 11px;
-      color: #cbd5e1;
-      line-height: 1.4;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(250, 204, 21, 0.25);
-    }
-    .side-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-top: 2px;
-    }
-    .menu-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .side-head h3 { margin: 0 0 4px; font-size: 13.5px; letter-spacing: 0.04em; color: #facc15; font-weight: 800; }
+    .side-loc { font-size: 10.5px; line-height: 1.4; color: #cbd5e1; }
+
+    .side-menu { padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .menu-group { display: flex; flex-direction: column; }
+
     .side-menu-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #f1f5f9;
       padding: 8px 10px;
-      border-radius: 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
       font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      font-weight: 700;
       text-align: left;
+      cursor: pointer;
       transition: all 0.14s ease;
     }
-    .side-menu-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .side-menu-btn:hover {
-      background: var(--sidebar-hover);
-      border-color: rgba(250, 204, 21, 0.55);
-      color: #fff;
-    }
+    .side-menu-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
     .side-menu-btn.aktif {
-      background: var(--sidebar-active);
-      border-color: #fef08a;
-      color: var(--sidebar-active-text);
-      font-weight: 800;
-      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
+      background: rgba(250, 204, 21, 0.16);
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.45);
     }
-    .dd-caret {
-      font-size: 9px;
-      opacity: 0.85;
-      transition: transform 0.16s ease;
-      flex-shrink: 0;
-    }
-    .side-menu-btn.terbuka .dd-caret {
-      transform: rotate(180deg);
-    }
+    .dd-caret { font-size: 9px; opacity: 0.85; transition: transform 0.16s ease; }
+    .side-menu-btn.terbuka .dd-caret { transform: rotate(180deg); }
+
     .sub-menu-list {
       display: none;
       flex-direction: column;
       gap: 2px;
-      margin-left: 14px;
-      padding-left: 8px;
-      border-left: 2px solid rgba(250, 204, 21, 0.35);
-      margin-top: 2px;
-      margin-bottom: 3px;
+      padding: 3px 0 5px 12px;
+      margin-left: 6px;
+      border-left: 1px solid rgba(250, 204, 21, 0.28);
     }
-    .sub-menu-list.terbuka {
-      display: flex;
-    }
+    .sub-menu-list.terbuka { display: flex; }
+
     .sub-menu-btn {
       width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: #cbd5e1;
       padding: 5px 8px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 500;
-      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
       text-align: left;
+      cursor: pointer;
       transition: all 0.12s ease;
     }
-    .sub-menu-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-    }
+    .sub-menu-btn:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
     .sub-menu-btn.aktif {
-      background: rgba(234, 179, 8, 0.2);
-      border-color: rgba(250, 204, 21, 0.55);
-      color: #fef08a;
-      font-weight: 700;
-    }
-    .huruf-chip {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #facc15;
-      min-width: 14px;
-      flex-shrink: 0;
-    }
-
-    .num-chip {
-      display: inline-grid;
-      place-items: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 5px;
-      border-radius: 6px;
-      background: #1d4ed8;
-      color: #fff;
-      font-size: 10.5px;
+      background: #eab308;
+      color: #0b1c3d;
       font-weight: 800;
-      flex-shrink: 0;
     }
-    .side-menu-btn.aktif .num-chip {
-      background: #0b1c3d;
-      color: #facc15;
-    }
-    .num-chip.danger { background: #dc2626; }
-    .num-chip.hijau { background: #16a34a; }
-    .num-chip.emas { background: #b45309; }
-    .num-chip.ungu { background: #4338ca; }
 
     .side-foot {
-      margin-top: auto;
-      font-size: 11px;
-      color: #e2e8f0;
+      padding: 11px 14px;
+      font-size: 10.5px;
       line-height: 1.45;
-      background: rgba(234, 179, 8, 0.08);
-      border: 1px solid rgba(234, 179, 8, 0.3);
-      border-radius: 10px;
-      padding: 8px 10px;
-      min-height: 44px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(250, 204, 21, 0.22);
+      background: rgba(0, 0, 0, 0.18);
     }
-    .side-foot b { color: #facc15; }
 
-    .main { flex: 1; padding: 14px 18px 16px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+    .main { flex: 1; min-width: 0; padding: 14px 18px 20px; display: flex; flex-direction: column; }
+    section { display: flex; flex-direction: column; width: 100%; }
 
     .hero {
-      background: var(--hero);
-      color: #fff;
-      padding: 15px 20px;
-      border-radius: 14px;
-      margin-bottom: 8px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(250, 204, 21, 0.35);
+      background: linear-gradient(135deg, #0b1c3d 0%, #14366e 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
       border-bottom: 3px solid var(--accent-gold);
     }
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .hero h1 {
-      margin: 0 0 4px;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-    }
-    .hero p { margin: 0 0 12px; font-size: 12.5px; color: #fef08a; }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .hero h1 { margin: 0 0 3px; font-size: 20px; letter-spacing: 0.02em; color: #facc15; }
+    .hero p { margin: 0; font-size: 12px; color: #e2e8f0; }
 
     .jam-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(11, 28, 61, 0.65);
-      border: 1px solid rgba(250, 204, 21, 0.55);
-      color: #fef08a;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11.5px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fde047;
+      font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
-    .bar {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    input, select, button.act {
-      padding: 8px 11px;
+    .bar { display: flex; gap: 7px; align-items: center; flex-wrap: nowrap; }
+    input, select {
+      height: 32px;
+      padding: 5px 10px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 12.5px;
-      height: 36px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12px;
+      min-width: 0;
     }
-    input {
-      flex: 1 1 160px;
-      min-width: 120px;
-      background: var(--card);
-      color: var(--text);
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--accent-gold); }
-    .bar select { max-width: 150px; min-width: 0; text-overflow: ellipsis; }
-    select { flex: 0 1 auto; background: var(--card); color: var(--text); cursor: pointer; }
+    input { flex: 1; min-width: 180px; }
+    select { flex-shrink: 0; }
+
     button.act {
-      flex: 0 0 auto;
-      white-space: nowrap;
-      background: #e2e8f0;
-      color: #0b1c3d;
-      border-color: transparent;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    button.act:hover { background: #cbd5e1; }
-    button.act.primary {
-      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-      color: #0b1c3d;
-      font-weight: 800;
-      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.35);
-    }
-    button.act.primary:hover { background: linear-gradient(135deg, #fde047 0%, #facc15 100%); }
-    button.act.tema {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border: 1px solid rgba(250, 204, 21, 0.4);
-    }
-    button.act.tema:hover { background: rgba(250, 204, 21, 0.22); }
+    button.act.primary { background: #eab308; color: #0b1c3d; border-color: #eab308; }
+    button.act.tema { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    button.act:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
       gap: 8px;
       margin-bottom: 10px;
     }
     .kpi {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 2.5px solid #14366e;
-      border-radius: 8px;
-      padding: 6px 9px;
-      box-shadow: 0 1px 4px rgba(11, 28, 61, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
     }
-    .kpi.klik {
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-    }
+    .kpi.klik { cursor: pointer; transition: all 0.14s ease; }
     .kpi.klik:hover { border-color: var(--accent-gold); transform: translateY(-1px); }
-    .kpi.klik.aktif {
-      border-color: var(--accent-gold);
-      border-top-color: var(--accent-gold);
-      background: var(--gold-soft);
-      box-shadow: 0 0 0 1px var(--accent-gold);
-    }
-    .kpi .k-label {
-      font-size: 9.5px;
-      color: var(--muted);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      line-height: 1.15;
-    }
-    .kpi .k-row { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
-    .kpi .k-val {
-      font-size: 14.5px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: var(--primary);
-      flex-shrink: 0;
-    }
-    body.mode-malam .kpi .k-val { color: #facc15; }
-    .kpi .k-hint {
-      font-size: 10px;
-      color: var(--muted);
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .kpi.aktif { border-color: var(--accent-gold); background: var(--gold-soft); }
+    .k-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .k-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 2px; }
+    .k-val { font-size: 20px; font-weight: 800; color: var(--text); }
+    .k-hint { font-size: 10px; color: var(--muted); }
 
-    .cards {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .card {
-      flex: 1 1 0;
-      min-width: 118px;
-      --div-accent: #14366e;
-      --div-tint: linear-gradient(135deg, #eff6ff 0%, #ffffff 72%);
-      --div-badge-text: #14366e;
-      background: var(--div-tint);
-      padding: 7px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      border-left: 3.5px solid var(--div-accent);
-      cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 2px;
-    }
-    body.mode-malam .card {
-      background: linear-gradient(135deg, rgba(20, 44, 92, 0.65) 0%, var(--card) 75%);
-    }
-    .card:hover {
-      transform: translateY(-1px);
-      border-color: var(--accent-gold);
-      box-shadow: 0 6px 14px -4px rgba(11, 28, 61, 0.14);
-    }
-    .card.aktif {
-      border-color: var(--accent-gold);
-      background: var(--gold-soft);
-      box-shadow: 0 0 0 1.5px var(--accent-gold), 0 8px 16px -4px rgba(234, 179, 8, 0.22);
-    }
-    .card b {
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .card-sub {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--div-badge-text);
-      white-space: nowrap;
-    }
-    body.mode-malam .card-sub { color: #facc15; }
+    /* Baris kartu filter divisi disembunyikan agar area tabel lebih luas */
+    .cards { display: none; }
 
-    .card[data-div="Management Office"] { --div-accent: #0b1c3d; --div-tint: linear-gradient(135deg, #eff6ff 0%, #ffffff 75%); --div-badge-text: #0b1c3d; }
-    .card[data-div="Engineering"] { --div-accent: #1d4ed8; --div-tint: linear-gradient(135deg, #dbeafe 0%, #ffffff 75%); --div-badge-text: #1e40af; }
-    .card[data-div="Security"] { --div-accent: #eab308; --div-tint: linear-gradient(135deg, #fefce8 0%, #ffffff 75%); --div-badge-text: #a16207; }
-    .card[data-div="Housekeeping"] { --div-accent: #0284c7; --div-tint: linear-gradient(135deg, #e0f2fe 0%, #ffffff 75%); --div-badge-text: #0369a1; }
-    .card[data-div="Banquet"] { --div-accent: #d97706; --div-tint: linear-gradient(135deg, #fef3c7 0%, #ffffff 75%); --div-badge-text: #b45309; }
-    .card[data-div="Driver"] { --div-accent: #1e3a8a; --div-tint: linear-gradient(135deg, #e0e7ff 0%, #ffffff 75%); --div-badge-text: #1e3a8a; }
-    .card[data-div="Receptionist"] { --div-accent: #ca8a04; --div-tint: linear-gradient(135deg, #fef9c3 0%, #ffffff 75%); --div-badge-text: #854d0e; }
-
-    .table-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .table-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .btn-mini {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 11.5px;
+    .divisi-count-inline {
       font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-mini:hover { border-color: var(--accent-gold); color: var(--primary); }
-    .btn-mini.utama {
-      background: linear-gradient(135deg, #0b1c3d 0%, #14366e 100%);
-      border-color: #eab308;
-      color: #facc15;
-      font-weight: 700;
-    }
-    .btn-mini.utama:hover { opacity: 0.94; color: #fef08a; }
-
-    #halamanPersonel, #halamanPelanggaran, #halamanRekap, #halamanHelpdesk, #halamanGudang, #halamanBukuSaku, #halamanBmn {
-      display: flex;
-      flex-direction: column;
-      flex: 1 1 auto;
-      min-height: 0;
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: 6px;
     }
 
-    .info-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
+    .info-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 12px; }
     .panel-kartu {
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--accent-gold);
       border-radius: 12px;
       padding: 16px;
-      box-shadow: var(--shadow);
     }
-    .panel-kartu h3 {
-      margin: 0 0 8px;
-      font-size: 15px;
-      color: var(--primary);
-    }
-    body.mode-malam .panel-kartu h3 { color: #facc15; }
-    .panel-kartu p {
-      margin: 0 0 10px;
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+    .panel-kartu h3 { margin: 0 0 6px; font-size: 15px; }
+    .panel-kartu p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .dok-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 8px;
-      background: var(--row-alt);
+      background: var(--bg);
       border: 1px solid var(--border);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       font-size: 12px;
     }
-    @media (max-width: 768px) {
-      .info-grid-2 { grid-template-columns: 1fr; }
+
+    .table-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+    .table-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-mini {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
+    .btn-mini.utama { background: var(--accent); color: #facc15; border-color: var(--accent-gold); }
 
     .box {
       background: var(--card);
-      padding: 8px 10px;
-      border-radius: 14px;
       border: 1px solid var(--border);
-      border-top: 3px solid #14366e;
-      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 8px 10px;
       overflow: auto;
-      flex: 1 1 auto;
-      min-height: 460px;
-      max-height: 590px;
-      display: flex;
-      flex-direction: column;
+      max-height: 580px;
     }
-
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0 4px;
-      font-size: 12px;
-    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 12px; }
     thead th {
       position: sticky;
       top: 0;
-      background: var(--th-bg);
-      color: var(--th-text);
       z-index: 2;
-      padding: 9px 11px;
+      background: #0b1c3d;
+      color: #facc15;
+      padding: 8px 10px;
       text-align: left;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      border-top: 1px solid #0b1c3d;
-      border-bottom: 2px solid var(--accent-gold);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
       white-space: nowrap;
     }
-    thead th:first-child {
-      border-left: 1px solid #0b1c3d;
-      border-top-left-radius: 8px;
-      border-bottom-left-radius: 8px;
-      text-align: center;
-      width: 54px;
-    }
-    thead th:last-child {
-      border-right: 1px solid #0b1c3d;
-      border-top-right-radius: 8px;
-      border-bottom-right-radius: 8px;
-    }
-
-    tbody tr.data-row {
-      background: var(--card);
-      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
-    }
-    tbody tr.data-row:nth-child(even) { background: var(--row-alt); }
-    tbody tr.data-row:hover {
-      background: var(--row-hover);
-      cursor: pointer;
-      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.18);
-    }
+    tbody tr.data-row { background: var(--card); transition: background 0.12s ease; cursor: pointer; }
+    tbody tr.data-row:hover { background: var(--row-hover); }
     tbody tr.data-row td {
-      padding: 8px 11px;
+      padding: 7px 10px;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
-      line-height: 1.35;
-      color: var(--text);
     }
-    tbody tr.data-row td:first-child {
-      border-left: 3.5px solid var(--accent-gold);
-      border-top-left-radius: 8px;
-      border-bottom-left-radius: 8px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 11px;
-      color: var(--primary);
-    }
-    body.mode-malam tbody tr.data-row td:first-child { color: #facc15; }
-    tbody tr.data-row td:last-child {
-      border-right: 1px solid var(--border);
-      border-top-right-radius: 8px;
-      border-bottom-right-radius: 8px;
-    }
+    tbody tr.data-row td:first-child { border-left: 3px solid var(--accent-gold); border-top-left-radius: 7px; border-bottom-left-radius: 7px; }
+    tbody tr.data-row td:last-child { border-right: 1px solid var(--border); border-top-right-radius: 7px; border-bottom-right-radius: 7px; }
 
-    .cell-nowrap { white-space: nowrap; }
-    .cell-nama { white-space: nowrap; font-weight: 700; max-width: 220px; }
-    .nama-teks {
-      display: inline-block;
-      vertical-align: middle;
-      max-width: 175px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .cell-nowrap { white-space: nowrap; display: inline-block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+    .cell-nama { display: inline-flex; align-items: center; white-space: nowrap; max-width: 240px; }
+    .nama-teks { overflow: hidden; text-overflow: ellipsis; }
     .cell-wrap {
       white-space: normal;
       word-break: break-word;
@@ -900,9 +519,7 @@
     #halamanRekap .hero h1 { font-size: 19px; }
     #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 7px; }
     #halamanRekap .kpi { padding: 5px 8px; }
-    #halamanRekap .cards { gap: 6px; margin-bottom: 7px; }
-    #halamanRekap .card { min-width: 105px; padding: 6px 8px; }
-    #halamanRekap .box { min-height: 280px; max-height: 430px; padding: 7px 8px; }
+    #halamanRekap .box { min-height: 310px; max-height: 470px; padding: 7px 8px; }
     #halamanRekap table { font-size: 11px; border-spacing: 0 3px; }
     #halamanRekap thead th { padding: 7px 8px; font-size: 10px; }
     #halamanRekap tbody tr.data-row td { padding: 6px 8px; }
@@ -955,108 +572,80 @@
       </div>
 
       <div class="side-menu">
-        <!-- 1. Data Personel -->
         <div class="menu-group">
           <button type="button" class="side-menu-btn aktif terbuka" id="btnMenuDataPersonel" onclick="klikMenuUtama('personel')">
-            <span class="side-menu-left">
-              <span class="num-chip">1</span>
-              <span>Data Personel</span>
-            </span>
+            <span>Data Personel</span>
             <span class="dd-caret">▼</span>
           </button>
           <div class="sub-menu-list terbuka" id="ddPersonel">
-            <button type="button" class="sub-menu-btn" data-sub="personel:Management Office" onclick="pilihSubMenuDivisi('personel', 'Management Office', this)"><span class="huruf-chip">a.</span><span>Management Office</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Engineering" onclick="pilihSubMenuDivisi('personel', 'Engineering', this)"><span class="huruf-chip">b.</span><span>Engineering</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Security" onclick="pilihSubMenuDivisi('personel', 'Security', this)"><span class="huruf-chip">c.</span><span>Security</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Housekeeping" onclick="pilihSubMenuDivisi('personel', 'Housekeeping', this)"><span class="huruf-chip">d.</span><span>Housekeeping</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Banquet" onclick="pilihSubMenuDivisi('personel', 'Banquet', this)"><span class="huruf-chip">e.</span><span>Banquet</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Driver" onclick="pilihSubMenuDivisi('personel', 'Driver', this)"><span class="huruf-chip">f.</span><span>Driver</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Receptionist" onclick="pilihSubMenuDivisi('personel', 'Receptionist', this)"><span class="huruf-chip">g.</span><span>Receptionist</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Management Office" onclick="pilihSubMenuDivisi('personel', 'Management Office', this)">Management Office</button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Engineering" onclick="pilihSubMenuDivisi('personel', 'Engineering', this)">Engineering</button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Security" onclick="pilihSubMenuDivisi('personel', 'Security', this)">Security</button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Housekeeping" onclick="pilihSubMenuDivisi('personel', 'Housekeeping', this)">Housekeeping</button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Banquet" onclick="pilihSubMenuDivisi('personel', 'Banquet', this)">Banquet</button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Driver" onclick="pilihSubMenuDivisi('personel', 'Driver', this)">Driver</button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Receptionist" onclick="pilihSubMenuDivisi('personel', 'Receptionist', this)">Receptionist</button>
           </div>
         </div>
 
-        <!-- 2. Rekap Absensi -->
         <div class="menu-group">
           <button type="button" class="side-menu-btn" id="btnMenuRekapAbsensi" onclick="klikMenuUtama('rekap')">
-            <span class="side-menu-left">
-              <span class="num-chip hijau">2</span>
-              <span>Rekap Absensi</span>
-            </span>
+            <span>Rekap Absensi</span>
             <span class="dd-caret">▼</span>
           </button>
           <div class="sub-menu-list" id="ddRekap">
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Management Office" onclick="pilihSubMenuDivisi('rekap', 'Management Office', this)"><span class="huruf-chip">a.</span><span>Management Office</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Engineering" onclick="pilihSubMenuDivisi('rekap', 'Engineering', this)"><span class="huruf-chip">b.</span><span>Engineering</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Security" onclick="pilihSubMenuDivisi('rekap', 'Security', this)"><span class="huruf-chip">c.</span><span>Security</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Housekeeping" onclick="pilihSubMenuDivisi('rekap', 'Housekeeping', this)"><span class="huruf-chip">d.</span><span>Housekeeping</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Banquet" onclick="pilihSubMenuDivisi('rekap', 'Banquet', this)"><span class="huruf-chip">e.</span><span>Banquet</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Driver" onclick="pilihSubMenuDivisi('rekap', 'Driver', this)"><span class="huruf-chip">f.</span><span>Driver</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Receptionist" onclick="pilihSubMenuDivisi('rekap', 'Receptionist', this)"><span class="huruf-chip">g.</span><span>Receptionist</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Management Office" onclick="pilihSubMenuDivisi('rekap', 'Management Office', this)">Management Office</button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Engineering" onclick="pilihSubMenuDivisi('rekap', 'Engineering', this)">Engineering</button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Security" onclick="pilihSubMenuDivisi('rekap', 'Security', this)">Security</button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Housekeeping" onclick="pilihSubMenuDivisi('rekap', 'Housekeeping', this)">Housekeeping</button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Banquet" onclick="pilihSubMenuDivisi('rekap', 'Banquet', this)">Banquet</button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Driver" onclick="pilihSubMenuDivisi('rekap', 'Driver', this)">Driver</button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Receptionist" onclick="pilihSubMenuDivisi('rekap', 'Receptionist', this)">Receptionist</button>
           </div>
         </div>
 
-        <!-- 3. Poin Pelanggaran -->
         <div class="menu-group">
           <button type="button" class="side-menu-btn" id="btnMenuPoinPelanggaran" onclick="klikMenuUtama('pelanggaran')">
-            <span class="side-menu-left">
-              <span class="num-chip danger">3</span>
-              <span>Poin Pelanggaran</span>
-            </span>
+            <span>Poin Pelanggaran</span>
             <span class="dd-caret">▼</span>
           </button>
           <div class="sub-menu-list" id="ddPelanggaran">
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Management Office" onclick="pilihSubMenuDivisi('pelanggaran', 'Management Office', this)"><span class="huruf-chip">a.</span><span>Management Office</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Engineering" onclick="pilihSubMenuDivisi('pelanggaran', 'Engineering', this)"><span class="huruf-chip">b.</span><span>Engineering</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Security" onclick="pilihSubMenuDivisi('pelanggaran', 'Security', this)"><span class="huruf-chip">c.</span><span>Security</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Housekeeping" onclick="pilihSubMenuDivisi('pelanggaran', 'Housekeeping', this)"><span class="huruf-chip">d.</span><span>Housekeeping</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Banquet" onclick="pilihSubMenuDivisi('pelanggaran', 'Banquet', this)"><span class="huruf-chip">e.</span><span>Banquet</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Driver" onclick="pilihSubMenuDivisi('pelanggaran', 'Driver', this)"><span class="huruf-chip">f.</span><span>Driver</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Receptionist" onclick="pilihSubMenuDivisi('pelanggaran', 'Receptionist', this)"><span class="huruf-chip">g.</span><span>Receptionist</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Management Office" onclick="pilihSubMenuDivisi('pelanggaran', 'Management Office', this)">Management Office</button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Engineering" onclick="pilihSubMenuDivisi('pelanggaran', 'Engineering', this)">Engineering</button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Security" onclick="pilihSubMenuDivisi('pelanggaran', 'Security', this)">Security</button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Housekeeping" onclick="pilihSubMenuDivisi('pelanggaran', 'Housekeeping', this)">Housekeeping</button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Banquet" onclick="pilihSubMenuDivisi('pelanggaran', 'Banquet', this)">Banquet</button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Driver" onclick="pilihSubMenuDivisi('pelanggaran', 'Driver', this)">Driver</button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Receptionist" onclick="pilihSubMenuDivisi('pelanggaran', 'Receptionist', this)">Receptionist</button>
           </div>
         </div>
 
-        <!-- 4. Helpdesk BM -->
         <div class="menu-group">
           <button type="button" class="side-menu-btn" id="btnMenuHelpdesk" onclick="klikMenuUtama('helpdesk')">
-            <span class="side-menu-left">
-              <span class="num-chip emas">4</span>
-              <span>Helpdesk BM</span>
-            </span>
+            <span>Helpdesk BM</span>
           </button>
         </div>
 
-        <!-- 5. Gudang -->
         <div class="menu-group">
           <button type="button" class="side-menu-btn" id="btnMenuGudang" onclick="klikMenuUtama('gudang')">
-            <span class="side-menu-left">
-              <span class="num-chip ungu">5</span>
-              <span>Gudang</span>
-            </span>
+            <span>Gudang</span>
             <span class="dd-caret">▼</span>
           </button>
           <div class="sub-menu-list" id="ddGudang">
-            <button type="button" class="sub-menu-btn" data-sub="gudang:Engineering" onclick="pilihSubMenuGudang('Engineering', this)"><span class="huruf-chip">a.</span><span>Engineering</span></button>
-            <button type="button" class="sub-menu-btn" data-sub="gudang:Housekeeping" onclick="pilihSubMenuGudang('Housekeeping', this)"><span class="huruf-chip">b.</span><span>Housekeeping</span></button>
+            <button type="button" class="sub-menu-btn" data-sub="gudang:Engineering" onclick="pilihSubMenuGudang('Engineering', this)">Engineering</button>
+            <button type="button" class="sub-menu-btn" data-sub="gudang:Housekeeping" onclick="pilihSubMenuGudang('Housekeeping', this)">Housekeeping</button>
           </div>
         </div>
 
-        <!-- 6. Buku Saku -->
         <div class="menu-group">
           <button type="button" class="side-menu-btn" id="btnMenuBukuSaku" onclick="klikMenuUtama('buku_saku')">
-            <span class="side-menu-left">
-              <span class="num-chip">6</span>
-              <span>Buku Saku</span>
-            </span>
+            <span>Buku Saku</span>
           </button>
         </div>
 
-        <!-- 7. BMN -->
         <div class="menu-group">
           <button type="button" class="side-menu-btn" id="btnMenuBmn" onclick="klikMenuUtama('bmn')">
-            <span class="side-menu-left">
-              <span class="num-chip emas">7</span>
-              <span>BMN</span>
-            </span>
+            <span>BMN</span>
           </button>
         </div>
       </div>
@@ -1068,7 +657,7 @@
     </aside>
 
     <main class="main">
-      <!-- HALAMAN 1: DATA PERSONEL -->
+      <!-- HALAMAN DATA PERSONEL -->
       <section id="halamanPersonel" style="display:flex;">
         <div class="hero">
           <div class="hero-top">
@@ -1123,10 +712,13 @@
           </div>
         </div>
 
-        <div class="cards" id="kartuDivisi"></div>
+        <div class="cards" id="kartuDivisi" aria-hidden="true"></div>
 
         <div class="table-top">
-          <span style="font-weight:700; font-size:13.5px;" id="judulTabel">Daftar Personel</span>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+            <span style="font-weight:700; font-size:13.5px;" id="judulTabel">Daftar Personel</span>
+            <span class="divisi-count-inline" id="infoDivisiSamping"></span>
+          </div>
           <div class="table-actions">
             <button class="btn-mini utama" onclick="bukaFormPersonel(null)">+ Tambah Personel</button>
           </div>
@@ -1149,7 +741,7 @@
         </div>
       </section>
 
-      <!-- HALAMAN 2: REKAP ABSENSI -->
+      <!-- HALAMAN REKAP ABSENSI -->
       <section id="halamanRekap" style="display:none;">
         <div class="hero">
           <div class="hero-top">
@@ -1161,7 +753,21 @@
           </div>
           <div class="bar">
             <input id="cariRekap" type="text" placeholder="Cari nama, NIP, jabatan, atau kata kunci..." />
-            <select id="filterBulanRekap" aria-label="Pilih bulan" onchange="pilihBulanRekap(this.value)"><option value="">Semua Bulan</option><option value="Januari">Januari</option><option value="Februari">Februari</option><option value="Maret">Maret</option><option value="April">April</option><option value="Mei">Mei</option><option value="Juni">Juni</option><option value="Juli">Juli</option><option value="Agustus">Agustus</option><option value="September">September</option><option value="Oktober">Oktober</option><option value="November">November</option><option value="Desember">Desember</option></select>
+            <select id="filterBulanRekap" aria-label="Pilih bulan" onchange="pilihBulanRekap(this.value)">
+              <option value="">Semua Bulan</option>
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+              <option value="Mei">Mei</option>
+              <option value="Juni">Juni</option>
+              <option value="Juli">Juli</option>
+              <option value="Agustus">Agustus</option>
+              <option value="September">September</option>
+              <option value="Oktober">Oktober</option>
+              <option value="November">November</option>
+              <option value="Desember">Desember</option>
+            </select>
             <select id="filterDivisiRekap"><option value="">Semua Divisi</option></select>
             <select id="filterGenderRekap" onchange="pilihGenderRekap(this.value)">
               <option value="">Semua Gender</option>
@@ -1206,10 +812,13 @@
           </div>
         </div>
 
-        <div class="cards" id="kartuDivisiRekap"></div>
+        <div class="cards" id="kartuDivisiRekap" aria-hidden="true"></div>
 
         <div class="table-top">
-          <span style="font-weight:700; font-size:13.5px;" id="judulTabelRekap">Rekap Absensi</span>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+            <span style="font-weight:700; font-size:13.5px;" id="judulTabelRekap">Rekap Absensi</span>
+            <span class="divisi-count-inline" id="infoDivisiRekapSamping"></span>
+          </div>
           <div class="table-actions"></div>
         </div>
 
@@ -1230,7 +839,7 @@
         </div>
       </section>
 
-      <!-- HALAMAN 3: POIN PELANGGARAN -->
+      <!-- HALAMAN POIN PELANGGARAN -->
       <section id="halamanPelanggaran" style="display:none;">
         <div class="hero">
           <div class="hero-top">
@@ -1282,10 +891,13 @@
           </div>
         </div>
 
-        <div class="cards" id="kartuDivisiPelanggaran"></div>
+        <div class="cards" id="kartuDivisiPelanggaran" aria-hidden="true"></div>
 
         <div class="table-top">
-          <span style="font-weight:700; font-size:13.5px;" id="judulTabelPelanggaran">Daftar Poin Pelanggaran</span>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+            <span style="font-weight:700; font-size:13.5px;" id="judulTabelPelanggaran">Daftar Poin Pelanggaran</span>
+            <span class="divisi-count-inline" id="infoDivisiPelanggaranSamping"></span>
+          </div>
           <div class="table-actions">
             <button class="btn-mini utama" onclick="bukaFormPelanggaran()">+ Tambah Pelanggaran</button>
           </div>
@@ -1311,7 +923,7 @@
         </div>
       </section>
 
-      <!-- HALAMAN 4: HELPDESK BM -->
+      <!-- HALAMAN HELPDESK BM -->
       <section id="halamanHelpdesk" style="display:none;">
         <div class="hero">
           <div class="hero-top">
@@ -1346,28 +958,24 @@
         </div>
       </section>
 
-      <!-- HALAMAN 5: GUDANG (a. Engineering, b. Housekeeping) -->
+      <!-- HALAMAN GUDANG -->
       <section id="halamanGudang" style="display:none;">
         <div class="hero">
           <div class="hero-top">
             <div>
               <h1 id="judulHeroGudang">GUDANG BM KPDJP</h1>
-              <p id="infoGudang">Memuat data gudang...</p>
+              <p id="infoGudang">Kelola stok material, suku cadang, dan perlengkapan kebersihan (Engineering &amp; Housekeeping)</p>
             </div>
             <span class="jam-pill" id="infoWaktuWIBGudang">WIB: --:--:-- • Mode Otomatis</span>
           </div>
           <div class="bar">
-            <input id="cariGudang" type="text" placeholder="Cari kode, nama barang, kategori, satuan, lokasi rak..." oninput="renderTabelGudang()" />
+            <input id="cariGudang" type="text" placeholder="Cari kode barang, nama material/alat, atau satuan..." oninput="renderTabelGudang()" />
             <select id="filterBagianGudang" onchange="pilihBagianGudang(this.value)">
               <option value="">Semua Bagian Gudang</option>
-              <option value="Engineering">a. Engineering</option>
-              <option value="Housekeeping">b. Housekeeping</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Housekeeping">Housekeeping</option>
             </select>
-            <select id="filterKategoriGudang" onchange="renderTabelGudang()">
-              <option value="">Semua Kategori</option>
-            </select>
-            <button class="act primary" id="btnRefreshGudang" onclick="muatGudang(true)">Refresh Data</button>
-            <button class="act" onclick="resetFilterGudang()">Reset Filter</button>
+            <button class="act primary" onclick="pilihBagianGudang('')">Reset Filter</button>
             <button class="act tema" id="btnTemaGudang" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
           </div>
@@ -1399,13 +1007,16 @@
             <div class="k-label">Stok Rendah</div>
             <div class="k-row">
               <span class="k-val" id="valGudangRendah">0</span>
-              <span class="k-hint">Stok ≤ minimum</span>
+              <span class="k-hint">Perlu pengadaan</span>
             </div>
           </div>
         </div>
 
         <div class="table-top">
-          <span style="font-weight:700; font-size:13.5px;" id="judulTabelGudang">Daftar Stok Gudang</span>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+            <span style="font-weight:700; font-size:13.5px;" id="judulTabelGudang">Daftar Stok Gudang</span>
+            <span class="divisi-count-inline" id="infoDivisiGudangSamping"></span>
+          </div>
         </div>
 
         <div class="box">
@@ -1413,14 +1024,11 @@
             <thead>
               <tr>
                 <th>No</th>
-                <th>Kode Barang</th>
-                <th>Nama Barang</th>
-                <th>Kategori</th>
+                <th>Kode Item</th>
+                <th>Bagian Gudang</th>
+                <th>Nama Barang / Material</th>
                 <th>Satuan</th>
-                <th>Stok Minimum</th>
                 <th>Stok Saat Ini</th>
-                <th>Lokasi Rak</th>
-                <th>Keterangan</th>
                 <th>Status Stok</th>
               </tr>
             </thead>
@@ -1436,7 +1044,7 @@
         </div>
       </section>
 
-      <!-- HALAMAN 6: BUKU SAKU -->
+      <!-- HALAMAN BUKU SAKU -->
       <section id="halamanBukuSaku" style="display:none;">
         <div class="hero">
           <div class="hero-top">
@@ -1471,7 +1079,7 @@
         </div>
       </section>
 
-      <!-- HALAMAN 7: BMN -->
+      <!-- HALAMAN BMN -->
       <section id="halamanBmn" style="display:none;">
         <div class="hero">
           <div class="hero-top">
@@ -1705,19 +1313,15 @@
     let filterGenderAktif = "";
     let halamanAktif = "personel";
     let bagianGudangAktif = "";
+    let hitungDivisiPersonelTerakhir = {};
 
-    // ===== GUDANG: Engineering dari spreadsheet, Housekeeping masih contoh =====
-    const SPREADSHEET_GUDANG_ID = "15EyaoHQWJcjXElJlaEzYuOtlqBesdfIdKpwyPo6FqBA";
-    const SHEET_GUDANG_ENG = "Daftar_barang";
-    const CACHE_GUDANG_KEY = "cacheGudangEngKpdjp_v1";
-    const DURASI_CACHE_GUDANG_MS = 5 * 60 * 1000;
-    let dataGudangEng = [];
-    let statusGudangEng = "belum";
-
-    const DATA_GUDANG_HK_CONTOH = [
-      { kode: "HK-0001", bagian: "Housekeeping", nama: "Cairan Pembersih Lantai (Floor Cleaner)", kategori: "Consumables", satuan: "Jerigen 5L", min: 15, stok: 38, rak: "", ket: "" },
-      { kode: "HK-0002", bagian: "Housekeeping", nama: "Kantong Sampah Besar (Trash Bag)", kategori: "Consumables", satuan: "Pack", min: 20, stok: 12, rak: "", ket: "" },
-      { kode: "HK-0003", bagian: "Housekeeping", nama: "Microfiber Cloth All-Purpose", kategori: "Consumables", satuan: "Lusin", min: 10, stok: 28, rak: "", ket: "" }
+    const DATA_GUDANG_CONTOH = [
+      { kode: "GDG-ENG-01", bagian: "Engineering", nama: "Lampu LED Tube T8 18W", satuan: "Buah", stok: 120, min: 30 },
+      { kode: "GDG-ENG-02", bagian: "Engineering", nama: "Filter Udara AHU / FCU", satuan: "Lembar", stok: 18, min: 25 },
+      { kode: "GDG-ENG-03", bagian: "Engineering", nama: "MCB Schneider 1 Phase 16A", satuan: "Buah", stok: 45, min: 15 },
+      { kode: "GDG-HK-01", bagian: "Housekeeping", nama: "Cairan Pembersih Lantai (Floor Cleaner)", satuan: "Jerigen 5L", stok: 38, min: 15 },
+      { kode: "GDG-HK-02", bagian: "Housekeeping", nama: "Kantong Sampah Besar (Trash Bag)", satuan: "Pack", stok: 12, min: 20 },
+      { kode: "GDG-HK-03", bagian: "Housekeeping", nama: "Microfiber Cloth All-Purpose", satuan: "Lusin", stok: 28, min: 10 }
     ];
 
     const DATA_BMN_CONTOH = [
@@ -1912,8 +1516,15 @@
       var potonganGrup = grupList.slice(0, batasPelanggaranTampil);
 
       var judul = "Daftar Poin Pelanggaran";
-      if (div) judul += " • " + div;
+      var infoSampingPel = "";
+      if (div) {
+        judul += " • " + div;
+        infoSampingPel = "— " + Object.keys(setKaryawan).length + " orang (" + tersaring.length + " catatan)";
+      } else {
+        infoSampingPel = "— " + Object.keys(setKaryawan).length + " orang (" + tersaring.length + " catatan)";
+      }
       document.getElementById("judulTabelPelanggaran").textContent = judul;
+      document.getElementById("infoDivisiPelanggaranSamping").textContent = infoSampingPel;
 
       var suffix = labelTambahan ? " " + labelTambahan : "";
       document.getElementById("infoPelanggaran").textContent =
@@ -2152,7 +1763,6 @@
         try { localStorage.setItem(CACHE_PELANGGARAN_KEY, JSON.stringify({ ts: Date.now(), data: raw })); } catch (e) {}
         prosesDataPelanggaran(raw, sumber);
       } else if (semuaPelanggaran.length) {
-        // gagal refresh: tetap tampilkan data yang sudah ada
       } else {
         document.getElementById("infoPelanggaran").textContent =
           "Data pelanggaran belum terbaca. Pastikan URL_PELANGGARAN sudah diisi atau spreadsheet diatur 'Anyone with the link can view'.";
@@ -2162,7 +1772,6 @@
       if (btn) btn.disabled = false;
     }
 
-    // BAGIAN DATA PERSONEL
     const BATAS_AWAL = 50;
     let batasTampil = BATAS_AWAL;
     let timerKetik = null;
@@ -2369,6 +1978,7 @@
           hitung[d] = (hitung[d] || 0) + 1;
         }
       }
+      hitungDivisiPersonelTerakhir = hitung;
       var listDiv = URUTAN_DIVISI.filter(function(d) { return hitung[d] > 0; });
       var divAktif = document.getElementById("filterDivisi").value;
       if (divAktif && URUTAN_DIVISI.indexOf(divAktif) === -1) {
@@ -2377,26 +1987,17 @@
 
       document.getElementById("kpiTotalPersonel").textContent = semuaData.length;
 
-      document.getElementById("filterDivisi").innerHTML = '<option value="">Semua Divisi</option>' +
+      document.getElementById("filterDivisi").innerHTML = '<option value="">Semua Divisi (' + semuaData.length + ')</option>' +
         listDiv.map(function(d) { return '<option value="' + d + '">' + d + ' (' + hitung[d] + ')</option>'; }).join("");
       document.getElementById("filterDivisi").value = divAktif;
 
-      document.getElementById("kartuDivisi").innerHTML = listDiv.map(function(d) {
-        var aktifClass = divAktif === d ? " aktif" : "";
-        var amanAttr = d.replace(/"/g, "&quot;");
-        var amanJs = d.replace(/'/g, "\\'");
-        return '<div class="card' + aktifClass + '" data-div="' + amanAttr + '" onclick="pilihDivisi(\'' + amanJs + '\')"><b>' + d + '</b><div class="card-sub">' + hitung[d] + ' personel</div></div>';
-      }).join("");
+      document.getElementById("kartuDivisi").innerHTML = "";
       sinkronSubMenuAktif();
     }
 
     function pilihDivisi(d) {
       batasTampil = BATAS_AWAL;
       document.getElementById("filterDivisi").value = d;
-      document.querySelectorAll("#kartuDivisi .card").forEach(function(c) {
-        var judul = c.querySelector("b") ? c.querySelector("b").textContent.trim() : "";
-        c.classList.toggle("aktif", Boolean(d) && judul === d);
-      });
       sinkronSubMenuAktif();
       tampil();
     }
@@ -2472,9 +2073,6 @@
       document.getElementById("filterGender").value = "";
       document.getElementById("filterDivisi").value = "";
       document.getElementById("cari").value = "";
-      document.querySelectorAll("#kartuDivisi .card").forEach(function(c) {
-        c.classList.remove("aktif");
-      });
       batasTampil = BATAS_AWAL;
       sinkronSubMenuAktif();
       tampil();
@@ -2502,10 +2100,18 @@
       document.getElementById("kpiCardTotalPersonel").classList.toggle("aktif", tanpaFilterLain);
 
       var judul = "Daftar Personel";
-      if (divAktif) judul += " • " + divAktif;
+      var samping = "";
+      if (divAktif) {
+        judul += " • " + divAktif;
+        var jmlDiv = hitungDivisiPersonelTerakhir[divAktif] || 0;
+        samping = "— " + jmlDiv + " personel";
+      } else {
+        samping = "— Total " + semuaData.length + " personel";
+      }
       if (filterGenderAktif === "laki") judul += " • Laki - Laki";
       else if (filterGenderAktif === "perempuan") judul += " • Perempuan";
       document.getElementById("judulTabel").textContent = judul;
+      document.getElementById("infoDivisiSamping").textContent = samping;
     }
 
     function muatLebihBanyak() {
@@ -2865,19 +2471,7 @@
       }
 
       var wrapKartu = document.getElementById("kartuDivisiPelanggaran");
-      if (wrapKartu) {
-        wrapKartu.innerHTML = listDiv.map(function(d) {
-          var aktif = (sel && sel.value === d) ? " aktif" : "";
-          var amanAttr = escapeHtml(d);
-          var amanJs = d.replace(/'/g, "\\'");
-          var jmlOrang = orangPerDiv[d] ? Object.keys(orangPerDiv[d]).length : 0;
-          var totDiv = totalPersonelDiv[d] || 0;
-          var subPct = totDiv > 0
-            ? ' <span style="font-size:9.5px; opacity:0.85; font-weight:500;">(' + formatPersenPelanggaran(jmlOrang, totDiv) + ')</span>'
-            : '';
-          return '<div class="card' + aktif + '" data-div="' + amanAttr + '" onclick="pilihDivisiPelanggaran(\'' + amanJs + '\')"><b>' + amanAttr + '</b><div class="card-sub">' + jmlOrang + ' orang' + subPct + '</div></div>';
-        }).join("");
-      }
+      if (wrapKartu) wrapKartu.innerHTML = "";
       sinkronSubMenuAktif();
     }
 
@@ -2885,10 +2479,6 @@
       batasPelanggaranTampil = BATAS_PELANGGARAN_AWAL;
       var sel = document.getElementById("filterDivisiPelanggaran");
       if (sel) sel.value = d || "";
-      document.querySelectorAll("#kartuDivisiPelanggaran .card").forEach(function(c) {
-        var judul = c.querySelector("b") ? c.querySelector("b").textContent.trim() : "";
-        c.classList.toggle("aktif", Boolean(d) && judul === d);
-      });
       sinkronSubMenuAktif();
       renderTabelPelanggaran();
     }
@@ -2988,7 +2578,6 @@
         var selP = document.getElementById("filterDivisi");
         if (selP && selP.value) {
           selP.value = "";
-          document.querySelectorAll("#kartuDivisi .card").forEach(function(c) { c.classList.remove("aktif"); });
           batasTampil = BATAS_AWAL;
           tampil();
         }
@@ -2996,7 +2585,6 @@
         var selR = document.getElementById("filterDivisiRekap");
         if (selR && selR.value) {
           selR.value = "";
-          document.querySelectorAll("#kartuDivisiRekap .card").forEach(function(c) { c.classList.remove("aktif"); });
           batasRekapTampil = BATAS_REKAP_AWAL;
           if (semuaRekap.length) tampilRekap();
         }
@@ -3004,7 +2592,6 @@
         var selPel = document.getElementById("filterDivisiPelanggaran");
         if (selPel && selPel.value) {
           selPel.value = "";
-          document.querySelectorAll("#kartuDivisiPelanggaran .card").forEach(function(c) { c.classList.remove("aktif"); });
           batasPelanggaranTampil = BATAS_PELANGGARAN_AWAL;
           if (semuaPelanggaran.length) renderTabelPelanggaran();
         }
@@ -3055,7 +2642,6 @@
       }
     }
 
-    // ===== GUDANG =====
     function pilihBagianGudang(bagian) {
       bagianGudangAktif = bagian || "";
       var sel = document.getElementById("filterBagianGudang");
@@ -3070,176 +2656,36 @@
       pilihBagianGudang(bagian);
     }
 
-    function resetFilterGudang() {
-      var c = document.getElementById("cariGudang");
-      if (c) c.value = "";
-      var k = document.getElementById("filterKategoriGudang");
-      if (k) k.value = "";
-      pilihBagianGudang("");
-    }
-
-    function semuaItemGudang() {
-      return dataGudangEng.concat(DATA_GUDANG_HK_CONTOH);
-    }
-
-    function normalisasiBarisGudang(obj) {
-      var peta = {};
-      Object.keys(obj).forEach(function(k) { peta[String(k).trim().toLowerCase()] = obj[k]; });
-      function ambil(daftar) {
-        for (var i = 0; i < daftar.length; i++) {
-          var v = peta[daftar[i]];
-          if (v !== undefined && v !== null && String(v).trim() !== "") return String(v).trim();
-        }
-        return "";
-      }
-      return {
-        kode: ambil(["kode barang", "kode", "kode item"]),
-        bagian: "Engineering",
-        nama: ambil(["nama barang", "nama"]),
-        kategori: ambil(["kategori"]),
-        satuan: ambil(["satuan"]),
-        min: parseAngka(ambil(["stok minimum", "stok min", "minimum"])),
-        stok: parseAngka(ambil(["stok saat ini", "stok", "stok sekarang"])),
-        rak: ambil(["lokasi rak", "rak", "lokasi"]),
-        ket: ambil(["keterangan", "ket"])
-      };
-    }
-
-    function ambilGudangEngViaGviz() {
-      var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_GUDANG_ID +
-        "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(SHEET_GUDANG_ENG) + "&t=" + Date.now();
-      return fetch(url, { redirect: "follow" })
-        .then(function(res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.text();
-        })
-        .then(function(csv) {
-          var cek = (csv || "").trim().toLowerCase();
-          if (!cek || cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) {
-            throw new Error("Spreadsheet belum dapat dibaca publik.");
-          }
-          var matriks = parseCsvBaris(csv);
-          var idxHeader = -1;
-          for (var r = 0; r < matriks.length; r++) {
-            var low = matriks[r].map(function(c) { return String(c || "").trim().toLowerCase(); });
-            if (low.indexOf("kode barang") !== -1 || low.indexOf("nama barang") !== -1) { idxHeader = r; break; }
-          }
-          if (idxHeader === -1) return [];
-          var headers = matriks[idxHeader].map(function(h) { return String(h || "").trim(); });
-          var hasil = [];
-          for (var i = idxHeader + 1; i < matriks.length; i++) {
-            var row = matriks[i], obj = {};
-            for (var c = 0; c < headers.length; c++) {
-              if (headers[c]) obj[headers[c]] = String(row[c] == null ? "" : row[c]).trim();
-            }
-            var item = normalisasiBarisGudang(obj);
-            if (!item.kode && !item.nama) continue;
-            hasil.push(item);
-          }
-          return hasil;
-        });
-    }
-
-    async function muatGudang(paksaSegar, senyap) {
-      var btn = document.getElementById("btnRefreshGudang");
-      if (!paksaSegar) {
-        try {
-          var rc = localStorage.getItem(CACHE_GUDANG_KEY);
-          if (rc) {
-            var p = JSON.parse(rc);
-            if (p && Array.isArray(p.data) && p.data.length && (Date.now() - (p.ts || 0)) < DURASI_CACHE_GUDANG_MS) {
-              dataGudangEng = p.data;
-              statusGudangEng = "cache";
-              renderTabelGudang();
-              return;
-            }
-          }
-        } catch (e) {}
-      }
-
-      if (btn) btn.disabled = true;
-      if (!senyap) document.getElementById("infoGudang").textContent = "Memuat data gudang Engineering dari spreadsheet...";
-
-      try {
-        var data = await ambilGudangEngViaGviz();
-        if (!data.length) throw new Error("Data kosong / sheet tidak ditemukan");
-        dataGudangEng = data;
-        statusGudangEng = "terbaru";
-        try { localStorage.setItem(CACHE_GUDANG_KEY, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {}
-      } catch (err) {
-        if (!dataGudangEng.length) {
-          try {
-            var rc2 = JSON.parse(localStorage.getItem(CACHE_GUDANG_KEY) || "null");
-            if (rc2 && Array.isArray(rc2.data) && rc2.data.length) {
-              dataGudangEng = rc2.data;
-              statusGudangEng = "cache";
-            }
-          } catch (e2) {}
-        }
-        if (!dataGudangEng.length) {
-          statusGudangEng = "gagal";
-          document.getElementById("infoGudang").textContent =
-            "Data gudang Engineering belum terbaca (" + (err && err.message ? err.message : err) +
-            "). Pastikan spreadsheet 'Anyone with the link can view' dan nama sheet '" + SHEET_GUDANG_ENG + "'.";
-        }
-      }
-
-      if (btn) btn.disabled = false;
-      renderTabelGudang();
-    }
-
-    function bangunKategoriGudang(daftar) {
-      var sel = document.getElementById("filterKategoriGudang");
-      if (!sel) return;
-      var terpilih = sel.value;
-      var set = {};
-      daftar.forEach(function(it) { if (it.kategori) set[it.kategori] = true; });
-      var list = Object.keys(set).sort();
-      sel.innerHTML = '<option value="">Semua Kategori</option>' +
-        list.map(function(k) { return '<option value="' + escapeHtml(k) + '">' + escapeHtml(k) + '</option>'; }).join("");
-      sel.value = set[terpilih] ? terpilih : "";
-    }
-
     function renderTabelGudang() {
-      var semua = semuaItemGudang();
       var kata = (document.getElementById("cariGudang") ? document.getElementById("cariGudang").value : "").toLowerCase().trim();
       var bag = bagianGudangAktif || (document.getElementById("filterBagianGudang") ? document.getElementById("filterBagianGudang").value : "");
 
-      bangunKategoriGudang(semua);
-      var kat = document.getElementById("filterKategoriGudang") ? document.getElementById("filterKategoriGudang").value : "";
-
-      var jmlEng = dataGudangEng.length;
-      var jmlHk = DATA_GUDANG_HK_CONTOH.length;
-      var jmlRendah = semua.filter(function(x) { return x.stok <= x.min; }).length;
+      var jmlEng = DATA_GUDANG_CONTOH.filter(function(x) { return x.bagian === "Engineering"; }).length;
+      var jmlHk = DATA_GUDANG_CONTOH.filter(function(x) { return x.bagian === "Housekeeping"; }).length;
+      var jmlRendah = DATA_GUDANG_CONTOH.filter(function(x) { return x.stok <= x.min; }).length;
 
       document.getElementById("valGudangEng").textContent = jmlEng;
       document.getElementById("valGudangHk").textContent = jmlHk;
       document.getElementById("valGudangRendah").textContent = jmlRendah;
 
-      var tersaring = semua.filter(function(item) {
+      var tersaring = DATA_GUDANG_CONTOH.filter(function(item) {
         var okB = !bag || item.bagian === bag;
-        var okC = !kat || item.kategori === kat;
-        var okK = !kata || (item.kode + " " + item.bagian + " " + item.nama + " " + item.kategori + " " + item.satuan + " " + item.rak + " " + item.ket).toLowerCase().indexOf(kata) !== -1;
-        return okB && okC && okK;
+        var okK = !kata || (item.kode + " " + item.bagian + " " + item.nama + " " + item.satuan).toLowerCase().indexOf(kata) !== -1;
+        return okB && okK;
       });
 
       document.getElementById("valGudangTampil").textContent = tersaring.length;
-      document.getElementById("infoBarisGudang").textContent = "Item tampil: " + tersaring.length + " dari " + semua.length;
+      document.getElementById("infoBarisGudang").textContent = "Item tampil: " + tersaring.length + " dari " + DATA_GUDANG_CONTOH.length;
       document.getElementById("judulTabelGudang").textContent = bag ? "Daftar Stok Gudang • " + bag : "Daftar Stok Gudang (Engineering & Housekeeping)";
+      document.getElementById("infoDivisiGudangSamping").textContent = bag ? "— " + tersaring.length + " item" : "— Total " + DATA_GUDANG_CONTOH.length + " item";
       document.getElementById("judulHeroGudang").textContent = bag ? "GUDANG BM KPDJP • " + bag.toUpperCase() : "GUDANG BM KPDJP";
-
-      if (statusGudangEng !== "gagal") {
-        var lbl = statusGudangEng === "cache" ? "(dari cache)" : (statusGudangEng === "terbaru" ? "(data terbaru dari spreadsheet)" : "");
-        document.getElementById("infoGudang").textContent =
-          "Engineering: " + jmlEng + " item (spreadsheet " + SHEET_GUDANG_ENG + ") • Housekeeping: " + jmlHk + " item (data contoh) " + lbl;
-      }
 
       document.getElementById("kpiGudangSemua").classList.toggle("aktif", !bag);
       document.getElementById("kpiGudangEng").classList.toggle("aktif", bag === "Engineering");
       document.getElementById("kpiGudangHk").classList.toggle("aktif", bag === "Housekeeping");
 
       if (!tersaring.length) {
-        document.getElementById("isiTabelGudang").innerHTML = "<tr><td colspan='10' style='text-align:center;padding:18px;color:var(--muted);'>Tidak ada item gudang yang cocok.</td></tr>";
+        document.getElementById("isiTabelGudang").innerHTML = "<tr><td colspan='7' style='text-align:center;padding:18px;color:var(--muted);'>Tidak ada item gudang yang cocok.</td></tr>";
         return;
       }
 
@@ -3250,14 +2696,11 @@
           : '<span class="badge-gender" style="background:#dcfce7;color:#15803d;">Aman</span>';
         return '<tr class="data-row">' +
           "<td>" + (idx + 1) + "</td>" +
-          "<td><span class='cell-nowrap'>" + escapeHtml(it.kode || "-") + "</span></td>" +
-          "<td><b>" + escapeHtml(it.nama || "-") + "</b></td>" +
-          "<td><span class='badge-gender badge-laki'>" + escapeHtml(it.kategori || "-") + "</span></td>" +
-          "<td>" + escapeHtml(it.satuan || "-") + "</td>" +
-          "<td>" + escapeHtml(String(it.min)) + "</td>" +
+          "<td><span class='cell-nowrap'>" + escapeHtml(it.kode) + "</span></td>" +
+          "<td><span class='badge-gender badge-laki'>" + escapeHtml(it.bagian) + "</span></td>" +
+          "<td><b>" + escapeHtml(it.nama) + "</b></td>" +
+          "<td>" + escapeHtml(it.satuan) + "</td>" +
           "<td><b>" + escapeHtml(String(it.stok)) + "</b></td>" +
-          "<td>" + escapeHtml(it.rak || "-") + "</td>" +
-          "<td><div class='cell-pendek'>" + escapeHtml(it.ket || "-") + "</div></td>" +
           "<td>" + badge + "</td>" +
           "</tr>";
       }).join("");
@@ -3304,14 +2747,13 @@
 
       if (halamanAktif === "pelanggaran" && !semuaPelanggaran.length) muatPelanggaran(false);
       if (halamanAktif === "rekap" && !semuaRekap.length) muatRekap(false);
-      if (halamanAktif === "gudang") { renderTabelGudang(); muatGudang(false); }
+      if (halamanAktif === "gudang") renderTabelGudang();
       if (halamanAktif === "bmn") renderTabelBmn();
     }
 
     perbaruiTampilanTema();
     setInterval(perbaruiTampilanTema, 1000);
 
-    // ===== TAMBAHAN: KOLOM STATUS + FILTER STATUS + BADGE =====
     (function () {
       if (KOLOM_UTAMA.indexOf("Status") === -1) KOLOM_UTAMA.push("Status");
 
@@ -3407,7 +2849,6 @@
       }
     })();
 
-    // ===== REKAP ABSENSI =====
     var SPREADSHEET_REKAP_ID = "1CYH79PNQqZFxoOPihFJmGE-CSyrrv_6Hio-MWhkNghk";
     var GID_REKAP = "627860729";
     var URL_REKAP = "https://script.google.com/macros/s/AKfycbxhvoMeizBz2-jVa-rVxzAnd-PerwaQ019DMxItNQxBWIKNqA2aJf8YuqvpTmxkBjS2/exec";
@@ -3427,6 +2868,7 @@
     var kolomRekap = [];
     var filterGenderRekapAktif = "";
     var bulanRekapAktif = "";
+    var jumlahDivisiRekapTetap = {"Management Office":12,"Engineering":73,"Security":298,"Housekeeping":357,"Banquet":15,"Driver":40,"Receptionist":12};
 
     function rekapNilai(r, daftarKunci) {
       if (!r) return "";
@@ -3561,18 +3003,13 @@
     }
 
     function bangunDivisiRekap() {
-      var jumlahTetap = {"Management Office":12,"Engineering":73,"Security":298,"Housekeeping":357,"Banquet":15,"Driver":40,"Receptionist":12};
-      var listDiv = URUTAN_DIVISI.filter(function(d) { return jumlahTetap[d] !== undefined; });
+      var listDiv = URUTAN_DIVISI.filter(function(d) { return jumlahDivisiRekapTetap[d] !== undefined; });
       var sel = document.getElementById("filterDivisiRekap");
       var divAktif = sel.value;
       document.getElementById("valRekapTotal").textContent = "807";
-      sel.innerHTML = '<option value="">Semua Divisi</option>' + listDiv.map(function(d) { return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + ' (' + jumlahTetap[d] + ')</option>'; }).join("");
+      sel.innerHTML = '<option value="">Semua Divisi (807)</option>' + listDiv.map(function(d) { return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + ' (' + jumlahDivisiRekapTetap[d] + ')</option>'; }).join("");
       sel.value = divAktif;
-      document.getElementById("kartuDivisiRekap").innerHTML = listDiv.map(function(d) {
-        var aktifClass = divAktif === d ? " aktif" : "";
-        var amanJs = d.replace(/'/g, "\\'");
-        return '<div class="card' + aktifClass + '" data-div="' + escapeHtml(d) + '" onclick="pilihDivisiRekap(\'' + amanJs + '\')"><b>' + escapeHtml(d) + '</b><div class="card-sub">' + jumlahTetap[d] + ' personel</div></div>';
-      }).join("");
+      document.getElementById("kartuDivisiRekap").innerHTML = "";
       sinkronSubMenuAktif();
     }
 
@@ -3596,10 +3033,6 @@
     function pilihDivisiRekap(d) {
       batasRekapTampil = BATAS_REKAP_AWAL;
       document.getElementById("filterDivisiRekap").value = d;
-      document.querySelectorAll("#kartuDivisiRekap .card").forEach(function(c) {
-        var judul = c.querySelector("b") ? c.querySelector("b").textContent.trim() : "";
-        c.classList.toggle("aktif", Boolean(d) && judul === d);
-      });
       sinkronSubMenuAktif();
       tampilRekap();
     }
@@ -3624,7 +3057,6 @@
       document.getElementById("filterDivisiRekap").value = "";
       document.getElementById("filterStatusRekap").value = "";
       document.getElementById("cariRekap").value = "";
-      document.querySelectorAll("#kartuDivisiRekap .card").forEach(function(c) { c.classList.remove("aktif"); });
       batasRekapTampil = BATAS_REKAP_AWAL;
       sinkronSubMenuAktif();
       tampilRekap();
@@ -3641,12 +3073,19 @@
       document.getElementById("kpiRekapTotal").classList.toggle("aktif", tanpaFilterLain);
 
       var judul = "Rekap Absensi";
+      var samping = "";
       if (bulanRekapAktif) judul += " • " + bulanRekapAktif;
-      if (div) judul += " • " + div;
+      if (div) {
+        judul += " • " + div;
+        samping = "— " + (jumlahDivisiRekapTetap[div] || 0) + " personel";
+      } else {
+        samping = "— Total 807 personel";
+      }
       if (filterGenderRekapAktif === "laki") judul += " • Laki - Laki";
       else if (filterGenderRekapAktif === "perempuan") judul += " • Perempuan";
       if (st) judul += " • Status: " + (st === "__kosong__" ? "Tanpa Status" : st);
       document.getElementById("judulTabelRekap").textContent = judul;
+      document.getElementById("infoDivisiRekapSamping").textContent = samping;
     }
 
     function tampilRekap(labelTambahan) {
@@ -3825,7 +3264,6 @@
         try { localStorage.setItem(CACHE_REKAP_KEY, JSON.stringify({ ts: Date.now(), data: raw, bulan: bulan })); } catch (e) {}
         prosesDataRekap(raw, sumber, bulan);
       } else if (semuaRekap.length) {
-        // gagal refresh: tetap tampilkan data yang sudah ada
       } else {
         prosesDataRekap([], "", []);
         document.getElementById("infoRekap").textContent =
@@ -3953,18 +3391,13 @@
         var p = JSON.parse(localStorage.getItem(CACHE_PELANGGARAN_KEY) || "null");
         if (p && Array.isArray(p.data) && p.data.length) prosesDataPelanggaran(p.data, "(dari cache)");
       } catch (e) {}
-      try {
-        var g = JSON.parse(localStorage.getItem(CACHE_GUDANG_KEY) || "null");
-        if (g && Array.isArray(g.data) && g.data.length) { dataGudangEng = g.data; statusGudangEng = "cache"; }
-      } catch (e) {}
-      renderTabelGudang();
     }
 
     async function refreshSemuaDataSenyap() {
       if (sedangAutoRefresh) return;
       sedangAutoRefresh = true;
       try {
-        await Promise.allSettled([muat(true, true), muatRekap(true, true), muatPelanggaran(true, true), muatGudang(true, true)]);
+        await Promise.allSettled([muat(true, true), muatRekap(true, true), muatPelanggaran(true, true)]);
         terakhirRefreshOtomatis = Date.now();
       } finally {
         sedangAutoRefresh = false;
@@ -3995,7 +3428,6 @@
     refreshSemuaDataSenyap();
     mulaiAutoRefresh();
 
-    // ===== INPUT DATA DARI WEB -> GOOGLE SHEET (lewat Code_Tulis.gs) =====
     var URL_TULIS = "https://script.google.com/macros/s/AKfycbwPU3rIYPomSGXLFASAlBlSdj3ns-HIJ-Q86nTt8V_7lADXoucCBuOhl6qwIcUgbxBM/exec";
     var TOKEN_TULIS = "RAHASIA_BM_KPDJP_2026";
 
