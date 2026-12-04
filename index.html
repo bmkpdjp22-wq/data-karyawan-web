@@ -535,30 +535,26 @@
       cursor: pointer;
     }
 
-    /* ALIGNMENT: Sejajarkan bagian bawah tabel dengan tulisan Helpdesk BM di sidebar kiri */
+    /* ALIGNMENT & UNIFORM TEXT SIZE: Samakan ukuran teks semua halaman (12px) dan jaga tinggi agar pas tanpa terpotong ke bawah */
     #halamanRekap, #halamanSuratIzinVendor {
-      min-height: calc(100vh - 25px);
+      height: calc(100vh - 25px);
+      max-height: calc(100vh - 25px);
+      overflow: hidden;
     }
-    #halamanRekap .hero { padding: 11px 16px; margin-bottom: 7px; }
-    #halamanRekap .hero h1 { font-size: 18.5px; }
-    #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 8px; }
-    #halamanRekap .kpi { padding: 5px 8px; }
-    #halamanRekap .table-top { margin-top: 2px; margin-bottom: 5px; }
+    #halamanRekap .hero { padding: 12px 16px; margin-bottom: 8px; flex-shrink: 0; }
+    #halamanRekap .kpi-grid { gap: 8px; margin-bottom: 8px; flex-shrink: 0; }
+    #halamanRekap .kpi { padding: 7px 10px; }
+    #halamanRekap .table-top { margin-top: 2px; margin-bottom: 6px; flex-shrink: 0; }
     #halamanRekap .box {
       flex: 1 1 auto;
-      min-height: 360px;
-      max-height: calc(100vh - 275px);
-      padding: 5px 7px;
+      min-height: 220px;
+      max-height: none;
+      padding: 6px 8px;
       margin-bottom: 0;
     }
-    #halamanRekap table { font-size: 9.5px; border-spacing: 0 2px; }
-    #halamanRekap thead th { padding: 5px 4px; font-size: 8px; letter-spacing: 0; line-height: 1.15; }
-    #halamanRekap tbody tr.data-row td { padding: 3.5px 4px; font-size: 9.5px; }
-    #halamanRekap .avatar { width: 18px; height: 18px; font-size: 7.5px; margin-right: 4px; }
-    #halamanRekap .badge-gender { padding: 1px 5px; font-size: 8.5px; }
-    #halamanRekap .cell-nowrap { max-width: 125px; }
-    #halamanRekap .cell-nama { max-width: 145px; }
-    #halamanRekap .cell-pendek { max-width: 115px; }
+    #halamanRekap table { font-size: 12px; border-spacing: 0 3px; }
+    #halamanRekap thead th { padding: 7px 6px; font-size: 10px; letter-spacing: 0.01em; line-height: 1.2; }
+    #halamanRekap tbody tr.data-row td { padding: 6px 6px; font-size: 12px; }
     #halamanRekap .footer-bar {
       margin-top: 8px;
       padding: 7px 14px;
@@ -567,14 +563,18 @@
     }
     #filterBulanRekap { min-width: 0; }
 
-    #halamanSuratIzinVendor .table-top { margin-top: 4px; margin-bottom: 5px; }
+    #halamanSuratIzinVendor .hero { padding: 12px 16px; margin-bottom: 8px; flex-shrink: 0; }
+    #halamanSuratIzinVendor .table-top { margin-top: 2px; margin-bottom: 6px; flex-shrink: 0; }
     #halamanSuratIzinVendor .box {
       flex: 1 1 auto;
-      min-height: 380px;
-      max-height: calc(100vh - 210px);
+      min-height: 220px;
+      max-height: none;
       padding: 6px 8px;
       margin-bottom: 0;
     }
+    #halamanSuratIzinVendor table { font-size: 12px; border-spacing: 0 3px; }
+    #halamanSuratIzinVendor thead th { padding: 7px 8px; font-size: 10.5px; }
+    #halamanSuratIzinVendor tbody tr.data-row td { padding: 6px 8px; font-size: 12px; }
     #halamanSuratIzinVendor .footer-bar {
       margin-top: 8px;
       padding: 7px 14px;
@@ -587,8 +587,11 @@
       border: 1px solid var(--border);
       border-top: 4px solid var(--accent-gold);
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 10px;
+      padding: 14px;
+      margin-bottom: 8px;
+      max-height: 45vh;
+      overflow-y: auto;
+      flex-shrink: 0;
     }
     .sik-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
     .sik-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
@@ -617,7 +620,7 @@
       cursor: pointer;
     }
     .sik-chip.aktif { background: #0b1c3d; color: #facc15; border-color: #eab308; }
-    .sik-alert { padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+    .sik-alert { padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; flex-shrink: 0; }
     @media (max-width: 960px) { .sik-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sik-grid-3 { grid-template-columns: 1fr; } }
     @media (max-width: 640px) { .sik-grid-4 { grid-template-columns: 1fr; } }
 
@@ -633,7 +636,7 @@
       .side { width: 100%; position: static; height: auto; max-height: none; border-right: 0; border-bottom: 3px solid var(--accent-gold); }
       .main { padding: 14px; }
       .bar { flex-wrap: wrap; }
-      #halamanRekap, #halamanSuratIzinVendor { min-height: auto; }
+      #halamanRekap, #halamanSuratIzinVendor { height: auto; max-height: none; overflow: visible; }
       #halamanRekap .box, #halamanSuratIzinVendor .box { max-height: 520px; }
     }
     .rekap-editable { cursor: cell; }
@@ -3792,7 +3795,7 @@
         kolomRekap.map(function(k) {
           var ringkas = isKolomRekapRingkas(k);
           var lbl = labelHeaderRekapRingkas(k);
-          return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:4px 3px;font-size:7.5px;text-align:center;max-width:56px;white-space:normal;line-height:1.1;'" : "") + ">" + escapeHtml(lbl) + "</th>";
+          return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:6px 4px;font-size:9.5px;text-align:center;max-width:68px;white-space:normal;line-height:1.15;'" : "") + ">" + escapeHtml(lbl) + "</th>";
         }).join("");
       bangunDivisiRekap();
       bangunStatusRekap();
@@ -3834,7 +3837,7 @@
       if (kolomPersenRekap(kolom)) return badgePersen(nilai);
       if (isKolomRekapRingkas(kolom)) {
         var t = String(nilai == null ? "" : nilai).trim();
-        return '<span style="display:inline-block;font-size:9px;font-weight:700;white-space:nowrap;">' + escapeHtml(t || "-") + "</span>";
+        return '<span style="display:inline-block;font-size:12px;font-weight:700;white-space:nowrap;">' + escapeHtml(t || "-") + "</span>";
       }
       if (String(kolom).trim().toLowerCase().indexOf("nama") === 0) return formatSel("Nama", nilai, no);
       return formatSel(kolom, nilai, no);
@@ -4005,13 +4008,13 @@
       document.getElementById("kepalaTabelRekap").innerHTML = kolomTampil.map(function(k) {
         var ringkas = isKolomRekapRingkas(k);
         var lbl = labelHeaderRekapRingkas(k);
-        return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:4px 3px;font-size:7.5px;text-align:center;max-width:56px;white-space:normal;line-height:1.1;'" : "") + ">" + escapeHtml(lbl) + "</th>";
+        return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:6px 4px;font-size:9.5px;text-align:center;max-width:68px;white-space:normal;line-height:1.15;'" : "") + ">" + escapeHtml(lbl) + "</th>";
       }).join("");
       var html = potongan.map(function(r, p) {
         var nomorUrut = (p + 1);
         var tds = kolomTampil.map(function(k) {
           if (k === "No") return '<td style="text-align:center;font-weight:700;color:var(--muted);">' + (saringRaw.indexOf(r) + 1) + "</td>";
-          var gayaRingkas = isKolomRekapRingkas(k) ? " style='padding:3px 3px;text-align:center;max-width:56px;'" : "";
+          var gayaRingkas = isKolomRekapRingkas(k) ? " style='padding:5px 4px;text-align:center;max-width:68px;'" : "";
           return '<td class="rekap-editable" data-kolom="' + escapeHtml(k) + '"' + gayaRingkas + ' title="Klik dua kali untuk mengubah nilai">' + formatSelRekap(k, r[k], nomorUrut) + "</td>";
         }).join("");
         return '<tr class="data-row" data-rekap-idx="' + p + '">' + tds + "</tr>";
