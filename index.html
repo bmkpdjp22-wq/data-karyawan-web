@@ -218,8 +218,8 @@
       background: rgba(0, 0, 0, 0.18);
     }
 
-    .main { flex: 1; min-width: 0; padding: 14px 18px 20px; display: flex; flex-direction: column; }
-    section { display: flex; flex-direction: column; width: 100%; }
+    .main { flex: 1; min-width: 0; padding: 14px 18px 11px; display: flex; flex-direction: column; }
+    section { display: flex; flex-direction: column; width: 100%; flex: 1; min-height: 0; }
 
     .hero {
       background: linear-gradient(135deg, #0b1c3d 0%, #14366e 100%);
@@ -535,32 +535,52 @@
       cursor: pointer;
     }
 
-    #halamanRekap {
-      min-height: calc(100vh - 34px);
+    /* ALIGNMENT: Sejajarkan bagian bawah tabel dengan tulisan Helpdesk BM di sidebar kiri */
+    #halamanRekap, #halamanSuratIzinVendor {
+      min-height: calc(100vh - 25px);
     }
     #halamanRekap .hero { padding: 11px 16px; margin-bottom: 7px; }
     #halamanRekap .hero h1 { font-size: 18.5px; }
-    #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 10px; }
+    #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 8px; }
     #halamanRekap .kpi { padding: 5px 8px; }
-    #halamanRekap .table-top { margin-top: 4px; margin-bottom: 6px; }
-    #halamanRekap .box { flex: 1; min-height: 290px; max-height: 465px; padding: 6px 8px; }
-    #halamanRekap table { font-size: 10px; border-spacing: 0 2px; }
-    #halamanRekap thead th { padding: 5px 5px; font-size: 8.5px; letter-spacing: 0.01em; line-height: 1.2; }
-    #halamanRekap tbody tr.data-row td { padding: 4px 5px; font-size: 10px; }
-    #halamanRekap .avatar { width: 20px; height: 20px; font-size: 8px; margin-right: 4px; }
-    #halamanRekap .badge-gender { padding: 1.5px 5px; font-size: 9px; }
-    #halamanRekap .cell-nowrap { max-width: 140px; }
-    #halamanRekap .cell-nama { max-width: 150px; }
-    #halamanRekap .cell-pendek { max-width: 125px; }
-    #halamanRekap .footer-bar { margin-top: auto; padding: 7px 14px; min-height: 40px; }
+    #halamanRekap .table-top { margin-top: 2px; margin-bottom: 5px; }
+    #halamanRekap .box {
+      flex: 1 1 auto;
+      min-height: 360px;
+      max-height: calc(100vh - 275px);
+      padding: 5px 7px;
+      margin-bottom: 0;
+    }
+    #halamanRekap table { font-size: 9.5px; border-spacing: 0 2px; }
+    #halamanRekap thead th { padding: 5px 4px; font-size: 8px; letter-spacing: 0; line-height: 1.15; }
+    #halamanRekap tbody tr.data-row td { padding: 3.5px 4px; font-size: 9.5px; }
+    #halamanRekap .avatar { width: 18px; height: 18px; font-size: 7.5px; margin-right: 4px; }
+    #halamanRekap .badge-gender { padding: 1px 5px; font-size: 8.5px; }
+    #halamanRekap .cell-nowrap { max-width: 125px; }
+    #halamanRekap .cell-nama { max-width: 145px; }
+    #halamanRekap .cell-pendek { max-width: 115px; }
+    #halamanRekap .footer-bar {
+      margin-top: 8px;
+      padding: 7px 14px;
+      min-height: 42px;
+      flex-shrink: 0;
+    }
     #filterBulanRekap { min-width: 0; }
 
-    #halamanSuratIzinVendor {
-      min-height: calc(100vh - 34px);
+    #halamanSuratIzinVendor .table-top { margin-top: 4px; margin-bottom: 5px; }
+    #halamanSuratIzinVendor .box {
+      flex: 1 1 auto;
+      min-height: 380px;
+      max-height: calc(100vh - 210px);
+      padding: 6px 8px;
+      margin-bottom: 0;
     }
-    #halamanSuratIzinVendor .table-top { margin-top: 8px; margin-bottom: 6px; }
-    #halamanSuratIzinVendor .box { flex: 1; min-height: 310px; max-height: 485px; padding: 6px 8px; }
-    #halamanSuratIzinVendor .footer-bar { margin-top: auto; padding: 7px 14px; min-height: 40px; }
+    #halamanSuratIzinVendor .footer-bar {
+      margin-top: 8px;
+      padding: 7px 14px;
+      min-height: 42px;
+      flex-shrink: 0;
+    }
 
     .sik-form-box {
       background: var(--card);
@@ -614,6 +634,7 @@
       .main { padding: 14px; }
       .bar { flex-wrap: wrap; }
       #halamanRekap, #halamanSuratIzinVendor { min-height: auto; }
+      #halamanRekap .box, #halamanSuratIzinVendor .box { max-height: 520px; }
     }
     .rekap-editable { cursor: cell; }
     .rekap-editable:hover { outline: 1px dashed #eab308; outline-offset: -3px; }
@@ -2045,7 +2066,7 @@
 
       if (URL_PELANGGARAN && URL_PELANGGARAN.indexOf("ISI_URL_") !== 0) {
         try {
-          var res = await fetchDenganBatasWaktu(URL_PELANGGARAN, 6000);
+          var res = await fetchDenganBatasWaktu(URL_PELANGGARAN, 5500);
           if (res.ok) {
             var json = await res.json();
             if (json && !json.error && json.status !== "error") raw = ekstrakArrayPelanggaran(json);
@@ -2349,7 +2370,7 @@
       if (btnRefresh) btnRefresh.disabled = true;
 
       try {
-        var res = await fetchDenganBatasWaktu(URL_DATA, 6500);
+        var res = await fetchDenganBatasWaktu(URL_DATA, 5500);
         if (!res.ok) throw new Error("HTTP " + res.status);
         var json = await res.json();
         var raw = Array.isArray(json) ? json : (Array.isArray(json && json.data) ? json.data : []);
@@ -3236,7 +3257,7 @@
     }
 
     const SIK_GAS_URL = "https://script.google.com/macros/s/AKfycbyHXGt16GJVhJI2Iy5s8tNRKswBKL-6dfstaDl_uYoryGJIL6KxDFO3uJuwnwX3GrsR/exec";
-    const CACHE_SIK_KEY = "cacheSikVendorKpdjp2026_v1";
+    const CACHE_SIK_KEY = "cacheSikVendorKpdjp2026_v2";
     const DURASI_CACHE_SIK_MS = 15 * 60 * 1000;
     let sikRecords = [];
     let sikNextKode = "";
@@ -3377,7 +3398,7 @@
       }
 
       try {
-        const res = await fetchDenganBatasWaktu(SIK_GAS_URL, 6500);
+        const res = await fetchDenganBatasWaktu(SIK_GAS_URL, 5000);
         const json = await res.json();
         if (json && json.status === "success") {
           var list = json.data || [];
@@ -3639,7 +3660,7 @@
     var SPREADSHEET_REKAP_ID = "1CYH79PNQqZFxoOPihFJmGE-CSyrrv_6Hio-MWhkNghk";
     var GID_REKAP = "627860729";
     var URL_REKAP = "https://script.google.com/macros/s/AKfycbxhvoMeizBz2-jVa-rVxzAnd-PerwaQ019DMxItNQxBWIKNqA2aJf8YuqvpTmxkBjS2/exec";
-    var CACHE_REKAP_KEY = "cacheRekapAbsensiKpdjp2027_v3";
+    var CACHE_REKAP_KEY = "cacheRekapAbsensiKpdjp2027_v4";
     var DURASI_CACHE_REKAP_MS = 15 * 60 * 1000;
     var bulanRekap = [];
     var kolomRekapTampilTerakhir = [];
@@ -3657,37 +3678,38 @@
     var bulanRekapAktif = "";
     var jumlahDivisiRekapTetap = {"Management Office":12,"Engineering":73,"Security":298,"Housekeeping":357,"Banquet":15,"Driver":40,"Receptionist":12};
 
-    var KOLOM_REKAP_RINGKAS = [
-      "jumlah hari kerja",
-      "hadir (hari)",
-      "sakit (dengan surat dokter)",
-      "cuti tahunan",
-      "cuti tambahan",
-      "izin",
-      "mangkir / alpa",
-      "selisih (kontrol)",
-      "persentase kehadiran"
-    ];
+    function normHeaderRekap(k) {
+      return String(k || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
 
     function isKolomRekapRingkas(kolom) {
-      var low = String(kolom || "").trim().toLowerCase().replace(/\s+/g, " ");
-      return KOLOM_REKAP_RINGKAS.indexOf(low) !== -1;
+      var low = normHeaderRekap(kolom);
+      return (
+        low.indexOf("jumlah hari kerja") !== -1 ||
+        low.indexOf("hadir (hari)") !== -1 ||
+        low.indexOf("sakit (dengan surat dokter)") !== -1 ||
+        low.indexOf("cuti tahunan") !== -1 ||
+        low.indexOf("cuti tambahan") !== -1 ||
+        low === "izin" ||
+        low.indexOf("mangkir") !== -1 ||
+        low.indexOf("alpa") !== -1 ||
+        low.indexOf("selisih") !== -1 ||
+        low.indexOf("persentase kehadiran") !== -1
+      );
     }
 
     function labelHeaderRekapRingkas(kolom) {
-      var low = String(kolom || "").trim().toLowerCase().replace(/\s+/g, " ");
-      var peta = {
-        "jumlah hari kerja": "Hari Kerja",
-        "hadir (hari)": "Hadir",
-        "sakit (dengan surat dokter)": "Sakit (SD)",
-        "cuti tahunan": "Cuti Tahunan",
-        "cuti tambahan": "Cuti Tamb.",
-        "izin": "Izin",
-        "mangkir / alpa": "Alpa",
-        "selisih (kontrol)": "Selisih",
-        "persentase kehadiran": "% Hadir"
-      };
-      return peta[low] || kolom;
+      var low = normHeaderRekap(kolom);
+      if (low.indexOf("jumlah hari kerja") !== -1) return "Hari Kerja";
+      if (low.indexOf("hadir (hari)") !== -1) return "Hadir";
+      if (low.indexOf("sakit (dengan surat dokter)") !== -1) return "Sakit (SD)";
+      if (low.indexOf("cuti tahunan") !== -1) return "Cuti Thn";
+      if (low.indexOf("cuti tambahan") !== -1) return "Cuti Tmb";
+      if (low === "izin") return "Izin";
+      if (low.indexOf("mangkir") !== -1 || low.indexOf("alpa") !== -1) return "Alpa";
+      if (low.indexOf("selisih") !== -1) return "Selisih";
+      if (low.indexOf("persentase kehadiran") !== -1) return "% Hadir";
+      return kolom;
     }
 
     function rekapNilai(r, daftarKunci) {
@@ -3770,7 +3792,7 @@
         kolomRekap.map(function(k) {
           var ringkas = isKolomRekapRingkas(k);
           var lbl = labelHeaderRekapRingkas(k);
-          return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:5px 4px;font-size:8px;text-align:center;'" : "") + ">" + escapeHtml(lbl) + "</th>";
+          return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:4px 3px;font-size:7.5px;text-align:center;max-width:56px;white-space:normal;line-height:1.1;'" : "") + ">" + escapeHtml(lbl) + "</th>";
         }).join("");
       bangunDivisiRekap();
       bangunStatusRekap();
@@ -3812,7 +3834,7 @@
       if (kolomPersenRekap(kolom)) return badgePersen(nilai);
       if (isKolomRekapRingkas(kolom)) {
         var t = String(nilai == null ? "" : nilai).trim();
-        return '<span style="display:inline-block;font-size:9.5px;font-weight:600;white-space:nowrap;">' + escapeHtml(t || "-") + "</span>";
+        return '<span style="display:inline-block;font-size:9px;font-weight:700;white-space:nowrap;">' + escapeHtml(t || "-") + "</span>";
       }
       if (String(kolom).trim().toLowerCase().indexOf("nama") === 0) return formatSel("Nama", nilai, no);
       return formatSel(kolom, nilai, no);
@@ -3983,13 +4005,13 @@
       document.getElementById("kepalaTabelRekap").innerHTML = kolomTampil.map(function(k) {
         var ringkas = isKolomRekapRingkas(k);
         var lbl = labelHeaderRekapRingkas(k);
-        return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:5px 4px;font-size:8px;text-align:center;'" : "") + ">" + escapeHtml(lbl) + "</th>";
+        return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:4px 3px;font-size:7.5px;text-align:center;max-width:56px;white-space:normal;line-height:1.1;'" : "") + ">" + escapeHtml(lbl) + "</th>";
       }).join("");
       var html = potongan.map(function(r, p) {
         var nomorUrut = (p + 1);
         var tds = kolomTampil.map(function(k) {
           if (k === "No") return '<td style="text-align:center;font-weight:700;color:var(--muted);">' + (saringRaw.indexOf(r) + 1) + "</td>";
-          var gayaRingkas = isKolomRekapRingkas(k) ? " style='padding:4px 4px;text-align:center;'" : "";
+          var gayaRingkas = isKolomRekapRingkas(k) ? " style='padding:3px 3px;text-align:center;max-width:56px;'" : "";
           return '<td class="rekap-editable" data-kolom="' + escapeHtml(k) + '"' + gayaRingkas + ' title="Klik dua kali untuk mengubah nilai">' + formatSelRekap(k, r[k], nomorUrut) + "</td>";
         }).join("");
         return '<tr class="data-row" data-rekap-idx="' + p + '">' + tds + "</tr>";
@@ -4138,10 +4160,10 @@
       var sumber = bulanRekapAktif ? "(sheet " + bulanRekapAktif + ")" : "(data terbaru)";
       var pesanError = "";
 
-      if (bulanRekapAktif && adaSpreadsheet) {
+      if (adaSpreadsheet) {
         try {
-          raw = await ambilRekapBulanViaGviz(bulanRekapAktif);
-          sumber = "(sheet " + bulanRekapAktif + ")";
+          raw = await ambilRekapViaGviz();
+          sumber = bulanRekapAktif ? "(sheet " + bulanRekapAktif + ")" : "(via spreadsheet)";
         } catch (e) { raw = []; pesanError = String(e && e.message ? e.message : e); }
       }
 
@@ -4152,7 +4174,7 @@
             var sep = urlGas.indexOf("?") === -1 ? "?" : "&";
             urlGas = urlGas + sep + "sheet=" + encodeURIComponent(bulanRekapAktif) + "&bulan=" + encodeURIComponent(bulanRekapAktif);
           }
-          var res = await fetchDenganBatasWaktu(urlGas, 6500);
+          var res = await fetchDenganBatasWaktu(urlGas, 5000);
           if (res.ok) {
             var json = await res.json();
             if (json && json.status !== "error") {
@@ -4161,10 +4183,6 @@
             }
           }
         } catch (e) { raw = []; bulan = []; pesanError = String(e && e.message ? e.message : e); }
-      }
-
-      if (!raw.length && !bulanRekapAktif && adaSpreadsheet) {
-        try { raw = await ambilRekapViaGviz(); sumber = "(via spreadsheet)"; } catch (e) { raw = []; }
       }
 
       if (raw.length) {
