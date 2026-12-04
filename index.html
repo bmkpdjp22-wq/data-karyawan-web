@@ -1044,104 +1044,109 @@
         </div>
       </section>
 
-    <!-- HALAMAN GUDANG -->
-<section id="halamanGudang" style="display:none;">
-  <div class="hero">
-    <div class="hero-top">
-      <div>
-        <h1 id="judulHeroGudang">GUDANG BM KPDJP</h1>
-        <p id="infoGudang">Kelola stok material, suku cadang, dan perlengkapan kebersihan (Engineering &amp; Housekeeping)</p>
-      </div>
-      <span class="jam-pill" id="infoWaktuWIBGudang">WIB: --:--:-- • Mode Otomatis</span>
-    </div>
-    <div class="bar">
-      <input id="cariGudang" type="text" placeholder="Cari kode barang, nama material/alat, atau satuan..." oninput="renderTabelGudang()" />
-      <select id="filterBagianGudang" onchange="pilihBagianGudang(this.value)">
-        <option value="">Semua Bagian Gudang</option>
-        <option value="Engineering">Engineering</option>
-        <option value="Housekeeping">Housekeeping</option>
-      </select>
-      <button class="act primary" onclick="pilihBagianGudang('')">Reset Filter</button>
-      <button class="act tema" id="btnTemaGudang" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
-      <button class="act tema" onclick="logoutDashboard()">Keluar</button>
-    </div>
-  </div>
+      <!-- HALAMAN GUDANG -->
+      <section id="halamanGudang" style="display:none;">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1 id="judulHeroGudang">GUDANG BM KPDJP</h1>
+              <p id="infoGudang">Kelola stok material, suku cadang, dan perlengkapan kebersihan (Engineering &amp; Housekeeping)</p>
+            </div>
+            <span class="jam-pill" id="infoWaktuWIBGudang">WIB: --:--:-- • Mode Otomatis</span>
+          </div>
+          <div class="bar">
+            <input id="cariGudang" type="text" placeholder="Cari kode barang, nama material/alat, atau satuan..." oninput="renderTabelGudang()" />
+            <select id="filterBagianGudang" onchange="pilihBagianGudang(this.value)">
+              <option value="">Semua Bagian Gudang</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Housekeeping">Housekeeping</option>
+            </select>
+            <button class="act primary" onclick="pilihBagianGudang('')">Reset Filter</button>
+            <button class="act tema" id="btnTemaGudang" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act tema" onclick="logoutDashboard()">Keluar</button>
+          </div>
+        </div>
 
-  <!-- Tampilan umum / Housekeeping -->
-  <div id="gudangUmum">
-    <div class="kpi-grid">
-      <div class="kpi klik" id="kpiGudangSemua" onclick="pilihBagianGudang('')">
-        <div class="k-label">Item Tampil</div>
-        <div class="k-row"><span class="k-val" id="valGudangTampil">0</span><span class="k-hint">Klik tampilkan semua</span></div>
-      </div>
-      <div class="kpi klik" id="kpiGudangEng" onclick="pilihBagianGudang('Engineering')">
-        <div class="k-label">Gudang Engineering</div>
-        <div class="k-row"><span class="k-val" id="valGudangEng">0</span><span class="k-hint">Klik filter Engineering</span></div>
-      </div>
-      <div class="kpi klik" id="kpiGudangHk" onclick="pilihBagianGudang('Housekeeping')">
-        <div class="k-label">Gudang Housekeeping</div>
-        <div class="k-row"><span class="k-val" id="valGudangHk">0</span><span class="k-hint">Klik filter Housekeeping</span></div>
-      </div>
-      <div class="kpi">
-        <div class="k-label">Stok Rendah</div>
-        <div class="k-row"><span class="k-val" id="valGudangRendah">0</span><span class="k-hint">Perlu pengadaan</span></div>
-      </div>
-    </div>
+        <!-- Tampilan umum / Housekeeping -->
+        <div id="gudangUmum">
+          <div class="kpi-grid">
+            <div class="kpi klik" id="kpiGudangSemua" onclick="pilihBagianGudang('')">
+              <div class="k-label">Item Tampil</div>
+              <div class="k-row"><span class="k-val" id="valGudangTampil">0</span><span class="k-hint">Klik tampilkan semua</span></div>
+            </div>
+            <div class="kpi klik" id="kpiGudangEng" onclick="pilihBagianGudang('Engineering')">
+              <div class="k-label">Gudang Engineering</div>
+              <div class="k-row"><span class="k-val" id="valGudangEng">0</span><span class="k-hint">Klik filter Engineering</span></div>
+            </div>
+            <div class="kpi klik" id="kpiGudangHk" onclick="pilihBagianGudang('Housekeeping')">
+              <div class="k-label">Gudang Housekeeping</div>
+              <div class="k-row"><span class="k-val" id="valGudangHk">0</span><span class="k-hint">Klik filter Housekeeping</span></div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Stok Rendah</div>
+              <div class="k-row"><span class="k-val" id="valGudangRendah">0</span><span class="k-hint">Perlu pengadaan</span></div>
+            </div>
+          </div>
 
-    <div class="table-top">
-      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
-        <span style="font-weight:700; font-size:13.5px;" id="judulTabelGudang">Daftar Stok Gudang</span>
-        <span class="divisi-count-inline" id="infoDivisiGudangSamping"></span>
-      </div>
-    </div>
+          <div class="table-top">
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+              <span style="font-weight:700; font-size:13.5px;" id="judulTabelGudang">Daftar Stok Gudang</span>
+              <span class="divisi-count-inline" id="infoDivisiGudangSamping"></span>
+            </div>
+          </div>
 
-    <div class="box">
-      <table>
-        <thead>
-          <tr>
-            <th>No</th><th>Kode Item</th><th>Bagian Gudang</th><th>Nama Barang / Material</th>
-            <th>Satuan</th><th>Stok Saat Ini</th><th>Status Stok</th>
-          </tr>
-        </thead>
-        <tbody id="isiTabelGudang"></tbody>
-      </table>
-    </div>
-  </div>
+          <div class="box">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode Item</th>
+                  <th>Bagian Gudang</th>
+                  <th>Nama Barang / Material</th>
+                  <th>Satuan</th>
+                  <th>Stok Saat Ini</th>
+                  <th>Status Stok</th>
+                </tr>
+              </thead>
+              <tbody id="isiTabelGudang"></tbody>
+            </table>
+          </div>
+        </div>
 
-  <!-- Tampilan Engineering: 3 tabel dari spreadsheet -->
-  <div id="panelEng" style="display:none;">
-    <div class="kpi-grid">
-      <div class="kpi"><div class="k-label">Master Barang</div><div class="k-row"><span class="k-val" id="valEngMaster">0</span><span class="k-hint">Jenis barang</span></div></div>
-      <div class="kpi"><div class="k-label">Barang Keluar</div><div class="k-row"><span class="k-val" id="valEngKeluar">0</span><span class="k-hint">Transaksi</span></div></div>
-      <div class="kpi"><div class="k-label">Barang Masuk</div><div class="k-row"><span class="k-val" id="valEngMasuk">0</span><span class="k-hint">Transaksi</span></div></div>
-      <div class="kpi"><div class="k-label">Stok Rendah</div><div class="k-row"><span class="k-val" id="valEngRendah">0</span><span class="k-hint">Stok ≤ minimum</span></div></div>
-    </div>
+        <!-- Tampilan Engineering: 3 tabel dari spreadsheet -->
+        <div id="panelEng" style="display:none;">
+          <div class="kpi-grid">
+            <div class="kpi"><div class="k-label">Master Barang</div><div class="k-row"><span class="k-val" id="valEngMaster">0</span><span class="k-hint">Jenis barang</span></div></div>
+            <div class="kpi"><div class="k-label">Barang Keluar</div><div class="k-row"><span class="k-val" id="valEngKeluar">0</span><span class="k-hint">Transaksi</span></div></div>
+            <div class="kpi"><div class="k-label">Barang Masuk</div><div class="k-row"><span class="k-val" id="valEngMasuk">0</span><span class="k-hint">Transaksi</span></div></div>
+            <div class="kpi"><div class="k-label">Stok Rendah</div><div class="k-row"><span class="k-val" id="valEngRendah">0</span><span class="k-hint">Stok ≤ minimum</span></div></div>
+          </div>
 
-    <div class="table-top">
-      <div class="table-actions">
-        <button class="btn-mini utama" id="tabEng_master" onclick="pilihTabEng('master')">Master Barang</button>
-        <button class="btn-mini" id="tabEng_keluar" onclick="pilihTabEng('keluar')">Barang Keluar</button>
-        <button class="btn-mini" id="tabEng_masuk" onclick="pilihTabEng('masuk')">Barang Masuk</button>
-        <button class="btn-mini" onclick="muatEng(true)">Refresh</button>
-      </div>
-      <span class="divisi-count-inline" id="infoEng"></span>
-    </div>
+          <div class="table-top">
+            <div class="table-actions">
+              <button class="btn-mini utama" id="tabEng_master" onclick="pilihTabEng('master')">Master Barang</button>
+              <button class="btn-mini" id="tabEng_keluar" onclick="pilihTabEng('keluar')">Barang Keluar</button>
+              <button class="btn-mini" id="tabEng_masuk" onclick="pilihTabEng('masuk')">Barang Masuk</button>
+              <button class="btn-mini" onclick="muatEng(true)">Refresh</button>
+            </div>
+            <span class="divisi-count-inline" id="infoEng"></span>
+          </div>
 
-    <div class="box">
-      <table>
-        <thead><tr id="kepalaEng"></tr></thead>
-        <tbody id="isiEng"></tbody>
-      </table>
-    </div>
-  </div>
+          <div class="box">
+            <table>
+              <thead><tr id="kepalaEng"></tr></thead>
+              <tbody id="isiEng"></tbody>
+            </table>
+          </div>
+        </div>
 
-  <div class="footer-bar">
-    <span id="infoBarisGudang">Item tampil: 0</span>
-    <div class="footer-nav">
-      <button class="btn-mini" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
-    </div>
-  </div>
-</section>
+        <div class="footer-bar">
+          <span id="infoBarisGudang">Item tampil: 0</span>
+          <div class="footer-nav">
+            <button class="btn-mini" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
+          </div>
+        </div>
+      </section>
 
       <!-- HALAMAN BUKU SAKU -->
       <section id="halamanBukuSaku" style="display:none;">
@@ -1248,7 +1253,7 @@
     </div>
   </div>
 
-<script>
+  <script>
     const KATA_SANDI_LOGIN = "KapalApi";
     const BATAS_MENIT_TIDAK_AKTIF = 5;
 
@@ -2792,6 +2797,7 @@
     var TAB_ENG = { master: "Daftar_Barang", keluar: "Barang_Keluar", masuk: "Barang_Masuk" }; // sesuaikan nama tab
     var dataEng = { master: null, keluar: null, masuk: null };
     var tabEngAktif = "master";
+    var sedangMuatEng = false;
 
     function ambilTabEng(nama) {
       var url = "https://docs.google.com/spreadsheets/d/" + SS_ENG_ID +
@@ -2811,6 +2817,8 @@
     }
 
     async function muatEng(paksa) {
+      if (sedangMuatEng) return;
+      sedangMuatEng = true;
       document.getElementById("infoEng").textContent = "Memuat data...";
       var kunci = ["master", "keluar", "masuk"];
       for (var i = 0; i < kunci.length; i++) {
@@ -2819,6 +2827,7 @@
         try { dataEng[k] = await ambilTabEng(TAB_ENG[k]); }
         catch (e) { dataEng[k] = { head: [], rows: [], err: String(e.message || e) }; }
       }
+      sedangMuatEng = false;
       renderEng();
     }
 
