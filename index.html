@@ -2806,7 +2806,7 @@ var sedangMuatEng = false;
 
 function ambilTabEng(nama) {
   var url = "https://docs.google.com/spreadsheets/d/" + SS_ENG_ID +
-    "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
+  "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
   return fetch(url, { redirect: "follow" }).then(function (r) {
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.text();
@@ -2832,9 +2832,11 @@ async function ambilTabEngCoba(k) {
   for (var i = 0; i < daftar.length; i++) {
     try {
       var d = await ambilTabEng(daftar[i]);
+      // Tab kosong (belum ada data) dianggap valid
+      if (!d.head.length || !d.rows.length && k === "masuk") return d;
       var h = d.head.join(" ").toLowerCase();
       if (h.indexOf(CEK_HEADER_ENG[k]) === -1) {
-        errAkhir = new Error("Tab '" + daftar[i] + "' tidak ditemukan / judul kolom tidak sesuai");
+        errAkhir = new Error("Tab '" + daftar[i] + "' judul kolomnya tidak sesuai. Terbaca: " + d.head.slice(0, 4).join(", "));
         continue;
       }
       return d;
