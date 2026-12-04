@@ -165,7 +165,7 @@
       display: none;
       flex-direction: column;
       gap: 2px;
-      padding: 3px 0 5px 12px;
+      padding: 3px 0 5px 10px;
       margin-left: 6px;
       border-left: 1px solid rgba(250, 204, 21, 0.28);
     }
@@ -173,6 +173,10 @@
 
     .sub-menu-btn {
       width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
       padding: 5px 8px;
       border-radius: 6px;
       border: 1px solid transparent;
@@ -189,6 +193,20 @@
       background: #eab308;
       color: #0b1c3d;
       font-weight: 800;
+    }
+    .sub-div-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sub-div-count {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fde047;
+      flex-shrink: 0;
+    }
+    .sub-menu-btn.aktif .sub-div-count {
+      background: #0b1c3d;
+      color: #facc15;
     }
 
     .side-foot {
@@ -275,7 +293,6 @@
     .k-val { font-size: 20px; font-weight: 800; color: var(--text); }
     .k-hint { font-size: 10px; color: var(--muted); }
 
-    /* Baris kartu filter divisi disembunyikan agar area tabel lebih luas */
     .cards { display: none; }
 
     .divisi-count-inline {
@@ -578,13 +595,34 @@
             <span class="dd-caret">▼</span>
           </button>
           <div class="sub-menu-list terbuka" id="ddPersonel">
-            <button type="button" class="sub-menu-btn" data-sub="personel:Management Office" onclick="pilihSubMenuDivisi('personel', 'Management Office', this)">Management Office</button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Engineering" onclick="pilihSubMenuDivisi('personel', 'Engineering', this)">Engineering</button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Security" onclick="pilihSubMenuDivisi('personel', 'Security', this)">Security</button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Housekeeping" onclick="pilihSubMenuDivisi('personel', 'Housekeeping', this)">Housekeeping</button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Banquet" onclick="pilihSubMenuDivisi('personel', 'Banquet', this)">Banquet</button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Driver" onclick="pilihSubMenuDivisi('personel', 'Driver', this)">Driver</button>
-            <button type="button" class="sub-menu-btn" data-sub="personel:Receptionist" onclick="pilihSubMenuDivisi('personel', 'Receptionist', this)">Receptionist</button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Management Office" onclick="pilihSubMenuDivisi('personel', 'Management Office', this)">
+              <span class="sub-div-label">Management Office</span>
+              <span class="sub-div-count" data-cnt-personel="Management Office">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Engineering" onclick="pilihSubMenuDivisi('personel', 'Engineering', this)">
+              <span class="sub-div-label">Engineering</span>
+              <span class="sub-div-count" data-cnt-personel="Engineering">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Security" onclick="pilihSubMenuDivisi('personel', 'Security', this)">
+              <span class="sub-div-label">Security</span>
+              <span class="sub-div-count" data-cnt-personel="Security">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Housekeeping" onclick="pilihSubMenuDivisi('personel', 'Housekeeping', this)">
+              <span class="sub-div-label">Housekeeping</span>
+              <span class="sub-div-count" data-cnt-personel="Housekeeping">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Banquet" onclick="pilihSubMenuDivisi('personel', 'Banquet', this)">
+              <span class="sub-div-label">Banquet</span>
+              <span class="sub-div-count" data-cnt-personel="Banquet">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Driver" onclick="pilihSubMenuDivisi('personel', 'Driver', this)">
+              <span class="sub-div-label">Driver</span>
+              <span class="sub-div-count" data-cnt-personel="Driver">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="personel:Receptionist" onclick="pilihSubMenuDivisi('personel', 'Receptionist', this)">
+              <span class="sub-div-label">Receptionist</span>
+              <span class="sub-div-count" data-cnt-personel="Receptionist">0</span>
+            </button>
           </div>
         </div>
 
@@ -594,13 +632,34 @@
             <span class="dd-caret">▼</span>
           </button>
           <div class="sub-menu-list" id="ddRekap">
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Management Office" onclick="pilihSubMenuDivisi('rekap', 'Management Office', this)">Management Office</button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Engineering" onclick="pilihSubMenuDivisi('rekap', 'Engineering', this)">Engineering</button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Security" onclick="pilihSubMenuDivisi('rekap', 'Security', this)">Security</button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Housekeeping" onclick="pilihSubMenuDivisi('rekap', 'Housekeeping', this)">Housekeeping</button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Banquet" onclick="pilihSubMenuDivisi('rekap', 'Banquet', this)">Banquet</button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Driver" onclick="pilihSubMenuDivisi('rekap', 'Driver', this)">Driver</button>
-            <button type="button" class="sub-menu-btn" data-sub="rekap:Receptionist" onclick="pilihSubMenuDivisi('rekap', 'Receptionist', this)">Receptionist</button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Management Office" onclick="pilihSubMenuDivisi('rekap', 'Management Office', this)">
+              <span class="sub-div-label">Management Office</span>
+              <span class="sub-div-count" data-cnt-rekap="Management Office">12</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Engineering" onclick="pilihSubMenuDivisi('rekap', 'Engineering', this)">
+              <span class="sub-div-label">Engineering</span>
+              <span class="sub-div-count" data-cnt-rekap="Engineering">73</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Security" onclick="pilihSubMenuDivisi('rekap', 'Security', this)">
+              <span class="sub-div-label">Security</span>
+              <span class="sub-div-count" data-cnt-rekap="Security">298</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Housekeeping" onclick="pilihSubMenuDivisi('rekap', 'Housekeeping', this)">
+              <span class="sub-div-label">Housekeeping</span>
+              <span class="sub-div-count" data-cnt-rekap="Housekeeping">357</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Banquet" onclick="pilihSubMenuDivisi('rekap', 'Banquet', this)">
+              <span class="sub-div-label">Banquet</span>
+              <span class="sub-div-count" data-cnt-rekap="Banquet">15</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Driver" onclick="pilihSubMenuDivisi('rekap', 'Driver', this)">
+              <span class="sub-div-label">Driver</span>
+              <span class="sub-div-count" data-cnt-rekap="Driver">40</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="rekap:Receptionist" onclick="pilihSubMenuDivisi('rekap', 'Receptionist', this)">
+              <span class="sub-div-label">Receptionist</span>
+              <span class="sub-div-count" data-cnt-rekap="Receptionist">12</span>
+            </button>
           </div>
         </div>
 
@@ -610,13 +669,34 @@
             <span class="dd-caret">▼</span>
           </button>
           <div class="sub-menu-list" id="ddPelanggaran">
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Management Office" onclick="pilihSubMenuDivisi('pelanggaran', 'Management Office', this)">Management Office</button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Engineering" onclick="pilihSubMenuDivisi('pelanggaran', 'Engineering', this)">Engineering</button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Security" onclick="pilihSubMenuDivisi('pelanggaran', 'Security', this)">Security</button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Housekeeping" onclick="pilihSubMenuDivisi('pelanggaran', 'Housekeeping', this)">Housekeeping</button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Banquet" onclick="pilihSubMenuDivisi('pelanggaran', 'Banquet', this)">Banquet</button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Driver" onclick="pilihSubMenuDivisi('pelanggaran', 'Driver', this)">Driver</button>
-            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Receptionist" onclick="pilihSubMenuDivisi('pelanggaran', 'Receptionist', this)">Receptionist</button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Management Office" onclick="pilihSubMenuDivisi('pelanggaran', 'Management Office', this)">
+              <span class="sub-div-label">Management Office</span>
+              <span class="sub-div-count" data-cnt-pelanggaran="Management Office">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Engineering" onclick="pilihSubMenuDivisi('pelanggaran', 'Engineering', this)">
+              <span class="sub-div-label">Engineering</span>
+              <span class="sub-div-count" data-cnt-pelanggaran="Engineering">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Security" onclick="pilihSubMenuDivisi('pelanggaran', 'Security', this)">
+              <span class="sub-div-label">Security</span>
+              <span class="sub-div-count" data-cnt-pelanggaran="Security">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Housekeeping" onclick="pilihSubMenuDivisi('pelanggaran', 'Housekeeping', this)">
+              <span class="sub-div-label">Housekeeping</span>
+              <span class="sub-div-count" data-cnt-pelanggaran="Housekeeping">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Banquet" onclick="pilihSubMenuDivisi('pelanggaran', 'Banquet', this)">
+              <span class="sub-div-label">Banquet</span>
+              <span class="sub-div-count" data-cnt-pelanggaran="Banquet">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Driver" onclick="pilihSubMenuDivisi('pelanggaran', 'Driver', this)">
+              <span class="sub-div-label">Driver</span>
+              <span class="sub-div-count" data-cnt-pelanggaran="Driver">0</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="pelanggaran:Receptionist" onclick="pilihSubMenuDivisi('pelanggaran', 'Receptionist', this)">
+              <span class="sub-div-label">Receptionist</span>
+              <span class="sub-div-count" data-cnt-pelanggaran="Receptionist">0</span>
+            </button>
           </div>
         </div>
 
@@ -632,8 +712,14 @@
             <span class="dd-caret">▼</span>
           </button>
           <div class="sub-menu-list" id="ddGudang">
-            <button type="button" class="sub-menu-btn" data-sub="gudang:Engineering" onclick="pilihSubMenuGudang('Engineering', this)">Engineering</button>
-            <button type="button" class="sub-menu-btn" data-sub="gudang:Housekeeping" onclick="pilihSubMenuGudang('Housekeeping', this)">Housekeeping</button>
+            <button type="button" class="sub-menu-btn" data-sub="gudang:Engineering" onclick="pilihSubMenuGudang('Engineering', this)">
+              <span class="sub-div-label">Engineering</span>
+              <span class="sub-div-count" data-cnt-gudang="Engineering">3</span>
+            </button>
+            <button type="button" class="sub-menu-btn" data-sub="gudang:Housekeeping" onclick="pilihSubMenuGudang('Housekeeping', this)">
+              <span class="sub-div-label">Housekeeping</span>
+              <span class="sub-div-count" data-cnt-gudang="Housekeeping">3</span>
+            </button>
           </div>
         </div>
 
@@ -1339,6 +1425,16 @@
     let barisPelanggaranDitampilkan = [];
     let grupPelanggaranTerbuka = {};
 
+    function perbaruiBadgeDivisiSidebar(tipe, petaAngka) {
+      URUTAN_DIVISI.forEach(function(d) {
+        var el = document.querySelector('[data-cnt-' + tipe + '="' + d + '"]');
+        if (el) {
+          var val = petaAngka && petaAngka[d] !== undefined ? petaAngka[d] : 0;
+          el.textContent = String(val);
+        }
+      });
+    }
+
     function toggleDropdownPelanggaran(kunciGrup, ev) {
       if (ev) ev.stopPropagation();
       if (grupPelanggaranTerbuka[kunciGrup]) {
@@ -1464,11 +1560,15 @@
       var setKaryawan = {};
       var grupList = [];
       var petaGrup = {};
+      var hitungDivHasil = {};
 
       for (var i = 0; i < pelanggaranIndeks.length; i++) {
         var item = pelanggaranIndeks[i];
-        var okD = !div || item.div === div;
         var okK = !kata || item.teksCari.indexOf(kata) !== -1;
+        if (okK && item.div) {
+          hitungDivHasil[item.div] = (hitungDivHasil[item.div] || 0) + 1;
+        }
+        var okD = !div || item.div === div;
         if (okD && okK) {
           tersaring.push(item.raw);
           totalPoin += item.poin;
@@ -1494,6 +1594,8 @@
           }
         }
       }
+
+      perbaruiBadgeDivisiSidebar("pelanggaran", hitungDivHasil);
 
       for (var gg = 0; gg < grupList.length; gg++) {
         var grpSort = grupList[gg];
@@ -1979,6 +2081,7 @@
         }
       }
       hitungDivisiPersonelTerakhir = hitung;
+      perbaruiBadgeDivisiSidebar("personel", hitung);
       var listDiv = URUTAN_DIVISI.filter(function(d) { return hitung[d] > 0; });
       var divAktif = document.getElementById("filterDivisi").value;
       if (divAktif && URUTAN_DIVISI.indexOf(divAktif) === -1) {
@@ -2193,21 +2296,35 @@
     function tampil(labelTambahan) {
       var kata = document.getElementById("cari").value.toLowerCase().trim();
       var div = document.getElementById("filterDivisi").value;
+      var stVal = (document.getElementById("filterStatus") && document.getElementById("filterStatus").value) || "";
 
+      var hitungDivHasil = {};
       var saringTanpaGender = [];
       var jmlLaki = 0;
       var jmlPerempuan = 0;
 
       for (var i = 0; i < dataIndeks.length; i++) {
         var item = dataIndeks[i];
-        var okD = !div || item.div === div;
         var okK = !kata || item.teksCari.indexOf(kata) !== -1;
-        if (okD && okK) {
+        var stItem = String((item.raw && item.raw["Status"]) || "").trim() || "__kosong__";
+        var okS = !stVal || stItem === stVal;
+        var okG = !filterGenderAktif ||
+          (filterGenderAktif === "laki" && item.isLaki) ||
+          (filterGenderAktif === "perempuan" && item.isPerempuan);
+
+        if (okK && okS && okG && item.div) {
+          hitungDivHasil[item.div] = (hitungDivHasil[item.div] || 0) + 1;
+        }
+
+        var okD = !div || item.div === div;
+        if (okD && okK && okS) {
           saringTanpaGender.push(item);
           if (item.isLaki) jmlLaki++;
           else if (item.isPerempuan) jmlPerempuan++;
         }
       }
+
+      perbaruiBadgeDivisiSidebar("personel", hitungDivHasil);
 
       var saringRaw = [];
       for (var j = 0; j < saringTanpaGender.length; j++) {
@@ -2452,6 +2569,7 @@
           orangPerDiv[d][kOrang] = true;
         }
       }
+      perbaruiBadgeDivisiSidebar("pelanggaran", hitung);
       var listDiv = URUTAN_DIVISI.filter(function(d) { return hitung[d] > 0; });
       Object.keys(hitung).forEach(function(d) {
         if (listDiv.indexOf(d) === -1 && hitung[d] > 0) listDiv.push(d);
@@ -2668,11 +2786,17 @@
       document.getElementById("valGudangHk").textContent = jmlHk;
       document.getElementById("valGudangRendah").textContent = jmlRendah;
 
+      var hitungBagHasil = {};
       var tersaring = DATA_GUDANG_CONTOH.filter(function(item) {
-        var okB = !bag || item.bagian === bag;
         var okK = !kata || (item.kode + " " + item.bagian + " " + item.nama + " " + item.satuan).toLowerCase().indexOf(kata) !== -1;
+        if (okK && item.bagian) {
+          hitungBagHasil[item.bagian] = (hitungBagHasil[item.bagian] || 0) + 1;
+        }
+        var okB = !bag || item.bagian === bag;
         return okB && okK;
       });
+
+      perbaruiBadgeDivisiSidebar("gudang", hitungBagHasil);
 
       document.getElementById("valGudangTampil").textContent = tersaring.length;
       document.getElementById("infoBarisGudang").textContent = "Item tampil: " + tersaring.length + " dari " + DATA_GUDANG_CONTOH.length;
@@ -3093,17 +3217,33 @@
       var div = document.getElementById("filterDivisiRekap").value;
       var st = document.getElementById("filterStatusRekap").value;
 
+      var hitungDivHasil = {};
       var tanpaGender = [], jmlLaki = 0, jmlPerempuan = 0;
       rekapIndeks.forEach(function(it) {
-        var okD = !div || it.div === div;
-        var okS = !st || it.status === st;
         var okK = !kata || it.teksCari.indexOf(kata) !== -1;
+        var okS = !st || it.status === st;
+        var okG = !filterGenderRekapAktif ||
+          (filterGenderRekapAktif === "laki" && it.isLaki) ||
+          (filterGenderRekapAktif === "perempuan" && it.isPerempuan);
+
+        if (okK && okS && okG && it.div) {
+          hitungDivHasil[it.div] = (hitungDivHasil[it.div] || 0) + 1;
+        }
+
+        var okD = !div || it.div === div;
         if (okD && okS && okK) {
           tanpaGender.push(it);
           if (it.isLaki) jmlLaki++;
           else if (it.isPerempuan) jmlPerempuan++;
         }
       });
+
+      var adaFilterAktifRekap = Boolean(kata || st || filterGenderRekapAktif);
+      var petaBadgeRekap = {};
+      URUTAN_DIVISI.forEach(function(d) {
+        petaBadgeRekap[d] = adaFilterAktifRekap ? (hitungDivHasil[d] || 0) : (jumlahDivisiRekapTetap[d] || 0);
+      });
+      perbaruiBadgeDivisiSidebar("rekap", petaBadgeRekap);
 
       var saringRaw = [];
       tanpaGender.forEach(function(it) {
