@@ -535,19 +535,32 @@
       cursor: pointer;
     }
 
-    #halamanRekap .hero { padding: 12px 16px; margin-bottom: 7px; }
-    #halamanRekap .hero h1 { font-size: 19px; }
-    #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 18px; }
+    #halamanRekap {
+      min-height: calc(100vh - 34px);
+    }
+    #halamanRekap .hero { padding: 11px 16px; margin-bottom: 7px; }
+    #halamanRekap .hero h1 { font-size: 18.5px; }
+    #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 10px; }
     #halamanRekap .kpi { padding: 5px 8px; }
-    #halamanRekap .table-top { margin-top: 6px; margin-bottom: 8px; }
-    #halamanRekap .box { min-height: 310px; max-height: 455px; padding: 8px 10px; }
-    #halamanRekap table { font-size: 11px; border-spacing: 0 3px; }
-    #halamanRekap thead th { padding: 7px 8px; font-size: 10px; }
-    #halamanRekap tbody tr.data-row td { padding: 6px 8px; }
+    #halamanRekap .table-top { margin-top: 4px; margin-bottom: 6px; }
+    #halamanRekap .box { flex: 1; min-height: 290px; max-height: 465px; padding: 6px 8px; }
+    #halamanRekap table { font-size: 10px; border-spacing: 0 2px; }
+    #halamanRekap thead th { padding: 5px 5px; font-size: 8.5px; letter-spacing: 0.01em; line-height: 1.2; }
+    #halamanRekap tbody tr.data-row td { padding: 4px 5px; font-size: 10px; }
+    #halamanRekap .avatar { width: 20px; height: 20px; font-size: 8px; margin-right: 4px; }
+    #halamanRekap .badge-gender { padding: 1.5px 5px; font-size: 9px; }
+    #halamanRekap .cell-nowrap { max-width: 140px; }
+    #halamanRekap .cell-nama { max-width: 150px; }
+    #halamanRekap .cell-pendek { max-width: 125px; }
+    #halamanRekap .footer-bar { margin-top: auto; padding: 7px 14px; min-height: 40px; }
     #filterBulanRekap { min-width: 0; }
 
-    #halamanSuratIzinVendor .table-top { margin-top: 18px; margin-bottom: 8px; }
-    #halamanSuratIzinVendor .box { max-height: 465px; }
+    #halamanSuratIzinVendor {
+      min-height: calc(100vh - 34px);
+    }
+    #halamanSuratIzinVendor .table-top { margin-top: 8px; margin-bottom: 6px; }
+    #halamanSuratIzinVendor .box { flex: 1; min-height: 310px; max-height: 485px; padding: 6px 8px; }
+    #halamanSuratIzinVendor .footer-bar { margin-top: auto; padding: 7px 14px; min-height: 40px; }
 
     .sik-form-box {
       background: var(--card);
@@ -600,6 +613,7 @@
       .side { width: 100%; position: static; height: auto; max-height: none; border-right: 0; border-bottom: 3px solid var(--accent-gold); }
       .main { padding: 14px; }
       .bar { flex-wrap: wrap; }
+      #halamanRekap, #halamanSuratIzinVendor { min-height: auto; }
     }
     .rekap-editable { cursor: cell; }
     .rekap-editable:hover { outline: 1px dashed #eab308; outline-offset: -3px; }
@@ -1244,7 +1258,7 @@
           <div class="bar">
             <button class="act primary" id="toggleSikFormBtn" onclick="toggleSikForm()">+ Input Data SIK</button>
             <button class="act tema" onclick="cetakSikFormatA4()">Cetak (A4)</button>
-            <button class="act tema" onclick="loadSikData()">Refresh</button>
+            <button class="act tema" onclick="loadSikData(true)">Refresh</button>
             <button class="act tema" id="btnTemaSuratIzinVendor" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
           </div>
@@ -2031,7 +2045,7 @@
 
       if (URL_PELANGGARAN && URL_PELANGGARAN.indexOf("ISI_URL_") !== 0) {
         try {
-          var res = await fetchDenganBatasWaktu(URL_PELANGGARAN, 9000);
+          var res = await fetchDenganBatasWaktu(URL_PELANGGARAN, 6000);
           if (res.ok) {
             var json = await res.json();
             if (json && !json.error && json.status !== "error") raw = ekstrakArrayPelanggaran(json);
@@ -2335,7 +2349,7 @@
       if (btnRefresh) btnRefresh.disabled = true;
 
       try {
-        var res = await fetchDenganBatasWaktu(URL_DATA, 9000);
+        var res = await fetchDenganBatasWaktu(URL_DATA, 6500);
         if (!res.ok) throw new Error("HTTP " + res.status);
         var json = await res.json();
         var raw = Array.isArray(json) ? json : (Array.isArray(json && json.data) ? json.data : []);
@@ -3222,6 +3236,8 @@
     }
 
     const SIK_GAS_URL = "https://script.google.com/macros/s/AKfycbyHXGt16GJVhJI2Iy5s8tNRKswBKL-6dfstaDl_uYoryGJIL6KxDFO3uJuwnwX3GrsR/exec";
+    const CACHE_SIK_KEY = "cacheSikVendorKpdjp2026_v1";
+    const DURASI_CACHE_SIK_MS = 15 * 60 * 1000;
     let sikRecords = [];
     let sikNextKode = "";
     let sikFormattedNomor = "";
@@ -3324,30 +3340,59 @@
       window.print();
     }
 
-    async function loadSikData() {
+    function terapkanDataSik(rawList, nextKodeVal) {
+      sikRecords = (rawList || []).map(function(item) {
+        return Object.assign({}, item, {
+          formattedNomor: sikFormatNomor(item.nomor),
+          computedStatus: sikGetStatus(item)
+        });
+      });
+      sikNextKode = nextKodeVal || sikNextKode || "";
+      sikFormattedNomor = sikHitungKelanjutan(sikRecords);
+      document.getElementById("sikKode").value = sikNextKode;
+      document.getElementById("sikNomor").value = sikFormattedNomor;
+      updateSikCounters();
+      applySikFilters();
+    }
+
+    async function loadSikData(paksaSegar, senyap) {
+      var adaCache = false;
+      if (!paksaSegar) {
+        try {
+          var rawCache = localStorage.getItem(CACHE_SIK_KEY);
+          if (rawCache) {
+            var parsed = JSON.parse(rawCache);
+            if (parsed && Array.isArray(parsed.data) && parsed.data.length) {
+              adaCache = true;
+              terapkanDataSik(parsed.data, parsed.nextKode || "");
+              if ((Date.now() - (parsed.ts || 0)) < DURASI_CACHE_SIK_MS) return;
+            }
+          }
+        } catch (e) {}
+      }
+
       const tbody = document.getElementById("sikTableBody");
-      if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">Memuat data SIK...</td></tr>';
+      if (!adaCache && !senyap && tbody) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">Memuat data SIK...</td></tr>';
+      }
+
       try {
-        const res = await fetch(SIK_GAS_URL + "?t=" + Date.now());
+        const res = await fetchDenganBatasWaktu(SIK_GAS_URL, 6500);
         const json = await res.json();
         if (json && json.status === "success") {
-          sikRecords = (json.data || []).map(function(item) {
-            return Object.assign({}, item, {
-              formattedNomor: sikFormatNomor(item.nomor),
-              computedStatus: sikGetStatus(item)
-            });
-          });
-          sikNextKode = json.nextKode || "";
-          sikFormattedNomor = sikHitungKelanjutan(sikRecords);
-          document.getElementById("sikKode").value = sikNextKode;
-          document.getElementById("sikNomor").value = sikFormattedNomor;
-          updateSikCounters();
-          applySikFilters();
-        } else {
-          if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#dc2626;">Gagal memuat data SIK.</td></tr>';
+          var list = json.data || [];
+          var nk = json.nextKode || "";
+          try {
+            localStorage.setItem(CACHE_SIK_KEY, JSON.stringify({ ts: Date.now(), data: list, nextKode: nk }));
+          } catch (e) {}
+          terapkanDataSik(list, nk);
+        } else if (!adaCache && tbody) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#dc2626;">Gagal memuat data SIK.</td></tr>';
         }
       } catch (e) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#dc2626;">Koneksi data SIK gagal dimuat.</td></tr>';
+        if (!adaCache && tbody) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#dc2626;">Koneksi data SIK lambat/gagal. Klik Refresh untuk mencoba lagi.</td></tr>';
+        }
       }
     }
 
@@ -3447,7 +3492,7 @@
         resetSikFormKeepNumbers();
         document.getElementById("sikFormSection").style.display = "none";
         document.getElementById("toggleSikFormBtn").textContent = "+ Input Data SIK";
-        setTimeout(loadSikData, 1500);
+        setTimeout(function() { loadSikData(true, true); }, 1000);
       } catch (err) {
         showSikAlert("Gagal mengirim data ke Google Sheets.", false);
       } finally {
@@ -3484,7 +3529,7 @@
 
       if (halamanAktif === "pelanggaran" && !semuaPelanggaran.length) muatPelanggaran(false);
       if (halamanAktif === "rekap" && !semuaRekap.length) muatRekap(false);
-      if (halamanAktif === "surat_izin_vendor" && !sikRecords.length) loadSikData();
+      if (halamanAktif === "surat_izin_vendor" && !sikRecords.length) loadSikData(false);
       if (halamanAktif === "gudang") {
         renderTabelGudang();
         if (bagianGudangAktif === "Engineering" && !dataEng.master) {
@@ -3595,7 +3640,7 @@
     var GID_REKAP = "627860729";
     var URL_REKAP = "https://script.google.com/macros/s/AKfycbxhvoMeizBz2-jVa-rVxzAnd-PerwaQ019DMxItNQxBWIKNqA2aJf8YuqvpTmxkBjS2/exec";
     var CACHE_REKAP_KEY = "cacheRekapAbsensiKpdjp2027_v3";
-    var DURASI_CACHE_REKAP_MS = 10 * 60 * 1000;
+    var DURASI_CACHE_REKAP_MS = 15 * 60 * 1000;
     var bulanRekap = [];
     var kolomRekapTampilTerakhir = [];
     var barisRekapTampilTerakhir = [];
@@ -3611,6 +3656,39 @@
     var filterGenderRekapAktif = "";
     var bulanRekapAktif = "";
     var jumlahDivisiRekapTetap = {"Management Office":12,"Engineering":73,"Security":298,"Housekeeping":357,"Banquet":15,"Driver":40,"Receptionist":12};
+
+    var KOLOM_REKAP_RINGKAS = [
+      "jumlah hari kerja",
+      "hadir (hari)",
+      "sakit (dengan surat dokter)",
+      "cuti tahunan",
+      "cuti tambahan",
+      "izin",
+      "mangkir / alpa",
+      "selisih (kontrol)",
+      "persentase kehadiran"
+    ];
+
+    function isKolomRekapRingkas(kolom) {
+      var low = String(kolom || "").trim().toLowerCase().replace(/\s+/g, " ");
+      return KOLOM_REKAP_RINGKAS.indexOf(low) !== -1;
+    }
+
+    function labelHeaderRekapRingkas(kolom) {
+      var low = String(kolom || "").trim().toLowerCase().replace(/\s+/g, " ");
+      var peta = {
+        "jumlah hari kerja": "Hari Kerja",
+        "hadir (hari)": "Hadir",
+        "sakit (dengan surat dokter)": "Sakit (SD)",
+        "cuti tahunan": "Cuti Tahunan",
+        "cuti tambahan": "Cuti Tamb.",
+        "izin": "Izin",
+        "mangkir / alpa": "Alpa",
+        "selisih (kontrol)": "Selisih",
+        "persentase kehadiran": "% Hadir"
+      };
+      return peta[low] || kolom;
+    }
 
     function rekapNilai(r, daftarKunci) {
       if (!r) return "";
@@ -3689,7 +3767,11 @@
       });
 
       document.getElementById("kepalaTabelRekap").innerHTML =
-        kolomRekap.map(function(k) { return "<th>" + escapeHtml(k) + "</th>"; }).join("");
+        kolomRekap.map(function(k) {
+          var ringkas = isKolomRekapRingkas(k);
+          var lbl = labelHeaderRekapRingkas(k);
+          return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:5px 4px;font-size:8px;text-align:center;'" : "") + ">" + escapeHtml(lbl) + "</th>";
+        }).join("");
       bangunDivisiRekap();
       bangunStatusRekap();
     }
@@ -3728,6 +3810,10 @@
 
     function formatSelRekap(kolom, nilai, no) {
       if (kolomPersenRekap(kolom)) return badgePersen(nilai);
+      if (isKolomRekapRingkas(kolom)) {
+        var t = String(nilai == null ? "" : nilai).trim();
+        return '<span style="display:inline-block;font-size:9.5px;font-weight:600;white-space:nowrap;">' + escapeHtml(t || "-") + "</span>";
+      }
       if (String(kolom).trim().toLowerCase().indexOf("nama") === 0) return formatSel("Nama", nilai, no);
       return formatSel(kolom, nilai, no);
     }
@@ -3735,7 +3821,7 @@
     function pilihBulanRekap(bulan) {
       bulanRekapAktif = bulan || "";
       batasRekapTampil = BATAS_REKAP_AWAL;
-      muatRekap(true);
+      muatRekap(false);
     }
 
     function bangunDivisiRekap() {
@@ -3795,7 +3881,7 @@
       document.getElementById("cariRekap").value = "";
       batasRekapTampil = BATAS_REKAP_AWAL;
       sinkronSubMenuAktif();
-      muatRekap(true);
+      muatRekap(false);
     }
 
     function perbaruiStatusRekapUI() {
@@ -3894,12 +3980,17 @@
       kolomTampil = ["No"].concat(kolomTampil);
       kolomRekapTampilTerakhir = kolomTampil.slice();
 
-      document.getElementById("kepalaTabelRekap").innerHTML = kolomTampil.map(function(k) { return "<th>" + escapeHtml(k) + "</th>"; }).join("");
+      document.getElementById("kepalaTabelRekap").innerHTML = kolomTampil.map(function(k) {
+        var ringkas = isKolomRekapRingkas(k);
+        var lbl = labelHeaderRekapRingkas(k);
+        return "<th title='" + escapeHtml(k) + "'" + (ringkas ? " style='padding:5px 4px;font-size:8px;text-align:center;'" : "") + ">" + escapeHtml(lbl) + "</th>";
+      }).join("");
       var html = potongan.map(function(r, p) {
         var nomorUrut = (p + 1);
         var tds = kolomTampil.map(function(k) {
           if (k === "No") return '<td style="text-align:center;font-weight:700;color:var(--muted);">' + (saringRaw.indexOf(r) + 1) + "</td>";
-          return '<td class="rekap-editable" data-kolom="' + escapeHtml(k) + '" title="Klik dua kali untuk mengubah nilai">' + formatSelRekap(k, r[k], nomorUrut) + "</td>";
+          var gayaRingkas = isKolomRekapRingkas(k) ? " style='padding:4px 4px;text-align:center;'" : "";
+          return '<td class="rekap-editable" data-kolom="' + escapeHtml(k) + '"' + gayaRingkas + ' title="Klik dua kali untuk mengubah nilai">' + formatSelRekap(k, r[k], nomorUrut) + "</td>";
         }).join("");
         return '<tr class="data-row" data-rekap-idx="' + p + '">' + tds + "</tr>";
       }).join("");
@@ -4012,15 +4103,17 @@
     async function muatRekap(paksaSegar, senyap) {
       var btn = document.getElementById("btnRefreshRekap");
       var keyCacheAktif = bulanRekapAktif ? (CACHE_REKAP_KEY + "_" + bulanRekapAktif.toLowerCase()) : CACHE_REKAP_KEY;
+      var adaCache = false;
 
       if (!paksaSegar) {
         try {
           var rawCache = localStorage.getItem(keyCacheAktif);
           if (rawCache) {
             var parsed = JSON.parse(rawCache);
-            if (parsed && Array.isArray(parsed.data) && parsed.data.length && (Date.now() - (parsed.ts || 0)) < DURASI_CACHE_REKAP_MS) {
+            if (parsed && Array.isArray(parsed.data) && parsed.data.length) {
+              adaCache = true;
               prosesDataRekap(parsed.data, "(dari cache)", parsed.bulan || []);
-              return;
+              if ((Date.now() - (parsed.ts || 0)) < DURASI_CACHE_REKAP_MS) return;
             }
           }
         } catch (e) {}
@@ -4035,7 +4128,7 @@
       }
 
       if (btn) btn.disabled = true;
-      if (!senyap) {
+      if (!adaCache && !senyap) {
         document.getElementById("infoRekap").textContent = bulanRekapAktif
           ? "Memuat data absensi sheet " + bulanRekapAktif + "..."
           : "Memuat data rekap absensi terbaru...";
@@ -4045,47 +4138,39 @@
       var sumber = bulanRekapAktif ? "(sheet " + bulanRekapAktif + ")" : "(data terbaru)";
       var pesanError = "";
 
-      if (bulanRekapAktif) {
-        if (URL_REKAP) {
-          try {
-            var sep = URL_REKAP.indexOf("?") === -1 ? "?" : "&";
-            var resBulan = await fetchDenganBatasWaktu(URL_REKAP + sep + "sheet=" + encodeURIComponent(bulanRekapAktif) + "&bulan=" + encodeURIComponent(bulanRekapAktif), 15000);
-            if (resBulan.ok) {
-              var jsonBulan = await resBulan.json();
-              if (jsonBulan && jsonBulan.status !== "error") {
-                raw = Array.isArray(jsonBulan) ? jsonBulan : (Array.isArray(jsonBulan && jsonBulan.data) ? jsonBulan.data : []);
-                bulan = Array.isArray(jsonBulan && jsonBulan.rekapBulan) ? jsonBulan.rekapBulan : [];
-              }
-            }
-          } catch (e) { raw = []; }
-        }
-        if (!raw.length && adaSpreadsheet) {
-          try {
-            raw = await ambilRekapBulanViaGviz(bulanRekapAktif);
-            sumber = "(sheet " + bulanRekapAktif + ")";
-          } catch (e) { raw = []; pesanError = String(e && e.message ? e.message : e); }
-        }
-      } else {
-        if (URL_REKAP) {
-          try {
-            var res = await fetchDenganBatasWaktu(URL_REKAP, 20000);
-            if (!res.ok) throw new Error("HTTP " + res.status);
+      if (bulanRekapAktif && adaSpreadsheet) {
+        try {
+          raw = await ambilRekapBulanViaGviz(bulanRekapAktif);
+          sumber = "(sheet " + bulanRekapAktif + ")";
+        } catch (e) { raw = []; pesanError = String(e && e.message ? e.message : e); }
+      }
+
+      if (!raw.length && URL_REKAP) {
+        try {
+          var urlGas = URL_REKAP;
+          if (bulanRekapAktif) {
+            var sep = urlGas.indexOf("?") === -1 ? "?" : "&";
+            urlGas = urlGas + sep + "sheet=" + encodeURIComponent(bulanRekapAktif) + "&bulan=" + encodeURIComponent(bulanRekapAktif);
+          }
+          var res = await fetchDenganBatasWaktu(urlGas, 6500);
+          if (res.ok) {
             var json = await res.json();
-            if (json && json.status === "error") throw new Error(json.error || "Kesalahan Apps Script");
-            raw = Array.isArray(json) ? json : (Array.isArray(json && json.data) ? json.data : []);
-            bulan = Array.isArray(json && json.rekapBulan) ? json.rekapBulan : [];
-          } catch (e) { raw = []; bulan = []; pesanError = String(e && e.message ? e.message : e); }
-        }
-        if (!raw.length && adaSpreadsheet) {
-          try { raw = await ambilRekapViaGviz(); sumber = "(via spreadsheet)"; } catch (e) { raw = []; }
-        }
+            if (json && json.status !== "error") {
+              raw = Array.isArray(json) ? json : (Array.isArray(json && json.data) ? json.data : []);
+              bulan = Array.isArray(json && json.rekapBulan) ? json.rekapBulan : [];
+            }
+          }
+        } catch (e) { raw = []; bulan = []; pesanError = String(e && e.message ? e.message : e); }
+      }
+
+      if (!raw.length && !bulanRekapAktif && adaSpreadsheet) {
+        try { raw = await ambilRekapViaGviz(); sumber = "(via spreadsheet)"; } catch (e) { raw = []; }
       }
 
       if (raw.length) {
         try { localStorage.setItem(keyCacheAktif, JSON.stringify({ ts: Date.now(), data: raw, bulan: bulan })); } catch (e) {}
         prosesDataRekap(raw, sumber, bulan);
-      } else if (semuaRekap.length && !bulanRekapAktif) {
-      } else {
+      } else if (!adaCache && !semuaRekap.length) {
         prosesDataRekap([], "", []);
         document.getElementById("infoRekap").textContent =
           (bulanRekapAktif ? "Data sheet " + bulanRekapAktif + " belum terbaca" : "Data rekap absensi belum terbaca") +
@@ -4218,13 +4303,22 @@
         var p = JSON.parse(localStorage.getItem(CACHE_PELANGGARAN_KEY) || "null");
         if (p && Array.isArray(p.data) && p.data.length) prosesDataPelanggaran(p.data, "(dari cache)");
       } catch (e) {}
+      try {
+        var s = JSON.parse(localStorage.getItem(CACHE_SIK_KEY) || "null");
+        if (s && Array.isArray(s.data) && s.data.length) terapkanDataSik(s.data, s.nextKode || "");
+      } catch (e) {}
     }
 
     async function refreshSemuaDataSenyap() {
       if (sedangAutoRefresh) return;
       sedangAutoRefresh = true;
       try {
-        await Promise.allSettled([muat(true, true), muatRekap(true, true), muatPelanggaran(true, true)]);
+        await Promise.allSettled([
+          muat(true, true),
+          muatRekap(true, true),
+          muatPelanggaran(true, true),
+          loadSikData(true, true)
+        ]);
         terakhirRefreshOtomatis = Date.now();
       } finally {
         sedangAutoRefresh = false;
