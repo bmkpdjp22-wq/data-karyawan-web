@@ -340,7 +340,6 @@
       font-weight: 700;
     }
 
-    /* Bar kontrol seragam */
     .bar {
       display: flex;
       gap: 7px;
@@ -468,7 +467,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Baris kartu divisi */
     .cards {
       display: flex;
       flex-wrap: wrap;
@@ -848,7 +846,6 @@
     }
     .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 
-    /* ===== FORM INPUT (tulis ke Google Sheet) ===== */
     .fm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 12px; }
     .fm-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
     .fm-grid input { flex: 0 0 auto; height: 30px; width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font-size: 13px; font-weight: 400; min-width: 0; }
@@ -895,7 +892,6 @@
       border-top: 0; border-radius: 0 0 10px 10px; box-shadow: 0 8px 20px rgba(15,23,42,.10);
     }
 
-    /* Rekap absensi */
     #halamanRekap .hero { padding: 12px 16px; margin-bottom: 7px; }
     #halamanRekap .hero h1 { font-size: 19px; }
     #halamanRekap .kpi-grid { gap: 6px; margin-bottom: 7px; }
@@ -1415,24 +1411,6 @@
       "Status"
     ];
 
-    const WARNA_SAMA_TERANG = [
-      { bg: "#dbeafe", accent: "#1d4ed8" },
-      { bg: "#fef3c7", accent: "#d97706" },
-      { bg: "#dcfce7", accent: "#15803d" },
-      { bg: "#fce7f3", accent: "#be185d" },
-      { bg: "#e0e7ff", accent: "#4338ca" },
-      { bg: "#ffedd5", accent: "#c2410c" }
-    ];
-
-    const WARNA_SAMA_MALAM = [
-      { bg: "#1e3a8a", accent: "#60a5fa" },
-      { bg: "#78350f", accent: "#fbbf24" },
-      { bg: "#14532d", accent: "#4ade80" },
-      { bg: "#831843", accent: "#f472b6" },
-      { bg: "#312e81", accent: "#a5b4fc" },
-      { bg: "#7c2d12", accent: "#fb923c" }
-    ];
-
     let modeTema = localStorage.getItem("modeTemaKpdjp") || "auto";
     let filterGenderAktif = "";
     let halamanAktif = "personel";
@@ -1511,7 +1489,7 @@
       if (!Array.isArray(semuaPelanggaran) || !semuaPelanggaran.length) return;
       lengkapiNipPelanggaranDariPersonel();
       pelanggaranIndeks = semuaPelanggaran.map(function(r) {
-        var divNorm = normalisasiNamaDivisi(r["Devisi"], r["Jabatan"]);
+        var divNorm = normalisasiNamaDivisi(r["Divisi"] || r["Devisi"], r["Jabatan"]);
         var gabungan = [divNorm];
         for (var k = 0; k < KOLOM_PELANGGARAN.length; k++) {
           var v = r[KOLOM_PELANGGARAN[k]];
@@ -1553,7 +1531,7 @@
 
       var kolomPelUrut = urutkanKolomJabatanSebelumDivisi(KOLOM_PELANGGARAN);
       document.getElementById("kepalaTabelPelanggaran").innerHTML = kolomPelUrut.map(function(k) {
-        if (k === "Kode Pelanggaran") return "<th title="Kode Pelanggaran">KP</th>";
+        if (k === "Kode Pelanggaran") return '<th title="Kode Pelanggaran">KP</th>';
         return "<th>" + escapeHtml(k) + "</th>";
       }).join("");
 
@@ -1666,10 +1644,10 @@
         var idxUtama = barisPelanggaranDitampilkan.length;
         barisPelanggaranDitampilkan.push(utama);
 
-        var amanKey = grp.key.replace(/\/g, "\\").replace(/'/g, "\'");
+        var amanKey = grp.key.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         var tombolDropdown = "";
         if (jumlahCatatan > 1) {
-          tombolDropdown = ' <button type="button" class="btn-dd-pel' + (terbuka ? " terbuka" : "") + '" title="' + (terbuka ? "Tutup rincian" : "Lihat " + jumlahCatatan + " pelanggaran") + '" onclick="toggleDropdownPelanggaran('' + amanKey + '', event)">' +
+          tombolDropdown = ' <button type="button" class="btn-dd-pel' + (terbuka ? " terbuka" : "") + '" title="' + (terbuka ? "Tutup rincian" : "Lihat " + jumlahCatatan + " pelanggaran") + '" onclick="toggleDropdownPelanggaran(\'' + amanKey + '\', event)">' +
             jumlahCatatan + 'x <span class="panah-dd">▼</span></button>';
         }
 
@@ -1762,15 +1740,10 @@
           else { dalamKutipan = !dalamKutipan; }
         } else if (ch === "," && !dalamKutipan) {
           baris.push(sel.trim()); sel = "";
-        } else if ((ch === "
-" || (ch === "
-" && next === "
-")) && !dalamKutipan) {
-          if (ch === "
-") i++;
+        } else if ((ch === "\n" || (ch === "\r" && next === "\n")) && !dalamKutipan) {
+          if (ch === "\r") i++;
           baris.push(sel.trim()); hasil.push(baris); baris = []; sel = "";
-        } else if (ch === "
-" && !dalamKutipan) {
+        } else if (ch === "\r" && !dalamKutipan) {
           baris.push(sel.trim()); hasil.push(baris); baris = []; sel = "";
         } else {
           sel += ch;
@@ -1887,13 +1860,11 @@
       var barisCsv = [kolomPelUrut.map(function(k) { return '"' + String(k).replace(/"/g, '""') + '"'; }).join(sep)];
       hasilPelanggaranTerakhir.forEach(function(r) {
         var rowCsv = kolomPelUrut.map(function(k) {
-          return '"' + String(r[k] || "").replace(/[
-]+/g, " ").replace(/"/g, '""') + '"';
+          return '"' + String(r[k] || "").replace(/[\r\n]+/g, " ").replace(/"/g, '""') + '"';
         }).join(sep);
         barisCsv.push(rowCsv);
       });
-      var blob = new Blob(["﻿" + barisCsv.join("
-")], { type: "text/csv;charset=utf-8;" });
+      var blob = new Blob(["\uFEFF" + barisCsv.join("\n")], { type: "text/csv;charset=utf-8;" });
       var link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = "poin-pelanggaran-bm-kpdjp-2026.csv";
@@ -2122,7 +2093,8 @@
       document.getElementById("kartuDivisi").innerHTML = listDiv.map(function(d) {
         var aktifClass = divAktif === d ? " aktif" : "";
         var amanAttr = d.replace(/"/g, "&quot;");
-        return '<div class="card' + aktifClass + '" data-div="' + amanAttr + '" onclick="pilihDivisi('' + d.replace(/'/g, "\'") + '')"><b>' + d + '</b><div class="card-sub">' + hitung[d] + ' personel</div></div>';
+        var amanJs = d.replace(/'/g, "\\'");
+        return '<div class="card' + aktifClass + '" data-div="' + amanAttr + '" onclick="pilihDivisi(\'' + amanJs + '\')"><b>' + d + '</b><div class="card-sub">' + hitung[d] + ' personel</div></div>';
       }).join("");
     }
 
@@ -2328,14 +2300,12 @@
       hasilTerakhir.forEach(function(r) {
         var rowCsv = kolomList.map(function(k) {
           var val = r[k] || "";
-          return '"' + String(val).replace(/[
-]+/g, " ").replace(/"/g, '""') + '"';
+          return '"' + String(val).replace(/[\r\n]+/g, " ").replace(/"/g, '""') + '"';
         }).join(sep);
         barisCsv.push(rowCsv);
       });
-      var bom = "﻿";
-      var blob = new Blob([bom + barisCsv.join("
-")], { type: "text/csv;charset=utf-8;" });
+      var bom = "\uFEFF";
+      var blob = new Blob([bom + barisCsv.join("\n")], { type: "text/csv;charset=utf-8;" });
       var link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = "data-personel-bm-kpdjp.csv";
@@ -2629,13 +2599,13 @@
         wrapKartu.innerHTML = listDiv.map(function(d) {
           var aktif = (sel && sel.value === d) ? " aktif" : "";
           var amanAttr = escapeHtml(d);
-          var amanJs = d.replace(/'/g, "\'");
+          var amanJs = d.replace(/'/g, "\\'");
           var jmlOrang = orangPerDiv[d] ? Object.keys(orangPerDiv[d]).length : 0;
           var totDiv = totalPersonelDiv[d] || 0;
           var subPct = totDiv > 0
             ? ' <span style="font-size:9.5px; opacity:0.85; font-weight:500;">(' + formatPersenPelanggaran(jmlOrang, totDiv) + ')</span>'
             : '';
-          return '<div class="card' + aktif + '" data-div="' + amanAttr + '" onclick="pilihDivisiPelanggaran('' + amanJs + '')"><b>' + amanAttr + '</b><div class="card-sub">' + jmlOrang + ' orang' + subPct + '</div></div>';
+          return '<div class="card' + aktif + '" data-div="' + amanAttr + '" onclick="pilihDivisiPelanggaran(\'' + amanJs + '\')"><b>' + amanAttr + '</b><div class="card-sub">' + jmlOrang + ' orang' + subPct + '</div></div>';
         }).join("");
       }
     }
@@ -2816,9 +2786,7 @@
       }
     })();
 
-    // =====================================================================
-    // ===== REKAP ABSENSI (menu & filter sama dengan Data Personel) =======
-    // =====================================================================
+    // ===== REKAP ABSENSI =====
     var SPREADSHEET_REKAP_ID = "1CYH79PNQqZFxoOPihFJmGE-CSyrrv_6Hio-MWhkNghk";
     var GID_REKAP = "627860729";
     var URL_REKAP = "https://script.google.com/macros/s/AKfycbxhvoMeizBz2-jVa-rVxzAnd-PerwaQ019DMxItNQxBWIKNqA2aJf8YuqvpTmxkBjS2/exec";
@@ -3007,7 +2975,8 @@
       sel.value = divAktif;
       document.getElementById("kartuDivisiRekap").innerHTML = listDiv.map(function(d) {
         var aktifClass = divAktif === d ? " aktif" : "";
-        return '<div class="card' + aktifClass + '" data-div="' + escapeHtml(d) + '" onclick="pilihDivisiRekap('' + d + '')"><b>' + escapeHtml(d) + '</b><div class="card-sub">' + jumlahTetap[d] + ' personel</div></div>';
+        var amanJs = d.replace(/'/g, "\\'");
+        return '<div class="card' + aktifClass + '" data-div="' + escapeHtml(d) + '" onclick="pilihDivisiRekap(\'' + amanJs + '\')"><b>' + escapeHtml(d) + '</b><div class="card-sub">' + jumlahTetap[d] + ' personel</div></div>';
       }).join("");
     }
 
@@ -3180,8 +3149,7 @@
       var sep = ";";
       function csvCell(value) {
         return '"' + String(value == null || value === "" ? "-" : value)
-          .replace(/[
-]+/g, " ")
+          .replace(/[\r\n]+/g, " ")
           .replace(/"/g, '""') + '"';
       }
 
@@ -3193,8 +3161,7 @@
         }).join(sep));
       });
 
-      var blob = new Blob(["﻿" + baris.join("
-")], { type: "text/csv;charset=utf-8;" });
+      var blob = new Blob(["\uFEFF" + baris.join("\n")], { type: "text/csv;charset=utf-8;" });
       var link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = "rekap-absensi-bm-kpdjp.csv";
@@ -3367,12 +3334,9 @@
 
         tampilRekap("• berhasil disimpan ke Google Sheets");
       } catch (err) {
-        alert("Gagal menyimpan perubahan ke Google Sheets.
-" +
+        alert("Gagal menyimpan perubahan ke Google Sheets.\n" +
           String(err && err.message ? err.message : err) +
-          "
-
-Periksa deployment Web App dan izin aksesnya.");
+          "\n\nPeriksa deployment Web App dan izin aksesnya.");
         td.style.opacity = "";
         td.title = "Klik dua kali untuk mengubah nilai";
       }
@@ -3575,7 +3539,7 @@ Periksa deployment Web App dan izin aksesnya.");
       var edit = !!row;
       var awal = row ? Object.assign({}, row) : {};
       var dlDiv = document.getElementById("dlDivisi");
-      dlDiv.innerHTML = URUTAN_DIVISI.map(function(d) { return "<option value=\"" + escapeHtml(d) + "\">"; }).join("");
+      dlDiv.innerHTML = URUTAN_DIVISI.map(function(d) { return '<option value="' + escapeHtml(d) + '">'; }).join("");
 
       var fields = KOLOM_UTAMA.filter(function(k) { return k !== "Nomor" && k !== "Usia"; }).map(function(k) {
         var f = { k: k, label: k };
@@ -3605,7 +3569,7 @@ Periksa deployment Web App dan izin aksesnya.");
 
       document.getElementById("dlNip").innerHTML = semuaData.map(function(r) {
         var nama = r["Nama Lengkap (Sesuai KTP)"] || r.Nama || "";
-        return "<option value=\"" + escapeHtml(getNip(r)) + "\">" + escapeHtml(nama) + "</option>";
+        return '<option value="' + escapeHtml(getNip(r)) + '">' + escapeHtml(nama) + "</option>";
       }).join("");
 
       var kodeInfo = {};
@@ -3614,7 +3578,7 @@ Periksa deployment Web App dan izin aksesnya.");
         if (kd && kd !== "-" && !kodeInfo[kd]) kodeInfo[kd] = { jenis: r["Jenis Pelanggaran"], poin: r["Poin Pelanggaran"] };
       });
       document.getElementById("dlKode").innerHTML = Object.keys(kodeInfo).map(function(kd) {
-        return "<option value=\"" + escapeHtml(kd) + "\">" + escapeHtml(kodeInfo[kd].jenis || "") + "</option>";
+        return '<option value="' + escapeHtml(kd) + '">' + escapeHtml(kodeInfo[kd].jenis || "") + "</option>";
       }).join("");
 
       var hari = new Date();
@@ -3714,3 +3678,5 @@ Periksa deployment Web App dan izin aksesnya.");
   </script>
 </body>
 </html>
+```[cite: 6]
+
