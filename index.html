@@ -590,11 +590,11 @@
 
       <div class="side-menu">
         <div class="menu-group">
-          <button type="button" class="side-menu-btn aktif terbuka" id="btnMenuDataPersonel" onclick="klikMenuUtama('personel')">
+          <button type="button" class="side-menu-btn aktif" id="btnMenuDataPersonel" onclick="klikMenuUtama('personel')">
             <span>Data Personel</span>
             <span class="dd-caret">▼</span>
           </button>
-          <div class="sub-menu-list terbuka" id="ddPersonel">
+          <div class="sub-menu-list" id="ddPersonel">
             <button type="button" class="sub-menu-btn" data-sub="personel:Management Office" onclick="pilihSubMenuDivisi('personel', 'Management Office', this)">
               <span class="sub-div-label">Management Office</span>
               <span class="sub-div-count" data-cnt-personel="Management Office">0</span>
@@ -720,6 +720,10 @@
               <span class="sub-div-label">Housekeeping</span>
               <span class="sub-div-count" data-cnt-gudang="Housekeeping">3</span>
             </button>
+            <button type="button" class="sub-menu-btn" data-sub="gudang:BMN" onclick="klikMenuUtama('bmn')">
+              <span class="sub-div-label">BMN</span>
+              <span class="sub-div-count" data-cnt-gudang="BMN">4</span>
+            </button>
           </div>
         </div>
 
@@ -730,8 +734,8 @@
         </div>
 
         <div class="menu-group">
-          <button type="button" class="side-menu-btn" id="btnMenuBmn" onclick="klikMenuUtama('bmn')">
-            <span>BMN</span>
+          <button type="button" class="side-menu-btn" id="btnMenuSuratIzinVendor" onclick="klikMenuUtama('surat_izin_vendor')">
+            <span>Surat Izin Vendor</span>
           </button>
         </div>
       </div>
@@ -1179,6 +1183,41 @@
             <div class="dok-item"><span><b>Keselamatan &amp; Kesehatan Kerja</b></span><span>Gunakan APD sesuai risiko pekerjaan</span></div>
             <div class="dok-item"><span><b>Izin Kerja (SIK) &amp; Serah Terima</b></span><span>Pastikan dokumen &amp; aset terverifikasi</span></div>
             <div class="dok-item"><span><b>Pelaporan Rutin</b></span><span>Absensi, temuan engineering, dan laporan berkala</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HALAMAN SURAT IZIN VENDOR -->
+      <section id="halamanSuratIzinVendor" style="display:none;">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1>SURAT IZIN VENDOR BM KPDJP</h1>
+              <p>Pengajuan, verifikasi, dan administrasi izin kerja serta akses vendor di lingkungan KPDJP</p>
+            </div>
+            <span class="jam-pill" id="infoWaktuWIBSuratIzinVendor">WIB: --:--:-- • Mode Otomatis</span>
+          </div>
+          <div class="bar">
+            <button class="act primary" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
+            <button class="act tema" id="btnTemaSuratIzinVendor" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act tema" onclick="logoutDashboard()">Keluar</button>
+          </div>
+        </div>
+
+        <div class="info-grid-2">
+          <div class="panel-kartu">
+            <h3>Ketentuan Surat Izin Kerja (SIK) Vendor</h3>
+            <p>Persyaratan utama sebelum pelaksanaan pekerjaan instalasi, perawatan, atau perbaikan oleh vendor di area gedung.</p>
+            <div class="dok-item"><span><b>Pengajuan Izin</b></span><span>Diajukan sebelum jadwal pekerjaan berlangsung</span></div>
+            <div class="dok-item"><span><b>Kelengkapan Personel &amp; APD</b></span><span>Daftar pekerja, identitas, dan APD wajib sesuai standar K3</span></div>
+            <div class="dok-item"><span><b>Koordinasi Area Kerja</b></span><span>Terkoordinasi dengan Helpdesk BM &amp; Security/Engineering</span></div>
+          </div>
+          <div class="panel-kartu">
+            <h3>Alur Verifikasi &amp; Pengawasan</h3>
+            <p>Tahapan pengendalian pekerjaan vendor guna menjaga keamanan, keselamatan, dan kelancaran operasional gedung.</p>
+            <div class="dok-item"><span><b>Pemeriksaan Dokumen</b></span><span>Verifikasi lingkup pekerjaan, waktu, dan lokasi</span></div>
+            <div class="dok-item"><span><b>Pengawasan Lapangan</b></span><span>Pemantauan selama pekerjaan berlangsung hingga selesai</span></div>
+            <div class="dok-item"><span><b>Serah Terima &amp; Penutupan</b></span><span>Pengecekan kondisi area dan kerapihan sebelum keluar</span></div>
           </div>
         </div>
       </section>
@@ -2649,13 +2688,13 @@
 
       var labelMode = modeTema === "dark" ? "Mode Gelap" : (modeTema === "light" ? "Mode Terang" : "Mode Otomatis");
       var infoJam = "WIB: " + jamWIB + " • " + labelMode;
-      ["infoWaktuWIBPersonel", "infoWaktuWIBPelanggaran", "infoWaktuWIBRekap", "infoWaktuWIBHelpdesk", "infoWaktuWIBGudang", "infoWaktuWIBBukuSaku", "infoWaktuWIBBmn"].forEach(function(id) {
+      ["infoWaktuWIBPersonel", "infoWaktuWIBPelanggaran", "infoWaktuWIBRekap", "infoWaktuWIBHelpdesk", "infoWaktuWIBGudang", "infoWaktuWIBBukuSaku", "infoWaktuWIBSuratIzinVendor", "infoWaktuWIBBmn"].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.textContent = infoJam;
       });
 
       var labelTombol = modeTema === "dark" ? "Tema: Gelap" : (modeTema === "light" ? "Tema: Terang" : "Tema: Otomatis WIB");
-      ["btnTemaPersonel", "btnTemaPelanggaran", "btnTemaRekap", "btnTemaHelpdesk", "btnTemaGudang", "btnTemaBukuSaku", "btnTemaBmn"].forEach(function(id) {
+      ["btnTemaPersonel", "btnTemaPelanggaran", "btnTemaRekap", "btnTemaHelpdesk", "btnTemaGudang", "btnTemaBukuSaku", "btnTemaSuratIzinVendor", "btnTemaBmn"].forEach(function(id) {
         var b = document.getElementById(id);
         if (b) b.textContent = labelTombol;
       });
@@ -2689,7 +2728,9 @@
         } else if (sub.indexOf("pelanggaran:") === 0) {
           aktif = halamanAktif === "pelanggaran" && divPel === sub.slice("pelanggaran:".length);
         } else if (sub.indexOf("gudang:") === 0) {
-          aktif = halamanAktif === "gudang" && bagianGudangAktif === sub.slice("gudang:".length);
+          var targetGudang = sub.slice("gudang:".length);
+          aktif = (targetGudang === "BMN" && halamanAktif === "bmn") ||
+                  (halamanAktif === "gudang" && bagianGudangAktif === targetGudang);
         }
         btn.classList.toggle("aktif", aktif);
       });
@@ -2700,7 +2741,8 @@
         personel: ["ddPersonel", "btnMenuDataPersonel"],
         rekap: ["ddRekap", "btnMenuRekapAbsensi"],
         pelanggaran: ["ddPelanggaran", "btnMenuPoinPelanggaran"],
-        gudang: ["ddGudang", "btnMenuGudang"]
+        gudang: ["ddGudang", "btnMenuGudang"],
+        bmn: ["ddGudang", "btnMenuGudang"]
       };
 
       if (halamanAktif === hal && petaDd[hal]) {
@@ -2740,8 +2782,10 @@
         renderTabelBmn();
       }
 
+      var grupTerbuka = hal === "bmn" ? "gudang" : hal;
       Object.keys(petaDd).forEach(function(k) {
-        aturDropdownSidebar(petaDd[k][0], petaDd[k][1], k === hal);
+        if (k === "bmn") return;
+        aturDropdownSidebar(petaDd[k][0], petaDd[k][1], k === grupTerbuka);
       });
 
       pindahHalaman(hal);
@@ -3066,7 +3110,7 @@ function renderEng() {
     }
 
     function pindahHalaman(hal) {
-      var valid = ["personel", "pelanggaran", "rekap", "helpdesk", "gudang", "buku_saku", "bmn"];
+      var valid = ["personel", "pelanggaran", "rekap", "helpdesk", "gudang", "buku_saku", "surat_izin_vendor", "bmn"];
       halamanAktif = valid.indexOf(hal) !== -1 ? hal : "personel";
       var peta = {
         personel: ["halamanPersonel", "btnMenuDataPersonel"],
@@ -3075,6 +3119,7 @@ function renderEng() {
         helpdesk: ["halamanHelpdesk", "btnMenuHelpdesk"],
         gudang: ["halamanGudang", "btnMenuGudang"],
         buku_saku: ["halamanBukuSaku", "btnMenuBukuSaku"],
+        surat_izin_vendor: ["halamanSuratIzinVendor", "btnMenuSuratIzinVendor"],
         bmn: ["halamanBmn", "btnMenuBmn"]
       };
       Object.keys(peta).forEach(function(k) {
@@ -3498,15 +3543,7 @@ function renderEng() {
       document.getElementById("btnRekapSemua").style.display = masihAda ? "inline-block" : "none";
       document.getElementById("btnRekapRingkas").style.display = potongan.length > BATAS_REKAP_AWAL ? "inline-block" : "none";
 
-      var kolomTampil = kolomRekap;
-      if (bulanRekapAktif) {
-        var singkat = namaBulanSingkat(bulanRekapAktif);
-        var kolomBulan = kolomRekap.filter(function(k) { return String(k).trim().toLowerCase() === singkat || String(k).trim().toLowerCase() === bulanRekapAktif.toLowerCase(); });
-        var kolomIdentitas = kolomRekap.filter(function(k) { return /^(no|no\.|nip|nama|nama lengkap|jabatan|divisi|devisi|jenis kelamin|status)$/i.test(String(k).trim()); });
-        kolomTampil = kolomIdentitas.concat(kolomBulan.filter(function(k) { return kolomIdentitas.indexOf(k) === -1; }));
-        if (!kolomBulan.length) kolomTampil = kolomRekap;
-      }
-      kolomTampil = kolomTampil.filter(function(k) {
+      var kolomTampil = kolomRekap.filter(function(k) {
         return !/^(no|no\.)$/i.test(String(k).trim());
       });
       kolomTampil = ["No"].concat(kolomTampil);
