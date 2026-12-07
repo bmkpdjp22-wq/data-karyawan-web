@@ -3560,6 +3560,17 @@
       });
     }
 
+    // Urutkan: nomor SIK terbesar (input terakhir di Google Sheet) tampil paling atas, apa pun urutan dari server.
+    function sikUrutkanTerbaru(arr) {
+      return arr.map(function(r, i) { return { r: r, i: i, n: sikExtractUrut(r.nomor) }; })
+        .sort(function(a, b) {
+          var an = (a.n === null ? -1 : a.n), bn = (b.n === null ? -1 : b.n);
+          if (an !== bn) return bn - an;
+          return b.i - a.i;
+        })
+        .map(function(x) { return x.r; });
+    }
+
     function cetakSikFormatA4() {
       sikcTerpilih = {};
       document.getElementById("sikcPassword").value = "";
@@ -3623,7 +3634,6 @@
         var teks = [x.r.formattedNomor, x.r.nomor, x.r.nama, x.r.badan, x.r.lokasi, x.r.pekerjaan].join(" ").toLowerCase();
         return teks.indexOf(kw) !== -1;
       });
-      list.reverse();
       return list;
     }
 
@@ -3773,6 +3783,7 @@
           computedStatus: sikGetStatus(item)
         });
       });
+      sikRecords = sikUrutkanTerbaru(sikRecords);
       sikNextKode = nextKodeVal || sikNextKode || "";
       sikFormattedNomor = sikHitungKelanjutan(sikRecords);
       document.getElementById("sikKode").value = sikNextKode;
@@ -3855,7 +3866,7 @@
         tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada data SIK yang sesuai.</td></tr>';
         return;
       }
-      tbody.innerHTML = data.slice().reverse().map(function(row, idx) {
+      tbody.innerHTML = data.map(function(row, idx) {
         const isNonaktif = row.computedStatus === "NONAKTIF";
         const badge = isNonaktif
           ? '<span class="badge-gender" style="background:#fee2e2;color:#b91c1c;">NONAKTIF</span>'
