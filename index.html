@@ -913,7 +913,7 @@
         </div>
         <button type="button" class="login-btn" onclick="cekLoginDashboard()">Masuk</button>
         <div id="pesanSalahLogin" class="login-err">Kata sandi salah. Silakan coba lagi.</div>
-        <div class="lg2-note">Akun divisi hanya dapat melihat data divisinya sendiri, ditambah Buku Saku dan Helpdesk BM.<br>Jl. Gatot Subroto No. 40–42, Jakarta Selatan</div>
+        <div class="lg2-note">Akun divisi hanya dapat melihat data divisinya sendiri, ditambah Buku Saku, Helpdesk BM, dan Surat Izin Vendor (hanya lihat).<br>Jl. Gatot Subroto No. 40–42, Jakarta Selatan</div>
       </div>
     </div>
   </div>
@@ -1878,8 +1878,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       "Driver": "Driver#2026",
       "Receptionist": "Receptionist#2026"
     };
-    /* Halaman yang boleh dibuka akun divisi (Management Office bebas semua) */
-    const HALAMAN_AKSES_DIVISI = ["personel", "rekap", "pelanggaran", "helpdesk", "buku_saku"];
+    /* Halaman yang boleh dibuka akun divisi (Management Office bebas semua). Surat Izin Vendor: hanya lihat, tidak bisa input/edit */
+    const HALAMAN_AKSES_DIVISI = ["personel", "rekap", "pelanggaran", "helpdesk", "buku_saku", "surat_izin_vendor"];
     let timerAutoKeluar = null;
     const MODE_VENDOR_SIK = /[?&]form=vendor-sik(&|$)/.test(location.search);
 
@@ -1994,6 +1994,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var b = document.getElementById(petaTombol[hal]);
         if (b && b.parentNode && HALAMAN_AKSES_DIVISI.indexOf(hal) === -1) b.parentNode.style.display = "none";
       });
+      var btnInputSik = document.getElementById("toggleSikFormBtn");
+      if (btnInputSik) btnInputSik.style.display = "none";
+      var boxSik = document.getElementById("sikFormSection");
+      if (boxSik) boxSik.style.display = "none";
       document.querySelectorAll(".sub-menu-btn[data-sub]").forEach(function(btn) {
         var sub = btn.getAttribute("data-sub") || "";
         var nama = sub.slice(sub.indexOf(":") + 1);
@@ -2079,6 +2083,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (dv) divisi = dv;
       return _pilihSubMenuDivisiAsliAkses(hal, divisi);
     };
+
+    var _toggleSikFormAsliAkses = toggleSikForm;
+    toggleSikForm = function() {
+      if (divisiRoleAktif()) {
+        if (typeof showSikAlert === "function") showSikAlert("Akun divisi hanya dapat melihat data Surat Izin Vendor.", false);
+        return;
+      }
+      return _toggleSikFormAsliAkses.apply(this, arguments);
+    };
+    (function kunciSubmitSik() {
+      var f = document.getElementById("sikForm");
+      if (f) f.addEventListener("submit", function(e) {
+        if (divisiRoleAktif()) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }, true);
+    })();
 
     var _bukaFormPersonelAsliAkses = bukaFormPersonel;
     bukaFormPersonel = function(row) {
