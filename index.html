@@ -705,6 +705,58 @@
     }
     .rekap-editable { cursor: cell; }
     .rekap-editable:hover { outline: 1px dashed #eab308; outline-offset: -3px; }
+  
+    /* ===== CETAK SIK (modal password + pilih nomor + format surat A4) ===== */
+    #modalCetakSik .modal-isi { max-width: 640px; }
+    .sikc-hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+    .sikc-input { width: 100%; height: 34px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font-size: 13px; }
+    .sikc-input:focus { outline: 2px solid var(--accent-gold); outline-offset: -1px; }
+    .sikc-status { margin-top: 8px; font-size: 12px; min-height: 16px; color: var(--muted); }
+    .sikc-status.err { color: #dc2626; }
+    .sikc-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .sikc-toolbar .sikc-input { flex: 1 1 200px; width: auto; }
+    .sikc-list { border: 1px solid var(--border); border-radius: 10px; max-height: 300px; overflow: auto; }
+    .sikc-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 12.5px; }
+    .sikc-item:last-child { border-bottom: 0; }
+    .sikc-item:hover { background: var(--row-hover); }
+    .sikc-item input { margin-top: 3px; flex: 0 0 auto; }
+    .sikc-item b { display: block; }
+    .sikc-item span { color: var(--muted); font-size: 11.5px; }
+    #sikPrintArea { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 14mm 18mm; }
+      body > *:not(#sikPrintArea) { display: none !important; }
+      html, body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; display: block !important; }
+      #sikPrintArea { display: block !important; }
+      #sikPrintArea .sik-page { page-break-after: always; break-after: page; }
+      #sikPrintArea .sik-page:last-child { page-break-after: auto; break-after: auto; }
+    }
+    #sikPrintArea .sik-page { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.38; color: #000; background: #fff; }
+    #sikPrintArea .sik-kop { display: flex; align-items: center; gap: 14px; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; }
+    #sikPrintArea .sik-kop img { width: 74px; height: 74px; object-fit: contain; flex: 0 0 auto; }
+    #sikPrintArea .sik-kop .sik-kop-teks { flex: 1; text-align: center; }
+    #sikPrintArea .sik-kop .k1 { font-size: 12pt; font-weight: 700; text-transform: uppercase; }
+    #sikPrintArea .sik-kop .k2 { font-size: 13.5pt; font-weight: 700; text-transform: uppercase; }
+    #sikPrintArea .sik-kop .k3 { font-size: 13.5pt; font-weight: 700; text-transform: uppercase; }
+    #sikPrintArea .sik-kop .k4 { font-size: 9.5pt; margin-top: 2px; }
+    #sikPrintArea .sik-judul { text-align: center; margin: 6px 0 12px; }
+    #sikPrintArea .sik-judul h2 { margin: 0; font-size: 13pt; text-decoration: underline; text-transform: uppercase; }
+    #sikPrintArea .sik-judul div { font-size: 12pt; }
+    #sikPrintArea p { margin: 0 0 8px; text-align: justify; }
+    #sikPrintArea table.sik-t { border-collapse: collapse; margin: 0 0 8px 14px; width: calc(100% - 14px); }
+    #sikPrintArea table.sik-t td { padding: 1.5px 0; vertical-align: top; }
+    #sikPrintArea table.sik-t td.l { width: 150px; }
+    #sikPrintArea table.sik-t td.s { width: 14px; }
+    #sikPrintArea ol { margin: 0 0 8px; padding-left: 36px; }
+    #sikPrintArea ol li { text-align: justify; margin-bottom: 2px; }
+    #sikPrintArea .sik-ttd { display: flex; justify-content: space-between; margin-top: 14px; page-break-inside: avoid; break-inside: avoid; }
+    #sikPrintArea .sik-ttd .kol { width: 48%; text-align: center; }
+    #sikPrintArea .sik-ttd .ruang { position: relative; height: 96px; }
+    #sikPrintArea .sik-ttd .ruang img { position: absolute; object-fit: contain; }
+    #sikPrintArea .sik-ttd .ruang .img-ttd { left: 50%; top: 4px; height: 82px; transform: translateX(-50%); }
+    #sikPrintArea .sik-ttd .ruang .img-stempel { left: 50%; top: -4px; height: 100px; transform: translateX(-95%); opacity: 0.88; }
+    #sikPrintArea .sik-ttd .nama { font-weight: 700; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -1528,6 +1580,39 @@
       </div>
     </div>
   </div>
+
+  <div id="modalCetakSik" class="modal-backdrop" onclick="if(event.target.id==='modalCetakSik') tutupCetakSik()">
+    <div class="modal-isi">
+      <h3 style="margin-top:0;" id="sikcJudul">Cetak Surat Izin Kerja</h3>
+
+      <div id="sikcTahapPassword">
+        <p class="sikc-hint">Surat izin kerja memuat tanda tangan dan stempel resmi. Masukkan password cetak untuk melanjutkan.</p>
+        <input type="password" id="sikcPassword" class="sikc-input" placeholder="Password cetak" autocomplete="off" onkeydown="if(event.key==='Enter') verifikasiPasswordCetakSik()" />
+        <div class="sikc-status" id="sikcStatusPw"></div>
+        <div class="modal-actions">
+          <button class="btn-dark" onclick="verifikasiPasswordCetakSik()">Lanjut</button>
+          <button class="btn-sec" onclick="tutupCetakSik()">Batal</button>
+        </div>
+      </div>
+
+      <div id="sikcTahapPilih" style="display:none;">
+        <p class="sikc-hint">Pilih nomor SIK yang akan dicetak. Tiap surat dicetak pada 1 halaman A4.</p>
+        <div class="sikc-toolbar">
+          <input type="text" id="sikcCari" class="sikc-input" placeholder="Cari nomor, nama, PT..." oninput="renderDaftarCetakSik()" />
+          <button type="button" class="btn-mini" onclick="pilihSemuaCetakSik(true)">Pilih semua</button>
+          <button type="button" class="btn-mini" onclick="pilihSemuaCetakSik(false)">Kosongkan</button>
+        </div>
+        <div class="sikc-list" id="sikcDaftar"></div>
+        <div class="sikc-status" id="sikcStatusPilih"></div>
+        <div class="modal-actions">
+          <button class="btn-dark" id="sikcBtnCetak" onclick="jalankanCetakSik()">Cetak Terpilih</button>
+          <button class="btn-sec" onclick="tutupCetakSik()">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sikPrintArea"></div>
 
   <script>
     const KATA_SANDI_LOGIN = "KapalApi";
@@ -3432,8 +3517,250 @@
       applySikFilters();
     }
 
+    /* ===== CETAK SIK: PENGATURAN (silakan sesuaikan) ===== */
+    // Password cetak disimpan dalam bentuk hash SHA-256 (bukan teks asli).
+    // Password bawaan: BM-KPDJP@2026  -> ganti hash di bawah untuk password baru (cara membuat hash ada di catatan).
+    const SIK_PASSWORD_HASH = "2f9110f353ea03c97c437cb801befead15df970f465046e759a4b92193eca45f";
+    // File gambar diletakkan di folder yang sama dengan index.html pada GitHub.
+    const SIK_IMG_LOGO = "logo-djp.png";
+    const SIK_IMG_TTD = "ttd.png";
+    const SIK_IMG_STEMPEL = "stempel.png";
+    const SIK_KOP = {
+      baris1: "Kementerian Keuangan Republik Indonesia",
+      baris2: "Direktorat Jenderal Pajak",
+      baris3: "Kantor Pusat",
+      alamat: "Jl. Jenderal Gatot Subroto No. 40-42, Jakarta Selatan 12190 • www.pajak.go.id"
+    };
+    const SIK_PEJABAT = {
+      kota: "Jakarta",
+      jabatan: "Kepala Subbagian Building Management",
+      nama: "NAMA PEJABAT",
+      nip: "NIP. 000000000 000000 0 000"
+    };
+    const SIK_KETENTUAN = [
+      "Pelaksana pekerjaan wajib membawa dan menunjukkan surat izin kerja ini beserta kartu identitas kepada petugas keamanan.",
+      "Pekerjaan hanya boleh dilakukan di lokasi dan pada waktu yang tercantum dalam surat ini.",
+      "Wajib menggunakan alat pelindung diri (APD) dan menjaga keselamatan, kebersihan, serta ketertiban selama bekerja.",
+      "Segala kerusakan atau kerugian akibat pelaksanaan pekerjaan menjadi tanggung jawab pelaksana pekerjaan.",
+      "Pekerjaan di luar waktu yang diizinkan atau perpanjangan waktu harus mendapat persetujuan tertulis dari Building Management."
+    ];
+    const SIK_BATAS_SALAH_PW = 5;
+    const SIK_KUNCI_DETIK = 60;
+    var sikcSalahPw = 0;
+    var sikcKunciSampai = 0;
+    var sikcTerpilih = {};
+
+    function sikcHashTeks(teks) {
+      if (!window.crypto || !window.crypto.subtle) return Promise.reject(new Error("no-subtle"));
+      var data = new TextEncoder().encode(teks);
+      return window.crypto.subtle.digest("SHA-256", data).then(function(buf) {
+        return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      });
+    }
+
     function cetakSikFormatA4() {
-      window.print();
+      sikcTerpilih = {};
+      document.getElementById("sikcPassword").value = "";
+      document.getElementById("sikcStatusPw").textContent = "";
+      document.getElementById("sikcStatusPw").className = "sikc-status";
+      document.getElementById("sikcTahapPassword").style.display = "block";
+      document.getElementById("sikcTahapPilih").style.display = "none";
+      document.getElementById("modalCetakSik").classList.add("aktif");
+      setTimeout(function() { document.getElementById("sikcPassword").focus(); }, 50);
+    }
+
+    function tutupCetakSik() {
+      document.getElementById("modalCetakSik").classList.remove("aktif");
+      document.getElementById("sikcPassword").value = "";
+      document.getElementById("sikcTahapPassword").style.display = "block";
+      document.getElementById("sikcTahapPilih").style.display = "none";
+      sikcTerpilih = {};
+    }
+
+    function verifikasiPasswordCetakSik() {
+      var st = document.getElementById("sikcStatusPw");
+      var sisa = Math.ceil((sikcKunciSampai - Date.now()) / 1000);
+      if (sisa > 0) {
+        st.className = "sikc-status err";
+        st.textContent = "Terlalu banyak percobaan. Coba lagi dalam " + sisa + " detik.";
+        return;
+      }
+      var pw = document.getElementById("sikcPassword").value;
+      if (!pw) { st.className = "sikc-status err"; st.textContent = "Password wajib diisi."; return; }
+      sikcHashTeks(pw).then(function(h) {
+        if (h === SIK_PASSWORD_HASH) {
+          sikcSalahPw = 0;
+          document.getElementById("sikcPassword").value = "";
+          document.getElementById("sikcTahapPassword").style.display = "none";
+          document.getElementById("sikcTahapPilih").style.display = "block";
+          document.getElementById("sikcCari").value = "";
+          renderDaftarCetakSik();
+        } else {
+          sikcSalahPw++;
+          if (sikcSalahPw >= SIK_BATAS_SALAH_PW) {
+            sikcSalahPw = 0;
+            sikcKunciSampai = Date.now() + SIK_KUNCI_DETIK * 1000;
+            st.textContent = "Password salah berulang kali. Dikunci " + SIK_KUNCI_DETIK + " detik.";
+          } else {
+            st.textContent = "Password salah.";
+          }
+          st.className = "sikc-status err";
+          document.getElementById("sikcPassword").value = "";
+        }
+      }).catch(function() {
+        st.className = "sikc-status err";
+        st.textContent = "Browser tidak mendukung verifikasi password (gunakan HTTPS).";
+      });
+    }
+
+    function sikcDaftarTampil() {
+      var kw = (document.getElementById("sikcCari").value || "").toLowerCase().trim();
+      var list = sikRecords.map(function(r, i) { return { r: r, i: i }; });
+      list = list.filter(function(x) {
+        if (!kw) return true;
+        var teks = [x.r.formattedNomor, x.r.nomor, x.r.nama, x.r.badan, x.r.lokasi, x.r.pekerjaan].join(" ").toLowerCase();
+        return teks.indexOf(kw) !== -1;
+      });
+      list.reverse();
+      return list;
+    }
+
+    function renderDaftarCetakSik() {
+      var box = document.getElementById("sikcDaftar");
+      var list = sikcDaftarTampil();
+      if (!list.length) {
+        box.innerHTML = '<div style="padding:14px; text-align:center; color:var(--muted); font-size:12.5px;">Tidak ada data SIK.</div>';
+      } else {
+        box.innerHTML = list.map(function(x) {
+          var cek = sikcTerpilih[x.i] ? " checked" : "";
+          return '<label class="sikc-item"><input type="checkbox" data-idx="' + x.i + '"' + cek + ' onchange="toggleCetakSik(' + x.i + ', this.checked)" />' +
+            '<div><b>' + escapeHtml(x.r.formattedNomor || x.r.nomor || "-") + '</b>' +
+            '<span>' + escapeHtml(x.r.nama || "-") + ' • ' + escapeHtml(x.r.badan || "-") + ' • ' + escapeHtml(x.r.tanggal || "-") + '</span></div></label>';
+        }).join("");
+      }
+      updateStatusPilihCetakSik();
+    }
+
+    function toggleCetakSik(idx, on) {
+      if (on) sikcTerpilih[idx] = true; else delete sikcTerpilih[idx];
+      updateStatusPilihCetakSik();
+    }
+
+    function pilihSemuaCetakSik(on) {
+      sikcDaftarTampil().forEach(function(x) {
+        if (on) sikcTerpilih[x.i] = true; else delete sikcTerpilih[x.i];
+      });
+      renderDaftarCetakSik();
+    }
+
+    function updateStatusPilihCetakSik() {
+      var n = Object.keys(sikcTerpilih).length;
+      var st = document.getElementById("sikcStatusPilih");
+      st.className = "sikc-status";
+      st.textContent = n + " surat dipilih.";
+    }
+
+    function sikcMuatGambar(url) {
+      return new Promise(function(resolve) {
+        var img = new Image();
+        var selesai = false;
+        var t = setTimeout(function() { if (!selesai) { selesai = true; resolve(""); } }, 4000);
+        img.onload = function() { if (!selesai) { selesai = true; clearTimeout(t); resolve(url); } };
+        img.onerror = function() { if (!selesai) { selesai = true; clearTimeout(t); resolve(""); } };
+        img.src = url;
+      });
+    }
+
+    function sikcTanggalPanjang(str) {
+      var d = sikParseDate(str);
+      if (!d) return String(str || "-");
+      var hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      return hari[d.getDay()] + ", " + d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear();
+    }
+
+    function sikcTanggalTanpaHari(str) {
+      var d = sikParseDate(str);
+      if (!d) return String(str || "");
+      var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      return d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear();
+    }
+
+    function sikcBangunSurat(row, g) {
+      var tgl = sikcTanggalPanjang(row.tanggal);
+      if (row.tanggalSd && String(row.tanggalSd).trim() !== String(row.tanggal || "").trim()) {
+        tgl += " s.d. " + sikcTanggalPanjang(row.tanggalSd);
+      }
+      var waktu = String(row.waktu || "-").trim();
+      var wSd = String(row.waktuSd || "").trim();
+      var teksWaktu = waktu + " WIB" + (wSd ? " s.d. " + (/^\d/.test(wSd) ? wSd + " WIB" : wSd) : "");
+      var tglSurat = sikcTanggalTanpaHari(row.tanggal);
+      var imgLogo = g.logo ? '<img src="' + escapeHtml(g.logo) + '" alt="" />' : '<div style="width:74px;height:74px;flex:0 0 auto;"></div>';
+      var imgTtd = g.ttd ? '<img class="img-ttd" src="' + escapeHtml(g.ttd) + '" alt="" />' : '';
+      var imgStempel = g.stempel ? '<img class="img-stempel" src="' + escapeHtml(g.stempel) + '" alt="" />' : '';
+      var ketentuan = SIK_KETENTUAN.map(function(k) { return "<li>" + escapeHtml(k) + "</li>"; }).join("");
+      return '<div class="sik-page">' +
+        '<div class="sik-kop">' + imgLogo +
+          '<div class="sik-kop-teks">' +
+            '<div class="k1">' + escapeHtml(SIK_KOP.baris1) + '</div>' +
+            '<div class="k2">' + escapeHtml(SIK_KOP.baris2) + '</div>' +
+            '<div class="k3">' + escapeHtml(SIK_KOP.baris3) + '</div>' +
+            '<div class="k4">' + escapeHtml(SIK_KOP.alamat) + '</div>' +
+          '</div>' +
+          '<div style="width:74px;flex:0 0 auto;"></div>' +
+        '</div>' +
+        '<div class="sik-judul"><h2>Surat Izin Kerja</h2><div>Nomor: ' + escapeHtml(row.formattedNomor || row.nomor || "-") + '</div></div>' +
+        '<p>Dengan ini Building Management Kantor Pusat Direktorat Jenderal Pajak memberikan izin kepada:</p>' +
+        '<table class="sik-t">' +
+          '<tr><td class="l">Nama</td><td class="s">:</td><td>' + escapeHtml(row.nama || "-") + '</td></tr>' +
+          '<tr><td class="l">Badan Usaha / PT</td><td class="s">:</td><td>' + escapeHtml(row.badan || "-") + '</td></tr>' +
+          '<tr><td class="l">Alamat</td><td class="s">:</td><td>' + escapeHtml(row.alamat || "-") + '</td></tr>' +
+          '<tr><td class="l">No. KTP / NIK</td><td class="s">:</td><td>' + escapeHtml(row.ktp || "-") + '</td></tr>' +
+          '<tr><td class="l">No. HP</td><td class="s">:</td><td>' + escapeHtml(row.noHp || "-") + '</td></tr>' +
+        '</table>' +
+        '<p>Untuk melaksanakan pekerjaan dengan rincian sebagai berikut:</p>' +
+        '<table class="sik-t">' +
+          '<tr><td class="l">Pekerjaan</td><td class="s">:</td><td>' + escapeHtml(row.pekerjaan || "-") + '</td></tr>' +
+          '<tr><td class="l">Lokasi</td><td class="s">:</td><td>' + escapeHtml(row.lokasi || "-") + '</td></tr>' +
+          '<tr><td class="l">Hari / Tanggal</td><td class="s">:</td><td>' + escapeHtml(tgl) + '</td></tr>' +
+          '<tr><td class="l">Waktu</td><td class="s">:</td><td>' + escapeHtml(teksWaktu) + '</td></tr>' +
+        '</table>' +
+        '<p>Dengan ketentuan sebagai berikut:</p>' +
+        '<ol>' + ketentuan + '</ol>' +
+        '<p>Demikian surat izin kerja ini dibuat untuk dilaksanakan sebagaimana mestinya.</p>' +
+        '<div class="sik-ttd">' +
+          '<div class="kol"><div>Pelaksana Pekerjaan,</div><div class="ruang"></div><div class="nama">' + escapeHtml(row.nama || "-") + '</div><div>' + escapeHtml(row.badan || "") + '</div></div>' +
+          '<div class="kol"><div>' + escapeHtml(SIK_PEJABAT.kota) + ', ' + escapeHtml(tglSurat) + '</div><div>' + escapeHtml(SIK_PEJABAT.jabatan) + ',</div>' +
+            '<div class="ruang">' + imgStempel + imgTtd + '</div>' +
+            '<div class="nama">' + escapeHtml(SIK_PEJABAT.nama) + '</div><div>' + escapeHtml(SIK_PEJABAT.nip) + '</div></div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function jalankanCetakSik() {
+      var idxs = Object.keys(sikcTerpilih).map(Number).sort(function(a, b) { return a - b; });
+      var st = document.getElementById("sikcStatusPilih");
+      if (!idxs.length) { st.className = "sikc-status err"; st.textContent = "Pilih minimal satu nomor SIK."; return; }
+      var btn = document.getElementById("sikcBtnCetak");
+      btn.disabled = true;
+      st.className = "sikc-status";
+      st.textContent = "Menyiapkan surat...";
+      Promise.all([sikcMuatGambar(SIK_IMG_LOGO), sikcMuatGambar(SIK_IMG_TTD), sikcMuatGambar(SIK_IMG_STEMPEL)]).then(function(res) {
+        var g = { logo: res[0], ttd: res[1], stempel: res[2] };
+        var area = document.getElementById("sikPrintArea");
+        area.innerHTML = idxs.map(function(i) { return sikcBangunSurat(sikRecords[i], g); }).join("");
+        var bersihkan = function() {
+          area.innerHTML = "";
+          window.removeEventListener("afterprint", bersihkan);
+        };
+        window.addEventListener("afterprint", bersihkan);
+        document.getElementById("modalCetakSik").classList.remove("aktif");
+        setTimeout(function() { window.print(); }, 150);
+        btn.disabled = false;
+        sikcTerpilih = {};
+        document.getElementById("sikcTahapPassword").style.display = "block";
+        document.getElementById("sikcTahapPilih").style.display = "none";
+      });
     }
 
     function terapkanDataSik(rawList, nextKodeVal) {
