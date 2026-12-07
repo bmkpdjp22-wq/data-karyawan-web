@@ -725,38 +725,43 @@
     #sikPrintArea { display: none; }
 
     @media print {
-      @page { size: A4 portrait; margin: 14mm 18mm; }
+      @page { size: A4 portrait; margin: 12mm 16mm; }
       body > *:not(#sikPrintArea) { display: none !important; }
       html, body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; display: block !important; }
       #sikPrintArea { display: block !important; }
       #sikPrintArea .sik-page { page-break-after: always; break-after: page; }
       #sikPrintArea .sik-page:last-child { page-break-after: auto; break-after: auto; }
     }
-    #sikPrintArea .sik-page { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.38; color: #000; background: #fff; }
-    #sikPrintArea .sik-kop { display: flex; align-items: center; gap: 14px; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; }
-    #sikPrintArea .sik-kop img { width: 74px; height: 74px; object-fit: contain; flex: 0 0 auto; }
-    #sikPrintArea .sik-kop .sik-kop-teks { flex: 1; text-align: center; }
-    #sikPrintArea .sik-kop .k1 { font-size: 12pt; font-weight: 700; text-transform: uppercase; }
-    #sikPrintArea .sik-kop .k2 { font-size: 13.5pt; font-weight: 700; text-transform: uppercase; }
-    #sikPrintArea .sik-kop .k3 { font-size: 13.5pt; font-weight: 700; text-transform: uppercase; }
-    #sikPrintArea .sik-kop .k4 { font-size: 9.5pt; margin-top: 2px; }
-    #sikPrintArea .sik-judul { text-align: center; margin: 6px 0 12px; }
-    #sikPrintArea .sik-judul h2 { margin: 0; font-size: 13pt; text-decoration: underline; text-transform: uppercase; }
-    #sikPrintArea .sik-judul div { font-size: 12pt; }
+    #sikPrintArea .sik-page { position: relative; height: 266mm; overflow: hidden; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.35; color: #000; background: #fff; }
+    #sikPrintArea .sik-kop { display: flex; align-items: center; gap: 12px; border-bottom: 2.5px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+    #sikPrintArea .sik-kop img { width: 70px; height: 70px; object-fit: contain; flex: 0 0 auto; }
+    #sikPrintArea .sik-kop .sik-kop-teks { flex: 1; }
+    #sikPrintArea .sik-kop .k1 { font-size: 11pt; font-weight: 700; text-transform: uppercase; }
+    #sikPrintArea .sik-kop .k2 { font-size: 13pt; font-weight: 700; text-transform: uppercase; }
+    #sikPrintArea .sik-kop .k3 { font-size: 11pt; font-weight: 700; text-transform: uppercase; }
+    #sikPrintArea .sik-kop .k4 { font-size: 8pt; line-height: 1.3; margin-top: 2px; }
+    #sikPrintArea .sik-judul { text-align: center; margin: 14px 0 12px; }
+    #sikPrintArea .sik-judul h2 { margin: 0; font-size: 13pt; font-weight: 700; text-decoration: underline; letter-spacing: 0.04em; }
+    #sikPrintArea .sik-judul div { font-size: 11pt; }
     #sikPrintArea p { margin: 0 0 8px; text-align: justify; }
-    #sikPrintArea table.sik-t { border-collapse: collapse; margin: 0 0 8px 14px; width: calc(100% - 14px); }
+    #sikPrintArea table.sik-t { border-collapse: collapse; margin: 0 0 8px 0; width: 100%; }
     #sikPrintArea table.sik-t td { padding: 1.5px 0; vertical-align: top; }
-    #sikPrintArea table.sik-t td.l { width: 150px; }
+    #sikPrintArea table.sik-t td.l { width: 128px; }
     #sikPrintArea table.sik-t td.s { width: 14px; }
-    #sikPrintArea ol { margin: 0 0 8px; padding-left: 36px; }
-    #sikPrintArea ol li { text-align: justify; margin-bottom: 2px; }
-    #sikPrintArea .sik-ttd { display: flex; justify-content: space-between; margin-top: 14px; page-break-inside: avoid; break-inside: avoid; }
-    #sikPrintArea .sik-ttd .kol { width: 48%; text-align: center; }
-    #sikPrintArea .sik-ttd .ruang { position: relative; height: 96px; }
+    #sikPrintArea .sik-ttd { margin: 14px 0 0 54%; page-break-inside: avoid; break-inside: avoid; }
+    #sikPrintArea .sik-ttd .ruang { position: relative; height: 88px; }
     #sikPrintArea .sik-ttd .ruang img { position: absolute; object-fit: contain; }
-    #sikPrintArea .sik-ttd .ruang .img-ttd { left: 50%; top: 4px; height: 82px; transform: translateX(-50%); }
-    #sikPrintArea .sik-ttd .ruang .img-stempel { left: 50%; top: -4px; height: 100px; transform: translateX(-95%); opacity: 0.88; }
-    #sikPrintArea .sik-ttd .nama { font-weight: 700; text-decoration: underline; }
+    #sikPrintArea .sik-ttd .ruang .img-ttd { left: 6px; top: 4px; height: 78px; }
+    #sikPrintArea .sik-ttd .ruang .img-stempel { left: -34px; top: -2px; height: 92px; opacity: 0.88; }
+    #sikPrintArea .sik-ttd .nama { font-weight: 700; }
+    #sikPrintArea table.sik-box { border-collapse: collapse; width: 100%; margin-top: 12px; table-layout: fixed; page-break-inside: avoid; break-inside: avoid; }
+    #sikPrintArea table.sik-box th, #sikPrintArea table.sik-box td { border: 1px solid #000; padding: 3px 5px; font-size: 9.5pt; text-align: center; }
+    #sikPrintArea table.sik-box th { font-weight: 700; }
+    #sikPrintArea table.sik-box td.hj { text-align: left; }
+    #sikPrintArea table.sik-box td.hj div { display: flex; justify-content: space-between; }
+    #sikPrintArea table.sik-box tr.sp td { height: 58px; }
+    #sikPrintArea table.sik-box tr.sp2 td { height: 14px; border-top: 0; }
+    #sikPrintArea .sik-kp { position: absolute; left: 0; bottom: 0; font-size: 9pt; }
   </style>
 </head>
 <body>
@@ -3525,25 +3530,22 @@
     const SIK_IMG_LOGO = "logo-djp.png";
     const SIK_IMG_TTD = "ttd.png";
     const SIK_IMG_STEMPEL = "stempel.png";
-    const SIK_KOP = {
-      baris1: "Kementerian Keuangan Republik Indonesia",
-      baris2: "Direktorat Jenderal Pajak",
-      baris3: "Kantor Pusat",
-      alamat: "Jl. Jenderal Gatot Subroto No. 40-42, Jakarta Selatan 12190 • www.pajak.go.id"
-    };
+    const SIK_KOP = [
+      { t: "KEMENTERIAN KEUANGAN REPUBLIK INDONESIA", c: "k1" },
+      { t: "DIREKTORAT JENDERAL PAJAK", c: "k2" },
+      { t: "SEKRETARIAT DIREKTORAT JENDERAL", c: "k3" },
+      { t: "JALAN JENDERAL GATOT SOEBROTO KAV. 40-42 JAKARTA 12190", c: "k4" },
+      { t: "TELEPON (021) 5250208, 5251609; FAKSIMILE (021) 5254701; SITUS www.pajak.go.id;", c: "k4" },
+      { t: "LAYANAN INFORMASI DAN PENGADUAN KRING PAJAK 1500200;", c: "k4" },
+      { t: "EMAIL pengaduan@pajak.go.id; informasi@pajak.go.id", c: "k4" }
+    ];
     const SIK_PEJABAT = {
       kota: "Jakarta",
-      jabatan: "Kepala Subbagian Building Management",
-      nama: "NAMA PEJABAT",
-      nip: "NIP. 000000000 000000 0 000"
+      jabatan: "Kasubbag Urusan Dalam",
+      nama: "Yulianto",
+      nip: "NIP. 19720703 199201 1 001"
     };
-    const SIK_KETENTUAN = [
-      "Pelaksana pekerjaan wajib membawa dan menunjukkan surat izin kerja ini beserta kartu identitas kepada petugas keamanan.",
-      "Pekerjaan hanya boleh dilakukan di lokasi dan pada waktu yang tercantum dalam surat ini.",
-      "Wajib menggunakan alat pelindung diri (APD) dan menjaga keselamatan, kebersihan, serta ketertiban selama bekerja.",
-      "Segala kerusakan atau kerugian akibat pelaksanaan pekerjaan menjadi tanggung jawab pelaksana pekerjaan.",
-      "Pekerjaan di luar waktu yang diizinkan atau perpanjangan waktu harus mendapat persetujuan tertulis dari Building Management."
-    ];
+    const SIK_KODE_ARSIP = "Kp. : PJ.015/PJ.0155";
     const SIK_BATAS_SALAH_PW = 5;
     const SIK_KUNCI_DETIK = 60;
     var sikcSalahPw = 0;
@@ -3671,69 +3673,70 @@
       });
     }
 
+    var SIK_NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    var SIK_NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    function sikcDua(n) { return (n < 10 ? "0" : "") + n; }
+
     function sikcTanggalPanjang(str) {
       var d = sikParseDate(str);
       if (!d) return String(str || "-");
-      var hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-      var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-      return hari[d.getDay()] + ", " + d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear();
+      return SIK_NAMA_HARI[d.getDay()] + ", " + sikcDua(d.getDate()) + " " + SIK_NAMA_BULAN[d.getMonth()] + " " + d.getFullYear();
     }
 
-    function sikcTanggalTanpaHari(str) {
-      var d = sikParseDate(str);
-      if (!d) return String(str || "");
-      var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-      return d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear();
+    function sikcTanggalHariIni() {
+      var d = new Date();
+      return sikcDua(d.getDate()) + " " + SIK_NAMA_BULAN[d.getMonth()] + " " + d.getFullYear();
+    }
+
+    function sikcKotakParaf(judul, kolomKiri) {
+      return '<table class="sik-box">' +
+        '<tr><th rowspan="1" style="width:25%;">' + judul + '</th><th colspan="3">Mengetahui</th></tr>' +
+        '<tr><td class="hj"><div><span>Hari/Tanggal</span><span>Jam</span></div></td><td>Building Management</td><td>Pengawas Teknis</td><td>Security</td></tr>' +
+        '<tr class="sp"><td></td><td></td><td></td><td></td></tr>' +
+      '</table>';
     }
 
     function sikcBangunSurat(row, g) {
       var tgl = sikcTanggalPanjang(row.tanggal);
       if (row.tanggalSd && String(row.tanggalSd).trim() !== String(row.tanggal || "").trim()) {
-        tgl += " s.d. " + sikcTanggalPanjang(row.tanggalSd);
+        tgl += " s/d " + sikcTanggalPanjang(row.tanggalSd);
       }
       var waktu = String(row.waktu || "-").trim();
       var wSd = String(row.waktuSd || "").trim();
-      var teksWaktu = waktu + " WIB" + (wSd ? " s.d. " + (/^\d/.test(wSd) ? wSd + " WIB" : wSd) : "");
-      var tglSurat = sikcTanggalTanpaHari(row.tanggal);
-      var imgLogo = g.logo ? '<img src="' + escapeHtml(g.logo) + '" alt="" />' : '<div style="width:74px;height:74px;flex:0 0 auto;"></div>';
+      var teksWaktu = waktu + (wSd ? " s/d " + wSd : "");
+      var imgLogo = g.logo ? '<img src="' + escapeHtml(g.logo) + '" alt="" />' : '<div style="width:70px;height:70px;flex:0 0 auto;"></div>';
       var imgTtd = g.ttd ? '<img class="img-ttd" src="' + escapeHtml(g.ttd) + '" alt="" />' : '';
       var imgStempel = g.stempel ? '<img class="img-stempel" src="' + escapeHtml(g.stempel) + '" alt="" />' : '';
-      var ketentuan = SIK_KETENTUAN.map(function(k) { return "<li>" + escapeHtml(k) + "</li>"; }).join("");
+      var kop = SIK_KOP.map(function(k) { return '<div class="' + k.c + '">' + escapeHtml(k.t) + '</div>'; }).join("");
       return '<div class="sik-page">' +
-        '<div class="sik-kop">' + imgLogo +
-          '<div class="sik-kop-teks">' +
-            '<div class="k1">' + escapeHtml(SIK_KOP.baris1) + '</div>' +
-            '<div class="k2">' + escapeHtml(SIK_KOP.baris2) + '</div>' +
-            '<div class="k3">' + escapeHtml(SIK_KOP.baris3) + '</div>' +
-            '<div class="k4">' + escapeHtml(SIK_KOP.alamat) + '</div>' +
-          '</div>' +
-          '<div style="width:74px;flex:0 0 auto;"></div>' +
-        '</div>' +
-        '<div class="sik-judul"><h2>Surat Izin Kerja</h2><div>Nomor: ' + escapeHtml(row.formattedNomor || row.nomor || "-") + '</div></div>' +
-        '<p>Dengan ini Building Management Kantor Pusat Direktorat Jenderal Pajak memberikan izin kepada:</p>' +
+        '<div class="sik-kop">' + imgLogo + '<div class="sik-kop-teks">' + kop + '</div></div>' +
+        '<div class="sik-judul"><h2>SURAT IZIN</h2><div>NOMOR ' + escapeHtml(row.formattedNomor || row.nomor || "-") + '</div></div>' +
+        '<p>Dengan ini memberikan izin ' + escapeHtml(row.nama || "-") + ' untuk melaksanakan pekerjaan ' + escapeHtml(row.pekerjaan || "-") + ' pada :</p>' +
+        '<table class="sik-t">' +
+          '<tr><td class="l">Tanggal</td><td class="s">:</td><td>' + escapeHtml(tgl) + '</td></tr>' +
+          '<tr><td class="l">Waktu</td><td class="s">:</td><td>' + escapeHtml(teksWaktu) + '</td></tr>' +
+          '<tr><td class="l">Lokasi</td><td class="s">:</td><td>' + escapeHtml(row.lokasi || "-") + '</td></tr>' +
+        '</table>' +
+        '<p>Penanggung jawab pekerjaan tersebut di atas adalah:</p>' +
         '<table class="sik-t">' +
           '<tr><td class="l">Nama</td><td class="s">:</td><td>' + escapeHtml(row.nama || "-") + '</td></tr>' +
-          '<tr><td class="l">Badan Usaha / PT</td><td class="s">:</td><td>' + escapeHtml(row.badan || "-") + '</td></tr>' +
           '<tr><td class="l">Alamat</td><td class="s">:</td><td>' + escapeHtml(row.alamat || "-") + '</td></tr>' +
-          '<tr><td class="l">No. KTP / NIK</td><td class="s">:</td><td>' + escapeHtml(row.ktp || "-") + '</td></tr>' +
-          '<tr><td class="l">No. HP</td><td class="s">:</td><td>' + escapeHtml(row.noHp || "-") + '</td></tr>' +
+          '<tr><td class="l">No. Identitas/NIP</td><td class="s">:</td><td>' + escapeHtml(row.ktp || "-") + '</td></tr>' +
+          '<tr><td class="l">Kontak</td><td class="s">:</td><td>' + escapeHtml(row.noHp || "-") + '</td></tr>' +
         '</table>' +
-        '<p>Untuk melaksanakan pekerjaan dengan rincian sebagai berikut:</p>' +
-        '<table class="sik-t">' +
-          '<tr><td class="l">Pekerjaan</td><td class="s">:</td><td>' + escapeHtml(row.pekerjaan || "-") + '</td></tr>' +
-          '<tr><td class="l">Lokasi</td><td class="s">:</td><td>' + escapeHtml(row.lokasi || "-") + '</td></tr>' +
-          '<tr><td class="l">Hari / Tanggal</td><td class="s">:</td><td>' + escapeHtml(tgl) + '</td></tr>' +
-          '<tr><td class="l">Waktu</td><td class="s">:</td><td>' + escapeHtml(teksWaktu) + '</td></tr>' +
-        '</table>' +
-        '<p>Dengan ketentuan sebagai berikut:</p>' +
-        '<ol>' + ketentuan + '</ol>' +
-        '<p>Demikian surat izin kerja ini dibuat untuk dilaksanakan sebagaimana mestinya.</p>' +
+        '<p>Apabila pekerjaan telah diselesaikan, penanggung jawab pekerjaan menyelesaikan administrasi berita acara serah terima dengan Building Management Kantor Pusat Direktorat Jenderal Pajak.</p>' +
+        '<p>Demikian surat izin ini dibuat untuk digunakan sebagaimana mestinya.</p>' +
         '<div class="sik-ttd">' +
-          '<div class="kol"><div>Pelaksana Pekerjaan,</div><div class="ruang"></div><div class="nama">' + escapeHtml(row.nama || "-") + '</div><div>' + escapeHtml(row.badan || "") + '</div></div>' +
-          '<div class="kol"><div>' + escapeHtml(SIK_PEJABAT.kota) + ', ' + escapeHtml(tglSurat) + '</div><div>' + escapeHtml(SIK_PEJABAT.jabatan) + ',</div>' +
-            '<div class="ruang">' + imgStempel + imgTtd + '</div>' +
-            '<div class="nama">' + escapeHtml(SIK_PEJABAT.nama) + '</div><div>' + escapeHtml(SIK_PEJABAT.nip) + '</div></div>' +
+          '<div>' + escapeHtml(SIK_PEJABAT.kota) + ', ' + sikcTanggalHariIni() + '</div>' +
+          '<div>' + escapeHtml(SIK_PEJABAT.jabatan) + '</div>' +
+          '<div class="ruang">' + imgStempel + imgTtd + '</div>' +
+          '<div class="nama">' + escapeHtml(SIK_PEJABAT.nama) + '</div>' +
+          '<div>' + escapeHtml(SIK_PEJABAT.nip) + '</div>' +
         '</div>' +
+        sikcKotakParaf("Mulai Bekerja") +
+        sikcKotakParaf("Selesai") +
+        '<div class="sik-kp">' + escapeHtml(SIK_KODE_ARSIP) + '</div>' +
       '</div>';
     }
 
