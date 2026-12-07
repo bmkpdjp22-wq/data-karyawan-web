@@ -3761,6 +3761,24 @@
       return '<div class="sik-page">' + s + '</div>';
     }
 
+    // Nama file PDF otomatis saat "Simpan sebagai PDF": No. SIK - Nama PT - Pekerjaan - Lokasi
+    function sikcBersihNama(t) {
+      return String(t || "").replace(/[\\\/:*?"<>|\r\n\t]+/g, "-").replace(/\s+/g, " ").replace(/-{2,}/g, "-").trim();
+    }
+    function sikcNamaFile(idxs) {
+      var r = sikRecords[idxs[0]];
+      var nomor = sikcBersihNama(r.formattedNomor || r.nomor);
+      var nama;
+      if (idxs.length === 1) {
+        nama = [nomor, sikcBersihNama(r.badan || r.nama), sikcBersihNama(r.pekerjaan), sikcBersihNama(r.lokasi)]
+          .filter(function(x) { return x; }).join(" - ");
+      } else {
+        var akhir = sikRecords[idxs[idxs.length - 1]];
+        nama = "SIK " + idxs.length + " surat - " + nomor + " s.d. " + sikcBersihNama(akhir.formattedNomor || akhir.nomor);
+      }
+      return nama.length > 150 ? nama.slice(0, 150).trim() : nama;
+    }
+
     function jalankanCetakSik() {
       var idxs = Object.keys(sikcTerpilih).map(Number).sort(function(a, b) { return a - b; });
       var st = document.getElementById("sikcStatusPilih");
@@ -3773,10 +3791,13 @@
         var g = { logo: res[0], ttd: res[1], stempel: res[2] };
         var area = document.getElementById("sikPrintArea");
         area.innerHTML = idxs.map(function(i) { return sikcBangunSurat(sikRecords[i], g); }).join("");
+        var judulAsli = document.title;
         var bersihkan = function() {
           area.innerHTML = "";
+          document.title = judulAsli;
           window.removeEventListener("afterprint", bersihkan);
         };
+        document.title = sikcNamaFile(idxs);
         window.addEventListener("afterprint", bersihkan);
         document.getElementById("modalCetakSik").classList.remove("aktif");
         setTimeout(function() { window.print(); }, 150);
