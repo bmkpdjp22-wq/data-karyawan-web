@@ -1130,11 +1130,11 @@
           <div class="sub-menu-list" id="ddGudang">
             <button type="button" class="sub-menu-btn" data-sub="gudang:Engineering" onclick="pilihSubMenuGudang('Engineering', this)">
               <span class="sub-div-label">Engineering</span>
-              <span class="sub-div-count" data-cnt-gudang="Engineering">3</span>
+              <span class="sub-div-count" data-cnt-gudang="Engineering">0</span>
             </button>
             <button type="button" class="sub-menu-btn" data-sub="gudang:Housekeeping" onclick="pilihSubMenuGudang('Housekeeping', this)">
               <span class="sub-div-label">Housekeeping</span>
-              <span class="sub-div-count" data-cnt-gudang="Housekeeping">3</span>
+              <span class="sub-div-count" data-cnt-gudang="Housekeeping">0</span>
             </button>
             <button type="button" class="sub-menu-btn" data-sub="gudang:BMN" onclick="klikMenuUtama('bmn')">
               <span class="sub-div-label">BMN</span>
@@ -1456,23 +1456,6 @@
           </div>
         </div>
 
-        <div class="info-grid-2">
-          <div class="panel-kartu">
-            <h3>Kontak Resmi Helpdesk BM</h3>
-            <p>Saluran komunikasi utama untuk pelaporan kendala gedung, AC, lift, listrik, kebersihan, dan keamanan di kompleks KPDJP.</p>
-            <div class="dok-item"><span><b>Telepon / Ekstensi</b></span><span>Ext. 50000</span></div>
-            <div class="dok-item"><span><b>WhatsApp Resmi</b></span><span>081188093005</span></div>
-            <div class="dok-item"><span><b>Email Helpdesk</b></span><span>bmkpdjp22@gmail.com</span></div>
-          </div>
-          <div class="panel-kartu">
-            <h3>Area Layanan Gedung</h3>
-            <p>Cakupan pelayanan Building Management meliputi seluruh gedung dan fasilitas pendukung di lingkungan KPDJP.</p>
-            <div class="dok-item"><span><b>Gedung Maríe Muhammad</b></span><span>27 Lantai Kerja &amp; 3 Basement</span></div>
-            <div class="dok-item"><span><b>Gedung Bhakti, Cakti &amp; Buddhi</b></span><span>Operasional &amp; Fasilitas Umum</span></div>
-            <div class="dok-item"><span><b>Jam Layanan</b></span><span>Senin–Jumat &amp; Shift Operasional 24 Jam</span></div>
-          </div>
-        </div>
-
         <div class="table-top">
           <div class="table-actions">
             <button class="btn-mini utama" id="hdTab_keluhan" onclick="hdPilihTab('keluhan')">Daftar Keluhan</button>
@@ -1545,52 +1528,9 @@
           </div>
         </div>
 
-        <div id="gudangUmum">
-          <div class="kpi-grid">
-            <div class="kpi klik" id="kpiGudangSemua" onclick="pilihBagianGudang('')">
-              <div class="k-label">Item Tampil</div>
-              <div class="k-row"><span class="k-val" id="valGudangTampil">0</span><span class="k-hint">Klik tampilkan semua</span></div>
-            </div>
-            <div class="kpi klik" id="kpiGudangEng" onclick="pilihBagianGudang('Engineering')">
-              <div class="k-label">Gudang Engineering</div>
-              <div class="k-row"><span class="k-val" id="valGudangEng">0</span><span class="k-hint">Klik filter Engineering</span></div>
-            </div>
-            <div class="kpi klik" id="kpiGudangHk" onclick="pilihBagianGudang('Housekeeping')">
-              <div class="k-label">Gudang Housekeeping</div>
-              <div class="k-row"><span class="k-val" id="valGudangHk">0</span><span class="k-hint">Klik filter Housekeeping</span></div>
-            </div>
-            <div class="kpi">
-              <div class="k-label">Stok Rendah</div>
-              <div class="k-row"><span class="k-val" id="valGudangRendah">0</span><span class="k-hint">Perlu pengadaan</span></div>
-            </div>
-          </div>
+        <div id="panelHk" style="display:none;padding:18px;color:var(--muted);">Data Gudang Housekeeping belum tersedia.</div>
 
-          <div class="table-top">
-            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
-              <span style="font-weight:700; font-size:13.5px;" id="judulTabelGudang">Daftar Stok Gudang</span>
-              <span class="divisi-count-inline" id="infoDivisiGudangSamping"></span>
-            </div>
-          </div>
-
-          <div class="box">
-            <table>
-              <thead>
-                <tr>
-                  <th>No</th>
-                  <th>Kode Item</th>
-                  <th>Bagian Gudang</th>
-                  <th>Nama Barang / Material</th>
-                  <th>Satuan</th>
-                  <th>Stok Saat Ini</th>
-                  <th>Status Stok</th>
-                </tr>
-              </thead>
-              <tbody id="isiTabelGudang"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="panelEng" style="display:none;">
+        <div id="panelEng">
           <div class="kpi-grid">
             <div class="kpi"><div class="k-label">Master Barang</div><div class="k-row"><span class="k-val" id="valEngMaster">0</span><span class="k-hint">Jenis barang</span></div></div>
             <div class="kpi"><div class="k-label">Barang Keluar</div><div class="k-row"><span class="k-val" id="valEngKeluar">0</span><span class="k-hint">Transaksi</span></div></div>
@@ -2369,15 +2309,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     let halamanAktif = "personel";
     let bagianGudangAktif = "";
     let hitungDivisiPersonelTerakhir = {};
-
-    const DATA_GUDANG_CONTOH = [
-      { kode: "GDG-ENG-01", bagian: "Engineering", nama: "Lampu LED Tube T8 18W", satuan: "Buah", stok: 120, min: 30 },
-      { kode: "GDG-ENG-02", bagian: "Engineering", nama: "Filter Udara AHU / FCU", satuan: "Lembar", stok: 18, min: 25 },
-      { kode: "GDG-ENG-03", bagian: "Engineering", nama: "MCB Schneider 1 Phase 16A", satuan: "Buah", stok: 45, min: 15 },
-      { kode: "GDG-HK-01", bagian: "Housekeeping", nama: "Cairan Pembersih Lantai (Floor Cleaner)", satuan: "Jerigen 5L", stok: 38, min: 15 },
-      { kode: "GDG-HK-02", bagian: "Housekeeping", nama: "Kantong Sampah Besar (Trash Bag)", satuan: "Pack", stok: 12, min: 20 },
-      { kode: "GDG-HK-03", bagian: "Housekeeping", nama: "Microfiber Cloth All-Purpose", satuan: "Lusin", stok: 28, min: 10 }
-    ];
 
     const BATAS_PELANGGARAN_AWAL = 50;
     let batasPelanggaranTampil = BATAS_PELANGGARAN_AWAL;
@@ -3998,6 +3929,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
 
       document.getElementById("valEngMaster").textContent = (dataEng.master.rows || []).length;
+      var bdgEng = document.querySelector("[data-cnt-gudang=\"Engineering\"]");
+      if (bdgEng) bdgEng.textContent = (dataEng.master.rows || []).length;
       document.getElementById("valEngKeluar").textContent = (dataEng.keluar.rows || []).length;
       document.getElementById("valEngMasuk").textContent = (dataEng.masuk.rows || []).length;
 
@@ -4079,61 +4012,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function renderTabelGudang() {
       var bag = bagianGudangAktif || (document.getElementById("filterBagianGudang") ? document.getElementById("filterBagianGudang").value : "");
-      var eng = bag === "Engineering";
+      var hk = bag === "Housekeeping";
 
-      document.getElementById("gudangUmum").style.display = eng ? "none" : "block";
-      document.getElementById("panelEng").style.display = eng ? "block" : "none";
+      document.getElementById("panelEng").style.display = hk ? "none" : "block";
+      document.getElementById("panelHk").style.display = hk ? "block" : "none";
       document.getElementById("judulHeroGudang").textContent = bag ? "GUDANG BM KPDJP • " + bag.toUpperCase() : "GUDANG BM KPDJP";
 
-      if (eng) { renderEng(); return; }
-
-      var kata = (document.getElementById("cariGudang").value || "").toLowerCase().trim();
-      var jmlEng = DATA_GUDANG_CONTOH.filter(function(x) { return x.bagian === "Engineering"; }).length;
-      var jmlHk = DATA_GUDANG_CONTOH.filter(function(x) { return x.bagian === "Housekeeping"; }).length;
-      var jmlRendah = DATA_GUDANG_CONTOH.filter(function(x) { return x.stok <= x.min; }).length;
-
-      document.getElementById("valGudangEng").textContent = jmlEng;
-      document.getElementById("valGudangHk").textContent = jmlHk;
-      document.getElementById("valGudangRendah").textContent = jmlRendah;
-
-      var hitungBagHasil = {};
-      var tersaring = DATA_GUDANG_CONTOH.filter(function(item) {
-        var okK = !kata || (item.kode + " " + item.bagian + " " + item.nama + " " + item.satuan).toLowerCase().indexOf(kata) !== -1;
-        if (okK && item.bagian) hitungBagHasil[item.bagian] = (hitungBagHasil[item.bagian] || 0) + 1;
-        return (!bag || item.bagian === bag) && okK;
-      });
-
-      perbaruiBadgeDivisiSidebar("gudang", hitungBagHasil);
-
-      document.getElementById("valGudangTampil").textContent = tersaring.length;
-      document.getElementById("infoBarisGudang").textContent = "Item tampil: " + tersaring.length + " dari " + DATA_GUDANG_CONTOH.length;
-      document.getElementById("judulTabelGudang").textContent = bag ? "Daftar Stok Gudang • " + bag : "Daftar Stok Gudang (Engineering & Housekeeping)";
-      document.getElementById("infoDivisiGudangSamping").textContent = bag ? "— " + tersaring.length + " item" : "— Total " + DATA_GUDANG_CONTOH.length + " item";
-
-      document.getElementById("kpiGudangSemua").classList.toggle("aktif", !bag);
-      document.getElementById("kpiGudangEng").classList.toggle("aktif", bag === "Engineering");
-      document.getElementById("kpiGudangHk").classList.toggle("aktif", bag === "Housekeeping");
-
-      if (!tersaring.length) {
-        document.getElementById("isiTabelGudang").innerHTML = "<tr><td colspan='7' style='text-align:center;padding:18px;color:var(--muted);'>Tidak ada item gudang yang cocok.</td></tr>";
+      if (hk) {
+        var eb = document.getElementById("infoBarisGudang");
+        if (eb) eb.textContent = "Item tampil: 0";
         return;
       }
-
-      document.getElementById("isiTabelGudang").innerHTML = tersaring.map(function(it, idx) {
-        var rendah = it.stok <= it.min;
-        var badge = rendah
-          ? '<span class="badge-gender" style="background:#fee2e2;color:#b91c1c;">Stok Rendah</span>'
-          : '<span class="badge-gender" style="background:#dcfce7;color:#15803d;">Aman</span>';
-        return '<tr class="data-row">' +
-          "<td>" + (idx + 1) + "</td>" +
-          "<td><span class='cell-nowrap'>" + escapeHtml(it.kode) + "</span></td>" +
-          "<td><span class='badge-gender badge-laki'>" + escapeHtml(it.bagian) + "</span></td>" +
-          "<td><b>" + escapeHtml(it.nama) + "</b></td>" +
-          "<td>" + escapeHtml(it.satuan) + "</td>" +
-          "<td><b>" + escapeHtml(String(it.stok)) + "</b></td>" +
-          "<td>" + badge + "</td>" +
-          "</tr>";
-      }).join("");
+      renderEng();
     }
 
     const SIK_GAS_URL = "https://script.google.com/macros/s/AKfycbyHXGt16GJVhJI2Iy5s8tNRKswBKL-6dfstaDl_uYoryGJIL6KxDFO3uJuwnwX3GrsR/exec";
@@ -5302,7 +5192,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (halamanAktif === "surat_izin_vendor" && !sikRecords.length) loadSikData(false);
       if (halamanAktif === "gudang") {
         renderTabelGudang();
-        if (bagianGudangAktif === "Engineering" && !dataEng.master) {
+        if (bagianGudangAktif !== "Housekeeping" && !dataEng.master) {
           muatEng(false);
         }
       }
