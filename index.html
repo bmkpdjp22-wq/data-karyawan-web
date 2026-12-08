@@ -1536,7 +1536,7 @@
               <button class="btn-mini utama" id="tabEng_master" onclick="pilihTabEng('master')">Master Barang</button>
               <button class="btn-mini" id="tabEng_keluar" onclick="pilihTabEng('keluar')">Barang Keluar</button>
               <button class="btn-mini" id="tabEng_masuk" onclick="pilihTabEng('masuk')">Barang Masuk</button>
-              <button class="btn-mini" onclick="muatEng(true)">Refresh</button>
+              <button class="btn-mini" id="tabEng_refresh" onclick="muatEng(true)">Refresh</button>
             </div>
             <span class="divisi-count-inline" id="infoEng"></span>
           </div>
@@ -3767,6 +3767,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async function muatEng(paksa) {
       if (sedangMuatEng) return;
       sedangMuatEng = true;
+      var btnRef = document.getElementById("tabEng_refresh");
+      if (btnRef) { btnRef.disabled = true; btnRef.textContent = "Memuat..."; }
       var elInfo = document.getElementById("infoEng");
       if (elInfo) elInfo.textContent = "— Memuat data...";
 
@@ -3786,6 +3788,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }));
 
       sedangMuatEng = false;
+      if (btnRef) { btnRef.disabled = false; btnRef.textContent = "Refresh"; }
       renderEng();
     }
 
