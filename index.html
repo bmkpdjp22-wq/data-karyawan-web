@@ -1479,6 +1479,7 @@
             <button class="btn-mini" id="hdTab_laporan" onclick="hdPilihTab('laporan')">Laporan Pekerjaan</button>
             <button class="btn-mini" id="hdTab_pm" onclick="hdPilihTab('pm')">Non-Keluhan (PM)</button>
             <button class="btn-mini" id="btnRefreshHelpdesk" onclick="hdMuat(false)">Refresh</button>
+            <button class="btn-mini utama" id="hdBtnTambah" style="display:none;" onclick="hdFormKeluhan(null)">+ Keluhan Baru</button>
           </div>
           <span class="divisi-count-inline" id="infoHelpdesk"></span>
         </div>
@@ -1488,7 +1489,7 @@
             <thead><tr>
               <th>No</th><th>No WO</th><th>Waktu</th><th>Pelapor</th><th>Bagian</th><th>Ext</th><th>Uraian</th>
               <th>Jenis Pekerjaan</th><th>Gedung</th><th>Detail Lokasi</th><th>Sumber</th><th>Penanggung Jawab</th>
-              <th>Keterangan</th><th>Kepentingan</th>
+              <th>Keterangan</th><th>Kepentingan</th><th id="hdThAksi" style="display:none;">Aksi</th>
             </tr></thead>
             <tbody id="hdTbl_keluhan"></tbody>
           </table>
@@ -1603,6 +1604,7 @@
               <button class="btn-mini" id="tabEng_keluar" onclick="pilihTabEng('keluar')">Barang Keluar</button>
               <button class="btn-mini" id="tabEng_masuk" onclick="pilihTabEng('masuk')">Barang Masuk</button>
               <button class="btn-mini" id="tabEng_refresh" onclick="muatEng(true)">Refresh</button>
+              <button class="btn-mini utama" id="btnEngTambah" style="display:none;" onclick="engBukaForm('')">+ Tambah</button>
             </div>
             <span class="divisi-count-inline" id="infoEng"></span>
           </div>
@@ -3858,6 +3860,119 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       renderEng();
     }
 
+    /* ----- Tambah / Edit / Hapus data Gudang Engineering (hanya Management Office) ----- */
+    var ENG_KUNCI = { master: "kodebarang", keluar: "idtransaksi", masuk: "idtransaksi" };
+    function engBolehUbah() { return ambilRoleLogin() === NAMA_MANAJEMEN; }
+    function engNormH(h) { return String(h == null ? "" : h).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+    function engDatalist(id, arr) {
+      var el = document.getElementById(id);
+      if (!el) { el = document.createElement("datalist"); el.id = id; document.body.appendChild(el); }
+      el.innerHTML = (arr || []).map(function (v) { return "<option value=\"" + escapeHtml(v) + "\">"; }).join("");
+    }
+    function engPad(n) { return String(n).padStart(2, "0"); }
+    /* "26/11/2026 7:00:00" -> "2026-11-26T07:00" (untuk input datetime-local) */
+    function engTglInput(v) {
+      var m = String(v || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2}):(\d{2}))?/);
+      if (m) return m[3] + "-" + engPad(m[2]) + "-" + engPad(m[1]) + "T" + engPad(m[4] || 0) + ":" + (m[5] || "00");
+      return /^\d{4}-\d{2}-\d{2}T/.test(String(v || "")) ? String(v) : "";
+    }
+    /* "2026-11-26T07:00" -> "26/11/2026 07:00:00" */
+    function engInputTgl(v) {
+      var m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+      return m ? m[3] + "/" + m[2] + "/" + m[1] + " " + (m[4] || "00") + ":" + (m[5] || "00") + ":00" : String(v || "");
+    }
+    function engUnik(idx) {
+      var rows = (dataEng.master && dataEng.master.rows) || [], set = {};
+      rows.forEach(function (r) { var v = String(r[idx] || "").trim(); if (v) set[v] = 1; });
+      return Object.keys(set).sort();
+    }
+    function engSekarangLokal() {
+      var x = new Date();
+      return x.getFullYear() + "-" + engPad(x.getMonth() + 1) + "-" + engPad(x.getDate()) + "T" + engPad(x.getHours()) + ":" + engPad(x.getMinutes());
+    }
+
+    function engBukaForm(kunciEdit) {
+      if (!tulisSiap()) return;
+      if (!engBolehUbah()) { alert("Hanya akun Management Office yang dapat mengubah data."); return; }
+      var t = tabEngAktif, d = dataEng[t];
+      if (!d || d.err || !(d.head || []).length) { alert("Data belum termuat. Klik Refresh lalu coba lagi."); return; }
+      var head = d.head, hn = head.map(engNormH), ki = hn.indexOf(ENG_KUNCI[t]);
+      if (ki === -1) { alert("Kolom " + (t === "master" ? "Kode Barang" : "ID Transaksi") + " tidak ditemukan di sheet."); return; }
+      var edit = !!kunciEdit;
+      var awal = {};
+      if (edit) {
+        var row = (d.rows || []).find(function (r) { return String(r[ki] == null ? "" : r[ki]).trim() === kunciEdit; });
+        if (!row) { alert("Data tidak ditemukan. Klik Refresh lalu coba lagi."); return; }
+        head.forEach(function (h, i) { awal[h] = row[i] == null ? "" : String(row[i]).trim(); });
+      }
+
+      var mh = (dataEng.master && dataEng.master.head) || [], mn = mh.map(engNormH);
+      var iKode = mn.indexOf("kodebarang"), iNama = mn.indexOf("namabarang"), iKat = mn.indexOf("kategori"), iSat = mn.indexOf("satuan");
+      if (iKode !== -1) engDatalist("dlEngKode", engUnik(iKode));
+      if (iKat !== -1) engDatalist("dlEngKat", engUnik(iKat));
+      if (iSat !== -1) engDatalist("dlEngSat", engUnik(iSat));
+
+      var fields = [];
+      head.forEach(function (h, i) {
+        if (!String(h || "").trim()) return;
+        var n = hn[i], f = { k: h, label: String(h).trim() };
+        if (i === ki) {
+          if (edit) f.readonly = true;
+          else if (t === "master") f.wajib = true;
+          else f.label += " (kosongkan = otomatis)";
+        }
+        if (t === "master" && n === "namabarang") f.wajib = true;
+        if (n.indexOf("tanggal") === 0) {
+          f.tipe = "datetime-local";
+          awal[h] = edit ? engTglInput(awal[h]) : engSekarangLokal();
+        }
+        if (/^(jumlah|stok)/.test(n)) { f.tipe = "number"; f.step = "any"; if (t !== "master" && n.indexOf("jumlah") === 0) f.wajib = true; }
+        if (n === "kategori") f.list = "dlEngKat";
+        if (n === "satuan" || n === "satua") f.list = "dlEngSat";
+        if (t !== "master" && n === "kodebarang") {
+          f.wajib = true; f.list = "dlEngKode";
+          f.onInput = function (v) {
+            var m = (dataEng.master.rows || []).find(function (r) { return String(r[iKode] || "").trim() === v.trim(); });
+            if (!m) return;
+            head.forEach(function (hh, j) {
+              var nn = hn[j];
+              if (nn === "namabarang" && iNama !== -1) setNilaiForm(hh, m[iNama]);
+              if (nn === "kategori" && iKat !== -1) setNilaiForm(hh, m[iKat]);
+              if ((nn === "satuan" || nn === "satua") && iSat !== -1) setNilaiForm(hh, m[iSat]);
+            });
+          };
+        }
+        fields.push(f);
+      });
+
+      var judul = (edit ? "Edit " : "Tambah ") + (t === "master" ? "Barang" : (t === "keluar" ? "Barang Keluar" : "Barang Masuk"));
+      bukaForm(judul, fields, awal, async function (nilai) {
+        var data = {};
+        fields.forEach(function (f) {
+          var v = nilai[f.k] == null ? "" : String(nilai[f.k]);
+          var lama = awal[f.k] == null || awal[f.k] === "-" ? "" : String(awal[f.k]).trim();
+          if (edit) { if (v !== lama) data[f.k] = f.tipe === "datetime-local" ? engInputTgl(v) : v; }
+          else if (v !== "") data[f.k] = f.tipe === "datetime-local" ? engInputTgl(v) : v;
+        });
+        if (edit && !Object.keys(data).length) throw new Error("Tidak ada perubahan.");
+        await kirimTulis({ action: "gudang_ubah", mode: edit ? "edit" : "tambah", tab: t, kunci: kunciEdit || "", data: data });
+        setTimeout(function () { muatEng(true); }, 800);
+      });
+    }
+
+    async function engHapus(kunci) {
+      if (!tulisSiap() || !engBolehUbah() || !kunci) return;
+      var t = tabEngAktif;
+      var peringatan = t === "master" ? "\n\nRiwayat Barang Masuk/Keluar untuk kode ini tidak ikut terhapus." : "";
+      if (!confirm("Hapus " + (t === "master" ? "barang " : "transaksi ") + kunci + "?\n\nBaris akan dihapus dari spreadsheet dan tidak dapat dibatalkan." + peringatan)) return;
+      try {
+        await kirimTulis({ action: "gudang_ubah", mode: "hapus", tab: t, kunci: kunci });
+        setTimeout(function () { muatEng(true); }, 800);
+      } catch (e) {
+        alert("Gagal menghapus: " + ((e && e.message) || e));
+      }
+    }
+
     function pilihTabEng(t) {
       tabEngAktif = t;
       ["master", "keluar", "masuk"].forEach(function (k) {
@@ -3918,22 +4033,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       if (elKepala) {
         elKepala.innerHTML = "<th>No</th>" +
-          idx.map(function (i) { return "<th>" + escapeHtml(dHead[i] || ("Kolom " + (i + 1))) + "</th>"; }).join("");
+          idx.map(function (i) { return "<th>" + escapeHtml(dHead[i] || ("Kolom " + (i + 1))) + "</th>"; }).join("") +
+          (engBolehUbah() ? "<th>Aksi</th>" : "");
       }
 
+      var engUbah = engBolehUbah();
+      var engKi = dHead.map(engNormH).indexOf(ENG_KUNCI[tabEngAktif]);
+      var btnTambah = document.getElementById("btnEngTambah");
+      if (btnTambah) {
+        btnTambah.style.display = engUbah ? "" : "none";
+        btnTambah.textContent = tabEngAktif === "master" ? "+ Tambah Barang" : "+ Tambah Transaksi";
+      }
       if (elIsi) {
         elIsi.innerHTML = rows.length
           ? rows.map(function (r, n) {
               var rowArr = Array.isArray(r) ? r : [r];
+              var kunciBaris = engKi !== -1 && rowArr[engKi] != null ? String(rowArr[engKi]).trim() : "";
               var stokRendah = tabEngAktif === "master" && iSt !== -1 && iMin !== -1 &&
                 parseAngka(rowArr[iSt]) <= parseAngka(rowArr[iMin]);
               return '<tr class="data-row"><td>' + (n + 1) + "</td>" + idx.map(function (i) {
                 var v = rowArr[i] != null ? String(rowArr[i]).trim() : "";
                 var gaya = (stokRendah && i === iSt) ? " style='color:#b91c1c;font-weight:700;'" : "";
                 return "<td><span class='cell-nowrap'" + gaya + " title='" + escapeHtml(v) + "'>" + escapeHtml(v || "-") + "</span></td>";
-              }).join("") + "</tr>";
+              }).join("") + (engUbah
+                ? "<td style='white-space:nowrap;'>" + (kunciBaris
+                  ? "<button class='btn-mini' data-k=\"" + escapeHtml(kunciBaris) + "\" onclick='engBukaForm(this.dataset.k)'>Edit</button> " +
+                    "<button class='btn-mini' style='color:#b91c1c;' data-k=\"" + escapeHtml(kunciBaris) + "\" onclick='engHapus(this.dataset.k)'>Hapus</button>"
+                  : "-") + "</td>"
+                : "") + "</tr>";
             }).join("")
-          : "<tr><td colspan='" + (idx.length + 1) + "' style='text-align:center;padding:18px;color:var(--muted);'>" +
+          : "<tr><td colspan='" + (idx.length + 1 + (engUbah ? 1 : 0)) + "' style='text-align:center;padding:18px;color:var(--muted);'>" +
             (d.err ? "Gagal memuat: " + escapeHtml(d.err) : "Belum ada data pada tab " + escapeHtml(d.nama || tabEngAktif) + ".") +
             "</td></tr>";
       }
@@ -4853,7 +4982,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!hdData[hdTab].ok) hdMuat(false); else hdRender();
     }
 
+    function bolehUbahData() { return ambilRoleLogin() === NAMA_MANAJEMEN; }
+
     function hdAturKontrol() {
+      var ubah = bolehUbahData() && hdTab === "keluhan";
+      var bt = document.getElementById("hdBtnTambah"), th = document.getElementById("hdThAksi");
+      if (bt) bt.style.display = ubah ? "" : "none";
+      if (th) th.style.display = bolehUbahData() ? "" : "none";
       var kep = document.getElementById("hdFilterKep"), jn = document.getElementById("hdFilterJenis");
       if (kep) kep.style.display = hdTab === "keluhan" ? "" : "none";
       if (jn) jn.style.display = hdTab === "pm" ? "none" : "";
@@ -4958,7 +5093,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var t = hdTab, d = hdData[t];
       var tbody = document.getElementById("hdTbl_" + t);
       if (!tbody) return;
-      var kolom = t === "keluhan" ? 14 : (t === "laporan" ? 10 : 9);
+      var kolom = t === "keluhan" ? (bolehUbahData() ? 15 : 14) : (t === "laporan" ? 10 : 9);
       var list = hdSaring();
       var tampil = list.slice(0, d.shown);
       var kosong;
@@ -4985,7 +5120,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               "<td class='hd-nowrap'>" + hdEsc(r.sumber) + "</td>" +
               "<td class='hd-nowrap'>" + hdEsc(hdDash(r.penanggungJawab) || "-") + "</td>" +
               "<td class='hd-pre' style='" + hdWarnaKet(r.keterangan) + "'>" + hdEsc(r.keterangan) + "</td>" +
-              "<td class='hd-nowrap'>" + hdBadgeKep(r.kepentingan) + "</td></tr>";
+              "<td class='hd-nowrap'>" + hdBadgeKep(r.kepentingan) + "</td>" +
+              (bolehUbahData()
+                ? "<td class='hd-nowrap'><button class='btn-mini' onclick=\"hdFormKeluhan(" + Number(r.row) + ",'" + hdEsc(r.monthKey) + "')\">Edit</button> " +
+                  "<button class='btn-mini' style='color:#b91c1c;' onclick=\"hdHapusKeluhan(" + Number(r.row) + ",'" + hdEsc(r.monthKey) + "')\">Hapus</button></td>"
+                : "") + "</tr>";
           }
           if (t === "laporan") {
             var p = hdDash(r.pelapor), e = hdDash(r.ext);
@@ -5027,6 +5166,101 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (elBaris) elBaris.textContent = d.ok && d.exists ? "Menampilkan " + tampil.length + " dari " + list.length + " data" : "Data tampil: 0";
       var more = document.getElementById("hdBtnMore");
       if (more) more.style.display = tampil.length < list.length ? "" : "none";
+    }
+
+    /* ----- Tambah / Edit / Hapus Keluhan (hanya Management Office) ----- */
+    var hdOpsi = null;
+    function hdDatalist(id, arr) {
+      var el = document.getElementById(id);
+      if (!el) { el = document.createElement("datalist"); el.id = id; document.body.appendChild(el); }
+      el.innerHTML = (arr || []).map(function (v) { return "<option value=\"" + hdEsc(v) + "\">"; }).join("");
+    }
+    async function hdMuatOpsi() {
+      if (!hdOpsi) {
+        try {
+          var r = await hdPanggil("getFormOptions", []);
+          hdOpsi = (r && r.data) || {};
+        } catch (e) { hdOpsi = {}; }
+      }
+      var tanpaLain = function (a) { return (a || []).filter(function (v) { return v !== "Lainnya"; }); };
+      hdDatalist("dlHdPj", tanpaLain(hdOpsi.penanggungJawab));
+      hdDatalist("dlHdJenis", tanpaLain(hdOpsi.jenisKerja));
+      hdDatalist("dlHdGedung", tanpaLain(hdOpsi.gedung));
+      hdDatalist("dlHdSumber", tanpaLain(hdOpsi.sumber));
+      hdDatalist("dlHdKep", hdOpsi.kepentingan || ["Mendesak", "Cukup Mendesak", "Tidak Mendesak"]);
+      hdDatalist("dlHdKet", hdOpsi.keterangan);
+      hdDatalist("dlHdPelapor", hdOpsi.pelapor);
+      hdDatalist("dlHdBagian", hdOpsi.bagian);
+      hdDatalist("dlHdLokasi", hdOpsi.lokasi);
+    }
+
+    function hdSekarangLokal() {
+      var n = new Date();
+      return n.getFullYear() + "-" + hdPad(n.getMonth() + 1) + "-" + hdPad(n.getDate()) + "T" + hdPad(n.getHours()) + ":" + hdPad(n.getMinutes());
+    }
+
+    async function hdFormKeluhan(row, mk) {
+      if (!bolehUbahData()) { alert("Hanya akun Management Office yang dapat mengubah data."); return; }
+      var edit = row !== null && row !== undefined;
+      var r = null;
+      if (edit) {
+        r = hdData.keluhan.rows.find(function (x) { return Number(x.row) === Number(row) && String(x.monthKey) === String(mk); });
+        if (!r) { alert("Data tidak ditemukan, klik Refresh lalu coba lagi."); return; }
+      }
+      await hdMuatOpsi();
+      var awal = edit ? {
+        waktu: r.iso || hdSekarangLokal(), noWoBaru: hdDash(r.noWo), pelapor: hdDash(r.pelapor), bagian: hdDash(r.bagian),
+        ext: hdDash(r.ext), gedung: r.gedung, lokasi: r.lokasi, uraian: r.uraian, jenisKerja: r.jenisKerja,
+        sumber: r.sumber, penanggungJawab: hdDash(r.penanggungJawab), keterangan: r.keterangan, kepentingan: r.kepentingan
+      } : {
+        waktu: hdSekarangLokal(), sumber: (hdOpsi.sumber && hdOpsi.sumber[0]) || "Group WA",
+        keterangan: "Progres", kepentingan: "Cukup Mendesak"
+      };
+      var fields = [
+        { k: "waktu", label: "Waktu", tipe: "datetime-local", wajib: true },
+        { k: "pelapor", label: "Pelapor", list: "dlHdPelapor" },
+        { k: "bagian", label: "Bagian (asal pelapor)", list: "dlHdBagian", wajib: true },
+        { k: "ext", label: "Ext" },
+        { k: "gedung", label: "Gedung", list: "dlHdGedung", wajib: true },
+        { k: "lokasi", label: "Detail Lokasi / Lantai", list: "dlHdLokasi", wajib: true },
+        { k: "uraian", label: "Uraian Keluhan", wajib: true },
+        { k: "jenisKerja", label: "Jenis Pekerjaan", list: "dlHdJenis", wajib: true },
+        { k: "sumber", label: "Sumber", list: "dlHdSumber" },
+        { k: "penanggungJawab", label: "Penanggung Jawab (opsional)", list: "dlHdPj" },
+        { k: "keterangan", label: "Keterangan", list: "dlHdKet" },
+        { k: "kepentingan", label: "Kepentingan", list: "dlHdKep", wajib: true },
+        { k: "noWoBaru", label: "No WO (opsional)" }
+      ];
+      bukaForm(edit ? "Edit Keluhan No. " + r.no : "Keluhan Baru", fields, awal, async function (nilai) {
+        var data = Object.assign({}, nilai);
+        if (edit) { data.row = r.row; data.no = r.no; data.noWo = r.noWo; data.monthKey = r.monthKey; }
+        var res = await hdPanggil(edit ? "updateKeluhan" : "saveKeluhan", [data]);
+        if (!res || !res.success) throw new Error((res && res.message) || "Gagal menyimpan");
+        if (!edit && res.date) {
+          var d1 = document.getElementById("hdDari"), d2 = document.getElementById("hdSampai");
+          if (res.date < d1.value || res.date > d2.value) {
+            var ym = res.monthKey || res.date.slice(0, 7);
+            d1.value = ym + "-01";
+            d2.value = ym + "-" + hdPad(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate());
+          }
+        }
+        setTimeout(function () { hdMuat(false); }, 300);
+      });
+    }
+
+    async function hdHapusKeluhan(row, mk) {
+      if (!bolehUbahData()) return;
+      var r = hdData.keluhan.rows.find(function (x) { return Number(x.row) === Number(row) && String(x.monthKey) === String(mk); });
+      if (!r) { alert("Data tidak ditemukan, klik Refresh lalu coba lagi."); return; }
+      if (!confirm("Hapus keluhan No. " + r.no + (r.noWo && r.noWo !== "-" ? " (WO " + r.noWo + ")" : "") + "?\n\n" + r.uraian +
+        "\n\nBaris akan dihapus dari spreadsheet (laporannya ikut terhapus) dan tidak dapat dibatalkan.")) return;
+      try {
+        var res = await hdPanggil("deleteKeluhan", [{ monthKey: r.monthKey, row: r.row, no: r.no, noWo: r.noWo }]);
+        if (!res || !res.success) throw new Error((res && res.message) || "Gagal menghapus");
+        hdMuat(false);
+      } catch (e) {
+        alert("Gagal menghapus: " + ((e && e.message) || e));
+      }
     }
 
     setInterval(function () {
