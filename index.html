@@ -610,8 +610,14 @@
     #halamanRekap .kpi { padding: 7px 10px; }
     #halamanRekap .table-top { margin-top: 2px; margin-bottom: 6px; flex-shrink: 0; }
     #halamanHelpdesk .box { max-height: 620px; }
-    #halamanHelpdesk td.hd-wrap > span { display: block; white-space: normal; min-width: 180px; max-width: 340px; line-height: 1.35; }
-    #halamanHelpdesk td.hd-nowrap > span { white-space: nowrap; }
+    #halamanHelpdesk td.hd-wrap { min-width: 180px; max-width: 340px; white-space: normal; line-height: 1.35; vertical-align: top; }
+    #halamanHelpdesk td.hd-nowrap { white-space: nowrap; vertical-align: top; }
+    #halamanHelpdesk td.hd-pre { white-space: pre-line; min-width: 160px; max-width: 320px; vertical-align: top; }
+    .hd-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 11px; white-space: nowrap; }
+    .hd-rose { background: #ffe4e6; color: #be123c; } .hd-amber { background: #fef3c7; color: #b45309; }
+    .hd-green { background: #d1fae5; color: #047857; } .hd-slate { background: #e2e8f0; color: #475569; }
+    .hd-chip { display: inline-block; padding: 1px 8px; margin: 0 4px 3px 0; border-radius: 999px; background: #e2e8f0; color: #334155; white-space: nowrap; }
+    .hd-sub { display: block; color: #94a3b8; }
     #halamanRekap .box {
       flex: 1 1 auto;
       min-height: 220px;
@@ -1434,7 +1440,16 @@
             <span class="jam-pill" id="infoWaktuWIBHelpdesk">WIB: --:--:-- • Mode Otomatis</span>
           </div>
           <div class="bar">
-            <input id="cariHelpdesk" type="text" placeholder="Cari nomor WO, keluhan, lokasi, pekerja..." oninput="renderHelpdesk()" />
+            <input id="cariHelpdesk" type="text" placeholder="Cari nomor WO, uraian, lokasi, pekerja..." oninput="hdResetPaging()" />
+            <input id="hdDari" type="date" title="Dari tanggal" onchange="hdRentang()" />
+            <input id="hdSampai" type="date" title="Sampai tanggal" onchange="hdRentang()" />
+            <select id="hdFilterKep" onchange="hdResetPaging()">
+              <option value="">Semua Kepentingan</option>
+              <option value="Mendesak">Mendesak</option>
+              <option value="Cukup Mendesak">Cukup Mendesak</option>
+              <option value="Tidak Mendesak">Tidak Mendesak</option>
+            </select>
+            <select id="hdFilterJenis" onchange="hdResetPaging()"><option value="">Semua Jenis Pekerjaan</option></select>
             <button class="act primary" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
             <button class="act tema" id="btnTemaHelpdesk" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
             <button class="act tema" onclick="logoutDashboard()">Keluar</button>
@@ -1460,21 +1475,47 @@
 
         <div class="table-top">
           <div class="table-actions">
-            <button class="btn-mini utama" id="btnRefreshHelpdesk" onclick="muatHelpdesk(true)">Refresh</button>
+            <button class="btn-mini utama" id="hdTab_keluhan" onclick="hdPilihTab('keluhan')">Daftar Keluhan</button>
+            <button class="btn-mini" id="hdTab_laporan" onclick="hdPilihTab('laporan')">Laporan Pekerjaan</button>
+            <button class="btn-mini" id="hdTab_pm" onclick="hdPilihTab('pm')">Non-Keluhan (PM)</button>
+            <button class="btn-mini" id="btnRefreshHelpdesk" onclick="hdMuat(false)">Refresh</button>
           </div>
           <span class="divisi-count-inline" id="infoHelpdesk"></span>
         </div>
 
-        <div class="box" id="boxHelpdesk">
+        <div class="box" id="hdWrap_keluhan">
           <table>
-            <thead><tr id="kepalaHelpdesk"></tr></thead>
-            <tbody id="isiHelpdesk"></tbody>
+            <thead><tr>
+              <th>No</th><th>No WO</th><th>Waktu</th><th>Pelapor</th><th>Bagian</th><th>Ext</th><th>Uraian</th>
+              <th>Jenis Pekerjaan</th><th>Gedung</th><th>Detail Lokasi</th><th>Sumber</th><th>Penanggung Jawab</th>
+              <th>Keterangan</th><th>Kepentingan</th>
+            </tr></thead>
+            <tbody id="hdTbl_keluhan"></tbody>
+          </table>
+        </div>
+        <div class="box" id="hdWrap_laporan" style="display:none;">
+          <table>
+            <thead><tr>
+              <th>Time Stamp</th><th>Nomor WO</th><th>Pelapor (Ext)</th><th>Bagian</th><th>Keluhan</th><th>Tindak Lanjut</th>
+              <th>Jenis Pekerjaan</th><th>Lokasi</th><th>Nama Pekerja</th><th>Keterangan</th>
+            </tr></thead>
+            <tbody id="hdTbl_laporan"></tbody>
+          </table>
+        </div>
+        <div class="box" id="hdWrap_pm" style="display:none;">
+          <table>
+            <thead><tr>
+              <th>Time Stamp</th><th>Nomor</th><th>Uraian Pekerjaan</th><th>Jenis Pekerjaan</th><th>Lokasi/Lantai Gedung</th>
+              <th>Lokasi</th><th>Petugas</th><th>Tindak Lanjut</th><th>Keterangan</th>
+            </tr></thead>
+            <tbody id="hdTbl_pm"></tbody>
           </table>
         </div>
 
         <div class="footer-bar">
           <span id="infoBarisHelpdesk">Data tampil: 0</span>
           <div class="footer-nav">
+            <button class="btn-mini" id="hdBtnMore" style="display:none;" onclick="hdLebihBanyak()">Tampilkan lebih banyak</button>
             <button class="btn-mini" onclick="pindahHalaman('personel')">Kembali ke Data Personel</button>
           </div>
         </div>
@@ -4723,112 +4764,277 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     });
 
-    var SS_KELUHAN_ID = "1-Xv07uZvW4waXNVjrIGYbqjrehWnkqD-RNe1-6rrCBE"; // ID spreadsheet Database Keluhan
-    var SHEET_KELUHAN = "2026";
-    var KOLOM_HELPDESK = [
-      { judul: "Time Stamp",       cocok: function (h) { return h.indexOf("timestamp") === 0; }, kelas: "hd-nowrap" },
-      { judul: "Nomor WO",         cocok: function (h) { return h === "nomorwo"; }, kelas: "hd-nowrap" },
-      { judul: "Departemen",       cocok: function (h) { return h === "divisi" || h === "departemen"; }, kelas: "hd-nowrap" },
-      { judul: "Keluhan",          cocok: function (h) { return h === "keluhan"; }, kelas: "hd-wrap" },
-      { judul: "Tindak Lanjut",    cocok: function (h) { return h === "tindaklanjut"; }, kelas: "hd-wrap" },
-      { judul: "Lokasi",           cocok: function (h) { return h === "lokasi"; }, kelas: "hd-wrap" },
-      { judul: "Nama Pekerja",     cocok: function (h) { return h === "namapekerja"; }, kelas: "hd-wrap" },
-      { judul: "Penanggung Jawab", cocok: function (h) { return h === "penanggungjawab"; }, kelas: "hd-nowrap" },
-      { judul: "Keterangan",       cocok: function (h) { return h === "keterangan"; }, kelas: "hd-wrap" }
-    ];
-    var dataHelpdesk = null;
-    var sedangMuatHelpdesk = false;
+    /* ===== HELPDESK BM: tabel Keluhan / Laporan Pekerjaan / Non-Keluhan (PM) ===== */
+    var HD_API = "https://script.google.com/macros/s/AKfycbzhvjtMGsBHmcC4bDWq100dZYiScoTbwlGhg_oasmwxv0Hb7xoBUL5tsijsEs6OVu5wyg/exec";
+    var HD_PAGE = 100;
+    var HD_AUTO_MS = 20000;
+    var HD_FN = { keluhan: "getKeluhanList", laporan: "getLaporanList", pm: "getPmList" };
+    var hdTab = "keluhan";
+    var hdData = {
+      keluhan: { rows: [], names: [], warning: "", exists: true, sig: "", ok: false, shown: HD_PAGE },
+      laporan: { rows: [], names: [], warning: "", exists: true, sig: "", ok: false, shown: HD_PAGE },
+      pm:      { rows: [], names: [], warning: "", exists: true, sig: "", ok: false, shown: HD_PAGE }
+    };
+    var hdBusy = false, hdToken = 0, hdGalat = "";
 
-    function normHd(v) { return String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+    function hdEsc(v) { return escapeHtml(v == null ? "" : v); }
+    function hdDash(v) { return String(v == null ? "" : v).trim() === "-" ? "" : String(v == null ? "" : v); }
+    function hdPad(n) { return String(n).padStart(2, "0"); }
+    function hdNama(v) {
+      return String(v || "").split(/[,;\n&\/]|\s+dan\s+/i).map(function (x) { return x.replace(/\s+/g, " ").trim(); })
+        .filter(function (x) { return x && x !== "-"; });
+    }
+    function hdChips(v) {
+      return hdNama(v).map(function (n) { return "<span class='hd-chip'>" + hdEsc(n) + "</span>"; }).join("");
+    }
+    function hdLok(r) {
+      if (r.gedung) return [r.gedung, r.lokasi];
+      var s = String(r.lokasi || ""), i = s.indexOf(" - ");
+      return i < 0 ? ["", s] : [s.slice(0, i), s.slice(i + 3)];
+    }
+    function hdTgl(d) { return d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4); }
 
-    function tsHelpdeskMs(t) {
-      var m = String(t || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-      if (!m) return 0;
-      return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime() || 0;
+    function hdBadgeKep(v) {
+      var m = { "Mendesak": "hd-rose", "Cukup Mendesak": "hd-amber", "Tidak Mendesak": "hd-green" };
+      return "<span class='hd-badge " + (m[v] || "hd-slate") + "'>" + hdEsc(v || "-") + "</span>";
+    }
+    function hdBadgeKet(v) {
+      var s = String(v || "").trim(), l = s.toLowerCase(), c = "hd-slate";
+      if (l.indexOf("selesai") === 0) c = "hd-green";
+      else if (l.indexOf("sedang") === 0 || l.indexOf("progres") === 0) c = "hd-amber";
+      else if (l.indexOf("belum") === 0) c = "hd-rose";
+      return "<span class='hd-badge " + c + "'>" + hdEsc(s || "-") + "</span>";
+    }
+    function hdWarnaKet(v) {
+      var s = String(v || "").toLowerCase();
+      if (s.indexOf("selesai") !== -1) return "color:#047857;";
+      if (s.indexOf("progres") !== -1) return "color:#dc2626;font-weight:700;";
+      if (s.indexOf("stock") !== -1 || s.indexOf("vendor") !== -1) return "color:#b45309;";
+      return "";
     }
 
-    async function ambilHelpdesk() {
-      if (!SS_KELUHAN_ID || SS_KELUHAN_ID.indexOf("ISI_") === 0) {
-        throw new Error("ID spreadsheet keluhan belum diisi (SS_KELUHAN_ID di index.html).");
-      }
-      var url = "https://docs.google.com/spreadsheets/d/" + SS_KELUHAN_ID +
-        "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(SHEET_KELUHAN) + "&t=" + Date.now();
+    async function hdPanggil(fn, args) {
       var r;
-      try { r = await fetch(url, { redirect: "follow" }); }
-      catch (err) { throw new Error("Koneksi/CORS gagal. Pastikan spreadsheet keluhan disetel 'Anyone with the link - Viewer'."); }
-      if (!r.ok) throw new Error("HTTP " + r.status + " untuk sheet '" + SHEET_KELUHAN + "'");
-      var csv = await r.text();
-      var cek = (csv || "").trim().toLowerCase();
-      if (!cek || cek.indexOf("<!doctype") === 0 || cek.indexOf("<html") === 0) {
-        throw new Error("Spreadsheet keluhan belum publik (Share: Anyone with the link - Viewer).");
-      }
-      var semua = parseCsvBaris(csv);
-      var barisHead = -1;
-      for (var i = 0; i < semua.length; i++) {
-        var n = (semua[i] || []).map(normHd);
-        if (n.indexOf("nomorwo") !== -1 && n.indexOf("keluhan") !== -1) { barisHead = i; break; }
-      }
-      if (barisHead === -1) throw new Error("Baris judul (Nomor WO, Keluhan) tidak ditemukan di sheet '" + SHEET_KELUHAN + "'.");
-      var head = semua[barisHead].map(normHd);
-      var peta = KOLOM_HELPDESK.map(function (k) {
-        for (var c = 0; c < head.length; c++) { if (head[c] && k.cocok(head[c])) return c; }
-        return -1;
-      });
-      var rows = [];
-      for (var j = barisHead + 1; j < semua.length; j++) {
-        var b = semua[j] || [];
-        var baris = peta.map(function (c) { return c === -1 ? "" : String(b[c] == null ? "" : b[c]).trim(); });
-        if (!baris[3] && !baris[1] && !baris[0]) continue; // lewati baris kosong
-        rows.push(baris);
-      }
-      rows.sort(function (x, y) { return tsHelpdeskMs(y[0]) - tsHelpdeskMs(x[0]); });
-      return { rows: rows };
-    }
-
-    async function muatHelpdesk(paksa) {
-      if (sedangMuatHelpdesk) return;
-      if (!paksa && dataHelpdesk && !dataHelpdesk.err) { renderHelpdesk(); return; }
-      sedangMuatHelpdesk = true;
-      var btn = document.getElementById("btnRefreshHelpdesk");
-      if (btn) { btn.disabled = true; btn.textContent = "Memuat..."; }
-      var elInfo = document.getElementById("infoHelpdesk");
-      if (elInfo) elInfo.textContent = "— Memuat data...";
       try {
-        dataHelpdesk = await ambilHelpdesk();
+        r = await fetch(HD_API, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ password: "", fn: fn, args: args })
+        });
       } catch (e) {
-        dataHelpdesk = { rows: [], err: String((e && e.message) || e) };
+        throw new Error("Tidak bisa terhubung ke Web App Helpdesk (pastikan akses 'Anyone').");
       }
-      sedangMuatHelpdesk = false;
-      if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
-      renderHelpdesk();
+      var body;
+      try { body = await r.json(); }
+      catch (e) { throw new Error("Respons Web App Helpdesk tidak valid. Cek HD_API dan akses 'Anyone'."); }
+      if (!body.ok) throw new Error(body.error || "Permintaan gagal");
+      return body.result;
     }
 
-    function renderHelpdesk() {
-      var elKepala = document.getElementById("kepalaHelpdesk");
-      var elIsi = document.getElementById("isiHelpdesk");
-      var elInfo = document.getElementById("infoHelpdesk");
-      var elBaris = document.getElementById("infoBarisHelpdesk");
-      if (!elKepala || !elIsi) return;
-      elKepala.innerHTML = "<th>No</th>" + KOLOM_HELPDESK.map(function (k) { return "<th>" + escapeHtml(k.judul) + "</th>"; }).join("");
-      if (!dataHelpdesk) {
-        elIsi.innerHTML = "<tr><td colspan='" + (KOLOM_HELPDESK.length + 1) + "' style='text-align:center;padding:18px;color:var(--muted);'>Memuat data Helpdesk...</td></tr>";
-        return;
-      }
-      var kata = ((document.getElementById("cariHelpdesk") || {}).value || "").toLowerCase().trim();
-      var rows = (dataHelpdesk.rows || []).filter(function (r) {
-        return !kata || r.join(" ").toLowerCase().indexOf(kata) !== -1;
-      });
-      elIsi.innerHTML = rows.length
-        ? rows.map(function (r, n) {
-            return '<tr class="data-row"><td>' + (n + 1) + "</td>" + r.map(function (v, c) {
-              return "<td class='" + KOLOM_HELPDESK[c].kelas + "'><span title='" + escapeHtml(v) + "'>" + escapeHtml(v || "-") + "</span></td>";
-            }).join("") + "</tr>";
-          }).join("")
-        : "<tr><td colspan='" + (KOLOM_HELPDESK.length + 1) + "' style='text-align:center;padding:18px;color:" + (dataHelpdesk.err ? "#dc2626" : "var(--muted)") + ";'>" +
-          (dataHelpdesk.err ? "Gagal memuat: " + escapeHtml(dataHelpdesk.err) : "Tidak ada data yang sesuai.") + "</td></tr>";
-      if (elInfo) elInfo.textContent = dataHelpdesk.err ? "— gagal memuat" : "— " + rows.length + " baris • sheet " + SHEET_KELUHAN;
-      if (elBaris) elBaris.textContent = "Data tampil: " + rows.length;
+    function hdIsiRentangAwal() {
+      var d1 = document.getElementById("hdDari"), d2 = document.getElementById("hdSampai");
+      if (!d1 || !d2 || (d1.value && d2.value)) return;
+      var n = new Date(), ym = n.getFullYear() + "-" + hdPad(n.getMonth() + 1);
+      d1.value = ym + "-01";
+      d2.value = ym + "-" + hdPad(new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate());
     }
+
+    function hdRentang() {
+      var d1 = document.getElementById("hdDari"), d2 = document.getElementById("hdSampai");
+      if (!d1.value || !d2.value) return;
+      if (d1.value > d2.value) { var t = d1.value; d1.value = d2.value; d2.value = t; }
+      hdMuat(false);
+    }
+
+    function hdBuka() {
+      hdIsiRentangAwal();
+      hdAturKontrol();
+      if (!hdData[hdTab].ok) hdMuat(false); else hdRender();
+    }
+
+    function hdAturKontrol() {
+      var kep = document.getElementById("hdFilterKep"), jn = document.getElementById("hdFilterJenis");
+      if (kep) kep.style.display = hdTab === "keluhan" ? "" : "none";
+      if (jn) jn.style.display = hdTab === "pm" ? "none" : "";
+      ["keluhan", "laporan", "pm"].forEach(function (k) {
+        var b = document.getElementById("hdTab_" + k), w = document.getElementById("hdWrap_" + k);
+        if (b) b.classList.toggle("utama", k === hdTab);
+        if (w) w.style.display = k === hdTab ? "" : "none";
+      });
+    }
+
+    function hdPilihTab(t) {
+      hdTab = t;
+      hdAturKontrol();
+      hdMuat(false);
+    }
+
+    function hdIsiJenis() {
+      var sel = document.getElementById("hdFilterJenis");
+      if (!sel) return;
+      var pilih = sel.value, set = {};
+      hdData[hdTab].rows.forEach(function (r) { if (r.jenisKerja) set[r.jenisKerja] = 1; });
+      var daftar = Object.keys(set).sort();
+      if (pilih && !set[pilih]) daftar.push(pilih);
+      sel.innerHTML = "<option value=''>Semua Jenis Pekerjaan</option>" +
+        daftar.map(function (j) { return "<option value='" + hdEsc(j) + "'>" + hdEsc(j) + "</option>"; }).join("");
+      sel.value = pilih;
+    }
+
+    /** silent = true: pembaruan otomatis (tabel tidak diganti bila datanya sama). */
+    async function hdMuat(silent) {
+      hdIsiRentangAwal();
+      var from = document.getElementById("hdDari").value, to = document.getElementById("hdSampai").value;
+      if (!from || !to) return;
+      if (silent && hdBusy) return;
+      var t = hdTab, tk = ++hdToken;
+      hdBusy = true;
+      var btn = document.getElementById("btnRefreshHelpdesk");
+      if (!silent) {
+        if (btn) { btn.disabled = true; btn.textContent = "Memuat..."; }
+        var inf = document.getElementById("infoHelpdesk");
+        if (inf) inf.textContent = "— Memuat data...";
+      }
+      try {
+        var res = await hdPanggil(HD_FN[t], [from, to]);
+        if (tk !== hdToken) return;
+        if (!res || !res.success) throw new Error((res && res.message) || "Gagal memuat daftar");
+        var sig = JSON.stringify([from, to, res.rows, res.warning, res.sheetNames]);
+        var d = hdData[t], berubah = sig !== d.sig || !d.ok || hdGalat;
+        hdGalat = "";
+        d.sig = sig; d.ok = true;
+        if (silent && !berubah) return;
+        d.rows = res.rows || []; d.exists = res.exists !== false;
+        d.names = res.sheetNames || []; d.warning = res.warning || "";
+        if (!silent) d.shown = HD_PAGE;
+        hdIsiJenis();
+        hdRender();
+      } catch (e) {
+        if (tk !== hdToken) return;
+        if (!silent) { hdGalat = String((e && e.message) || e); hdRender(); }
+      } finally {
+        if (tk === hdToken) {
+          hdBusy = false;
+          if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
+        }
+      }
+    }
+
+    function hdResetPaging() { hdData[hdTab].shown = HD_PAGE; hdRender(); }
+    function hdLebihBanyak() { hdData[hdTab].shown += HD_PAGE; hdRender(); }
+
+    function hdSaring() {
+      var q = ((document.getElementById("cariHelpdesk") || {}).value || "").toLowerCase().trim();
+      var jn = (document.getElementById("hdFilterJenis") || {}).value || "";
+      var kep = (document.getElementById("hdFilterKep") || {}).value || "";
+      var rows = hdData[hdTab].rows;
+      function cocok(r, kunci) {
+        return !q || kunci.some(function (k) { return String(r[k] == null ? "" : r[k]).toLowerCase().indexOf(q) !== -1; });
+      }
+      if (hdTab === "keluhan") {
+        return rows.filter(function (r) {
+          if (kep && r.kepentingan !== kep) return false;
+          if (jn && r.jenisKerja !== jn) return false;
+          return cocok(r, ["noWo", "uraian", "bagian", "ext", "gedung", "lokasi", "pelapor", "penanggungJawab", "jenisKerja", "sumber", "keterangan"]);
+        });
+      }
+      if (hdTab === "pm") {
+        return rows.filter(function (r) {
+          return cocok(r, ["noWo", "timestamp", "keluhan", "jenisKerja", "gedung", "lokasi", "pekerja", "tindakLanjut", "keterangan"]);
+        });
+      }
+      return rows.filter(function (r) {
+        if (jn && r.jenisKerja !== jn) return false;
+        return cocok(r, ["noWo", "pelapor", "ext", "bagian", "keluhan", "tindakLanjut", "jenisKerja", "lokasiGabung", "pekerja", "keterangan"]);
+      });
+    }
+
+    function hdBarisKosong(kolom, teks, galat) {
+      return "<tr><td colspan='" + kolom + "' style='text-align:center;padding:18px;color:" + (galat ? "#dc2626" : "var(--muted)") + ";'>" + teks + "</td></tr>";
+    }
+
+    function hdRender() {
+      var t = hdTab, d = hdData[t];
+      var tbody = document.getElementById("hdTbl_" + t);
+      if (!tbody) return;
+      var kolom = t === "keluhan" ? 14 : (t === "laporan" ? 10 : 9);
+      var list = hdSaring();
+      var tampil = list.slice(0, d.shown);
+      var kosong;
+      if (hdGalat) kosong = hdBarisKosong(kolom, "Gagal memuat: " + hdEsc(hdGalat), true);
+      else if (!d.ok) kosong = hdBarisKosong(kolom, "Memuat data Helpdesk...", false);
+      else if (!d.exists) kosong = hdBarisKosong(kolom, "Belum ada sheet pada rentang tanggal ini.", false);
+      else kosong = hdBarisKosong(kolom, "Tidak ada data ditemukan.", false);
+
+      var html = "";
+      if (!hdGalat && d.ok && d.exists && tampil.length) {
+        html = tampil.map(function (r) {
+          if (t === "keluhan") {
+            return "<tr class='data-row'>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.no) + "</td>" +
+              "<td class='hd-nowrap'><b>" + hdEsc(r.noWo || "-") + "</b></td>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.waktu) + "</td>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.pelapor) + "</td>" +
+              "<td class='hd-wrap'>" + hdEsc(r.bagian) + "</td>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.ext) + "</td>" +
+              "<td class='hd-wrap'><b>" + hdEsc(r.uraian) + "</b></td>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.jenisKerja) + "</td>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.gedung) + "</td>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.lokasi) + "</td>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.sumber) + "</td>" +
+              "<td class='hd-nowrap'>" + hdEsc(hdDash(r.penanggungJawab) || "-") + "</td>" +
+              "<td class='hd-pre' style='" + hdWarnaKet(r.keterangan) + "'>" + hdEsc(r.keterangan) + "</td>" +
+              "<td class='hd-nowrap'>" + hdBadgeKep(r.kepentingan) + "</td></tr>";
+          }
+          if (t === "laporan") {
+            var p = hdDash(r.pelapor), e = hdDash(r.ext);
+            return "<tr class='data-row'>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.timestamp) + "</td>" +
+              "<td class='hd-nowrap'><b>" + hdEsc(r.noWo || "-") + "</b></td>" +
+              "<td class='hd-nowrap'>" + (hdEsc(p) || "-") + (e ? "<span class='hd-sub'>Ext " + hdEsc(e) + "</span>" : "") + "</td>" +
+              "<td class='hd-wrap'>" + hdEsc(hdDash(r.bagian)) + "</td>" +
+              "<td class='hd-wrap'><b>" + hdEsc(r.keluhan) + "</b></td>" +
+              "<td class='hd-pre'>" + hdEsc(r.tindakLanjut) + "</td>" +
+              "<td class='hd-nowrap'>" + hdEsc(r.jenisKerja) + "</td>" +
+              "<td class='hd-wrap'>" + hdEsc(r.lokasiGabung) + "</td>" +
+              "<td class='hd-wrap'>" + hdChips(r.pekerja) + "</td>" +
+              "<td class='hd-nowrap'>" + hdBadgeKet(r.keterangan) + "</td></tr>";
+          }
+          var lk = hdLok(r);
+          return "<tr class='data-row'>" +
+            "<td class='hd-nowrap'>" + hdEsc(r.timestamp) + "</td>" +
+            "<td class='hd-nowrap'><b>" + hdEsc(r.noWo || "-") + "</b></td>" +
+            "<td class='hd-wrap'><b>" + hdEsc(r.keluhan) + "</b></td>" +
+            "<td class='hd-nowrap'>" + hdEsc(r.jenisKerja) + "</td>" +
+            "<td class='hd-nowrap'>" + hdEsc(lk[0]) + "</td>" +
+            "<td class='hd-wrap'>" + hdEsc(lk[1]) + "</td>" +
+            "<td class='hd-wrap'>" + hdChips(r.pekerja) + "</td>" +
+            "<td class='hd-pre'>" + hdEsc(r.tindakLanjut) + "</td>" +
+            "<td class='hd-nowrap'>" + hdBadgeKet(r.keterangan) + "</td></tr>";
+        }).join("");
+      }
+      tbody.innerHTML = html || kosong;
+
+      var from = (document.getElementById("hdDari") || {}).value, to = (document.getElementById("hdSampai") || {}).value;
+      var inf = document.getElementById("infoHelpdesk");
+      if (inf) {
+        inf.textContent = hdGalat ? "— gagal memuat"
+          : "— " + (d.names.length ? "Sheet \"" + d.names.join("\", \"") + "\"" : "Belum ada sheet") +
+            (from && to ? " • " + hdTgl(from) + " s/d " + hdTgl(to) : "") + " • terbaru di atas";
+      }
+      var elBaris = document.getElementById("infoBarisHelpdesk");
+      if (elBaris) elBaris.textContent = d.ok && d.exists ? "Menampilkan " + tampil.length + " dari " + list.length + " data" : "Data tampil: 0";
+      var more = document.getElementById("hdBtnMore");
+      if (more) more.style.display = tampil.length < list.length ? "" : "none";
+    }
+
+    setInterval(function () {
+      if (halamanAktif === "helpdesk" && !document.hidden) hdMuat(true);
+    }, HD_AUTO_MS);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && halamanAktif === "helpdesk") hdMuat(true);
+    });
 
     function pindahHalaman(hal) {
       if (hal === "bmn") {
@@ -4856,7 +5062,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       sinkronSubMenuAktif();
 
-      if (halamanAktif === "helpdesk") muatHelpdesk(false);
+      if (halamanAktif === "helpdesk") hdBuka();
       if (halamanAktif === "pelanggaran" && !semuaPelanggaran.length) muatPelanggaran(false);
       if (halamanAktif === "rekap" && !semuaRekap.length) muatRekap(false);
       if (halamanAktif === "surat_izin_vendor" && !sikRecords.length) loadSikData(false);
