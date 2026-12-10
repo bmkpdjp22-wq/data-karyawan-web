@@ -1528,8 +1528,6 @@
           </div>
         </div>
 
-        <div id="panelHk" style="display:none;padding:18px;color:var(--muted);">Data Gudang Housekeeping belum tersedia.</div>
-
         <div id="panelEng">
           <div class="kpi-grid">
             <div class="kpi"><div class="k-label">Master Barang</div><div class="k-row"><span class="k-val" id="valEngMaster">0</span><span class="k-hint">Jenis barang</span></div></div>
@@ -3683,7 +3681,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       pilihBagianGudang(bagian);
     }
 
-    var SS_ENG_ID = "15EyaoHQWJcjXElJlaEzYuOtlqBesdfIdKpwyPo6FqBA";
+    var SS_GUDANG = {
+      Engineering: "15EyaoHQWJcjXElJlaEzYuOtlqBesdfIdKpwyPo6FqBA",
+      Housekeeping: "17S_GLhTzXaEJ8pWnzDqY2ukp0KdWuG6B-4PjAMNRFEo" // ID spreadsheet Database Gudang Housekeeping
+    };
+    var STORE_GUDANG = {
+      Engineering:  { master: null, keluar: null, masuk: null },
+      Housekeeping: { master: null, keluar: null, masuk: null }
+    };
+    var bagianEngAktif = "Engineering";
+    var SS_ENG_ID = SS_GUDANG.Engineering;
+    /* Alihkan semua fungsi tab (muat, render, form) ke Engineering atau Housekeeping */
+    function pakaiBagianEng(bag) {
+      bagianEngAktif = bag === "Housekeeping" ? "Housekeeping" : "Engineering";
+      SS_ENG_ID = SS_GUDANG[bagianEngAktif];
+      dataEng = STORE_GUDANG[bagianEngAktif];
+    }
     var TAB_ENG = {
       master: ["Daftar_Barang", "Daftar Barang", "Master_Barang", "Master Barang", "Stok_Engineering"],
       keluar: ["Barang_Keluar", "Barang Keluar", "Keluar"],
@@ -3694,12 +3707,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       keluar: ["jumlah keluar", "keluar", "qty keluar", "qty", "jumlah"],
       masuk:  ["jumlah masuk", "masuk", "qty masuk", "qty", "jumlah"]
     };
-    var dataEng = { master: null, keluar: null, masuk: null };
+    var dataEng = STORE_GUDANG.Engineering;
     var tabEngAktif = "master";
     var sedangMuatEng = false;
 
-    async function ambilTabEng(nama) {
-      var url = "https://docs.google.com/spreadsheets/d/" + SS_ENG_ID +
+    async function ambilTabEng(nama, ssId) {
+      if (!ssId || String(ssId).indexOf("ISI_") === 0) {
+        var e0 = new Error("ID spreadsheet gudang belum diisi (SS_GUDANG di index.html).");
+        e0.akses = true;
+        throw e0;
+      }
+      var url = "https://docs.google.com/spreadsheets/d/" + ssId +
         "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(nama) + "&t=" + Date.now();
       var r;
       try {
@@ -3734,14 +3752,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       return false;
     }
 
-    async function ambilTabEngCoba(k) {
+    async function ambilTabEngCoba(k, ssId) {
       var daftar = TAB_ENG[k] || [];
       var errAkhir = null;
       var fallbackKosong = null;
 
       for (var i = 0; i < daftar.length; i++) {
         try {
-          var d = await ambilTabEng(daftar[i]);
+          var d = await ambilTabEng(daftar[i], ssId);
           if (!d.head.length) {
             if (!fallbackKosong) fallbackKosong = d;
             continue;
@@ -3766,6 +3784,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     async function muatEng(paksa) {
       if (sedangMuatEng) return;
       sedangMuatEng = true;
+      var store = dataEng, ssMuat = SS_ENG_ID;
       var btnRef = document.getElementById("tabEng_refresh");
       if (btnRef) { btnRef.disabled = true; btnRef.textContent = "Memuat..."; }
       var elInfo = document.getElementById("infoEng");
@@ -3773,11 +3792,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
       var kunci = ["master", "keluar", "masuk"];
       await Promise.all(kunci.map(async function (k) {
-        if (!paksa && dataEng[k] && !dataEng[k].err) return;
+        if (!paksa && store[k] && !store[k].err) return;
         try {
-          dataEng[k] = await ambilTabEngCoba(k);
+          store[k] = await ambilTabEngCoba(k, ssMuat);
         } catch (e) {
-          dataEng[k] = {
+          store[k] = {
             head: ["No", "Keterangan"],
             rows: [],
             nama: (TAB_ENG[k] && TAB_ENG[k][0]) || k,
@@ -3886,7 +3905,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           else if (v !== "") data[f.k] = f.tipe === "datetime-local" ? engInputTgl(v) : v;
         });
         if (edit && !Object.keys(data).length) throw new Error("Tidak ada perubahan.");
-        await kirimTulis({ action: "gudang_ubah", mode: edit ? "edit" : "tambah", tab: t, kunci: kunciEdit || "", data: data });
+        await kirimTulis({ action: "gudang_ubah", bagian: bagianEngAktif, mode: edit ? "edit" : "tambah", tab: t, kunci: kunciEdit || "", data: data });
         setTimeout(function () { muatEng(true); }, 800);
       });
     }
@@ -3897,7 +3916,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var peringatan = t === "master" ? "\n\nRiwayat Barang Masuk/Keluar untuk kode ini tidak ikut terhapus." : "";
       if (!confirm("Hapus " + (t === "master" ? "barang " : "transaksi ") + kunci + "?\n\nBaris akan dihapus dari spreadsheet dan tidak dapat dibatalkan." + peringatan)) return;
       try {
-        await kirimTulis({ action: "gudang_ubah", mode: "hapus", tab: t, kunci: kunci });
+        await kirimTulis({ action: "gudang_ubah", bagian: bagianEngAktif, mode: "hapus", tab: t, kunci: kunci });
         setTimeout(function () { muatEng(true); }, 800);
       } catch (e) {
         alert("Gagal menghapus: " + ((e && e.message) || e));
@@ -3922,14 +3941,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!dataEng.master || !dataEng.keluar || !dataEng.masuk) {
         if (elKepala) elKepala.innerHTML = "<th>No</th><th>Status</th>";
         if (elIsi) {
-          elIsi.innerHTML = "<tr><td colspan='2' style='text-align:center;padding:18px;color:var(--muted);'>Memuat data Gudang Engineering...</td></tr>";
+          elIsi.innerHTML = "<tr><td colspan='2' style='text-align:center;padding:18px;color:var(--muted);'>Memuat data Gudang " + bagianEngAktif + "...</td></tr>";
         }
         if (!sedangMuatEng) muatEng(false);
         return;
       }
 
       document.getElementById("valEngMaster").textContent = (dataEng.master.rows || []).length;
-      var bdgEng = document.querySelector("[data-cnt-gudang=\"Engineering\"]");
+      var bdgEng = document.querySelector("[data-cnt-gudang=\"" + bagianEngAktif + "\"]");
       if (bdgEng) bdgEng.textContent = (dataEng.master.rows || []).length;
       document.getElementById("valEngKeluar").textContent = (dataEng.keluar.rows || []).length;
       document.getElementById("valEngMasuk").textContent = (dataEng.masuk.rows || []).length;
@@ -3942,7 +3961,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var rendah = 0;
       if (iSt !== -1 && iMin !== -1) {
         mRows.forEach(function (r) {
-          if (parseAngka(r[iSt]) <= parseAngka(r[iMin])) rendah++;
+          if (String(r[iMin] == null ? "" : r[iMin]).trim() !== "" && parseAngka(r[iSt]) <= parseAngka(r[iMin])) rendah++;
         });
       }
       document.getElementById("valEngRendah").textContent = rendah;
@@ -3983,6 +4002,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
               var rowArr = Array.isArray(r) ? r : [r];
               var kunciBaris = engKi !== -1 && rowArr[engKi] != null ? String(rowArr[engKi]).trim() : "";
               var stokRendah = tabEngAktif === "master" && iSt !== -1 && iMin !== -1 &&
+                String(rowArr[iMin] == null ? "" : rowArr[iMin]).trim() !== "" &&
                 parseAngka(rowArr[iSt]) <= parseAngka(rowArr[iMin]);
               return '<tr class="data-row"><td>' + (n + 1) + "</td>" + idx.map(function (i) {
                 var v = rowArr[i] != null ? String(rowArr[i]).trim() : "";
@@ -4012,17 +4032,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     function renderTabelGudang() {
       var bag = bagianGudangAktif || (document.getElementById("filterBagianGudang") ? document.getElementById("filterBagianGudang").value : "");
-      var hk = bag === "Housekeeping";
-
-      document.getElementById("panelEng").style.display = hk ? "none" : "block";
-      document.getElementById("panelHk").style.display = hk ? "block" : "none";
-      document.getElementById("judulHeroGudang").textContent = bag ? "GUDANG BM KPDJP • " + bag.toUpperCase() : "GUDANG BM KPDJP";
-
-      if (hk) {
-        var eb = document.getElementById("infoBarisGudang");
-        if (eb) eb.textContent = "Item tampil: 0";
-        return;
-      }
+      pakaiBagianEng(bag);
+      document.getElementById("judulHeroGudang").textContent = "GUDANG BM KPDJP • " + bagianEngAktif.toUpperCase();
       renderEng();
     }
 
@@ -5192,7 +5203,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (halamanAktif === "surat_izin_vendor" && !sikRecords.length) loadSikData(false);
       if (halamanAktif === "gudang") {
         renderTabelGudang();
-        if (bagianGudangAktif !== "Housekeeping" && !dataEng.master) {
+        if (!dataEng.master) {
           muatEng(false);
         }
       }
