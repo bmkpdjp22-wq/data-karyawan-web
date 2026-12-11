@@ -873,6 +873,30 @@
     }
     .role-pill { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(234,179,8,0.15); border: 1px solid #eab308; color: #facc15; font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; }
   </style>
+  <style>
+    /* ===== Styling tabel Kendaraan Dinas (halaman khusus Driver) ===== */
+    .drv-box { background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; box-shadow:0 3px 12px rgba(15,23,42,0.04); }
+    .drv-table-wrap { overflow:auto; max-height:calc(100vh - 300px); min-height:260px; }
+    .drv-tabel { width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px; }
+    .drv-tabel th { position:sticky; top:0; z-index:5; background:#f8fafc; color:#0b2545; font-weight:800; text-align:left; padding:10px; border-bottom:2px solid #e2e8f0; white-space:nowrap; font-size:11.5px; }
+    .drv-tabel td { padding:9px 10px; border-bottom:1px solid #e2e8f0; vertical-align:middle; }
+    .drv-tabel tr:hover td { background:#f8fafc; }
+    .drv-col-no { width:44px; text-align:center !important; font-weight:800; color:#64748b; }
+    .drv-col-plat { min-width:195px; white-space:nowrap; }
+    .drv-col-dir { width:160px; font-size:11.5px; line-height:1.3; }
+    .drv-col-oli { min-width:260px; }
+    .drv-plat-row { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+    .drv-plat-badge { display:inline-block; font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace; font-weight:800; font-size:12.5px; letter-spacing:0.4px; color:#0f172a; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:6px; padding:2px 7px; }
+    .drv-badge { display:inline-block; padding:2.5px 8px; border-radius:999px; font-size:10.5px; font-weight:800; white-space:nowrap; }
+    .drv-badge-mobil { background:#dbeafe; color:#1e40af; }
+    .drv-badge-motor { background:#f3e8ff; color:#6b21a8; }
+    .drv-st-danger { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+    .drv-st-warning { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+    .drv-st-safe { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+    .drv-st-neutral { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
+    .drv-sub-date { font-size:11px; color:#64748b; margin-top:3px; }
+    .drv-req-box { margin-top:5px; background:#fff1f2; border-left:3px solid #e11d48; padding:5px 8px; font-size:11px; color:#881337; border-radius:4px; line-height:1.35; }
+  </style>
 </head>
 <body>
   <script>if (/[?&]form=vendor-sik(&|$)/.test(location.search)) document.documentElement.classList.add("mode-vendor");</script>
@@ -1152,6 +1176,12 @@
         <div class="menu-group">
           <button type="button" class="side-menu-btn" id="btnMenuSuratIzinVendor" onclick="klikMenuUtama('surat_izin_vendor')">
             <span>Surat Izin Vendor</span>
+          </button>
+        </div>
+
+        <div class="menu-group" id="grupMenuKendaraan" style="display:none;">
+          <button type="button" class="side-menu-btn" id="btnMenuKendaraan" onclick="klikMenuUtama('kendaraan')">
+            <span>Kendaraan Dinas</span>
           </button>
         </div>
       </div>
@@ -1741,6 +1771,55 @@
         </div>
       </section>
 
+      <!-- ===== HALAMAN KENDARAAN DINAS (khusus akses Driver) ===== -->
+      <section id="halamanKendaraan" style="display:none;">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <h1>MONITORING KENDARAAN DINAS</h1>
+              <p>Status servis berkala, ganti oli, dan ganti ban kendaraan operasional kantor</p>
+            </div>
+            <span class="jam-pill" id="infoWaktuWIBKendaraan">WIB: --:--:-- • Mode Otomatis</span>
+          </div>
+          <div class="bar">
+            <input id="cariKendaraan" type="text" placeholder="Cari No. Polisi / Tipe / Direktorat..." oninput="renderTabelKendaraan()" />
+            <button class="act primary" onclick="muatDataKendaraan()">Refresh</button>
+            <button class="act tema" onclick="gantiModeTema()">Tema: Otomatis WIB</button>
+            <button class="act tema" onclick="logoutDashboard()">Keluar</button>
+          </div>
+        </div>
+
+        <div class="table-top">
+          <div class="table-actions"></div>
+          <span class="divisi-count-inline" id="infoKendaraan"></span>
+        </div>
+
+        <div class="box drv-box">
+          <div class="drv-table-wrap">
+            <table class="drv-tabel">
+              <thead>
+                <tr>
+                  <th class="drv-col-no">No</th>
+                  <th class="drv-col-plat">Unit &amp; Plat Nomor</th>
+                  <th class="drv-col-dir">Direktorat / Bagian</th>
+                  <th>Servis (3 Bln)</th>
+                  <th class="drv-col-oli">Ganti Oli (3 Bln / Req)</th>
+                  <th>Ganti Ban</th>
+                  <th>Aksi Admin</th>
+                </tr>
+              </thead>
+              <tbody id="tabelKendaraanBody">
+                <tr><td colspan="7" style="text-align:center; padding:18px; color:var(--muted);">Memuat data kendaraan...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Data diambil langsung dari Google Apps Script Monitoring Kendaraan Dinas</span>
+        </div>
+      </section>
+
       <!-- HALAMAN BMN -->
       <section id="halamanBmn" style="display:none;">
         <div class="hero">
@@ -1955,7 +2034,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       "Receptionist": "Receptionist#2026"
     };
     /* Halaman yang boleh dibuka akun divisi (Management Office bebas semua). Surat Izin Vendor: hanya lihat, tidak bisa input/edit */
-    const HALAMAN_AKSES_DIVISI = ["personel", "rekap", "pelanggaran", "helpdesk", "buku_saku", "surat_izin_vendor"];
+    const HALAMAN_AKSES_DIVISI = ["personel", "rekap", "pelanggaran", "helpdesk", "buku_saku", "surat_izin_vendor", "kendaraan"];
     let timerAutoKeluar = null;
     const MODE_VENDOR_SIK = /[?&]form=vendor-sik(&|$)/.test(location.search);
 
@@ -2070,6 +2149,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var b = document.getElementById(petaTombol[hal]);
         if (b && b.parentNode && HALAMAN_AKSES_DIVISI.indexOf(hal) === -1) b.parentNode.style.display = "none";
       });
+
+      /* Menu & halaman Kendaraan Dinas hanya untuk akses Driver */
+      var grupKendaraan = document.getElementById("grupMenuKendaraan");
+      if (grupKendaraan) grupKendaraan.style.display = (dv === "Driver") ? "" : "none";
+      if (dv === "Driver") {
+        pindahHalaman("kendaraan");
+        muatDataKendaraan();
+      }
       var btnInputSik = document.getElementById("toggleSikFormBtn");
       if (btnInputSik) btnInputSik.style.display = "none";
       var boxSik = document.getElementById("sikFormSection");
@@ -5177,7 +5264,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return;
       }
 
-      var valid = ["personel", "pelanggaran", "rekap", "helpdesk", "gudang", "buku_saku", "surat_izin_vendor"];
+      var valid = ["personel", "pelanggaran", "rekap", "helpdesk", "gudang", "buku_saku", "surat_izin_vendor", "kendaraan"];
       halamanAktif = valid.indexOf(hal) !== -1 ? hal : "personel";
       var peta = {
         personel: ["halamanPersonel", "btnMenuDataPersonel"],
@@ -5186,7 +5273,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         helpdesk: ["halamanHelpdesk", "btnMenuHelpdesk"],
         gudang: ["halamanGudang", "btnMenuGudang"],
         buku_saku: ["halamanBukuSaku", "btnMenuBukuSaku"],
-        surat_izin_vendor: ["halamanSuratIzinVendor", "btnMenuSuratIzinVendor"]
+        surat_izin_vendor: ["halamanSuratIzinVendor", "btnMenuSuratIzinVendor"],
+        kendaraan: ["halamanKendaraan", "btnMenuKendaraan"]
       };
       Object.keys(peta).forEach(function(k) {
         var sec = document.getElementById(peta[k][0]);
@@ -5207,6 +5295,90 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           muatEng(false);
         }
       }
+      if (halamanAktif === "kendaraan" && !STATE_KENDARAAN.units.length) muatDataKendaraan();
+    }
+
+    /* ===== HALAMAN KENDARAAN DINAS (khusus Driver) ===== */
+    var APPS_SCRIPT_URL_KENDARAAN = "https://script.google.com/macros/s/AKfycbwwjudjO2ItwOnvc5WsG7Ht4N_ZmTD6hH0Y7quF3QWOlB9XtVAVQeUK_aWSzn_ITAn3HA/exec";
+    var STATE_KENDARAAN = { units: [] };
+
+    function drvBadgeKelas(level) {
+      if (level === "danger") return "drv-st-danger";
+      if (level === "warning") return "drv-st-warning";
+      if (level === "safe") return "drv-st-safe";
+      return "drv-st-neutral";
+    }
+
+    async function muatDataKendaraan() {
+      var tbody = document.getElementById("tabelKendaraanBody");
+      try {
+        var tahun = new Date().getFullYear();
+        var url = APPS_SCRIPT_URL_KENDARAAN + "?year=" + encodeURIComponent(tahun) + "&_t=" + Date.now();
+        var res = await fetch(url);
+        var data = await res.json();
+        if (!data.success) {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--muted);">' + escapeHtml(data.message || "Gagal memuat data kendaraan.") + '</td></tr>';
+          return;
+        }
+        STATE_KENDARAAN.units = data.units || [];
+        var info = document.getElementById("infoKendaraan");
+        if (info) info.textContent = STATE_KENDARAAN.units.length + " unit kendaraan";
+        renderTabelKendaraan();
+      } catch (e) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--muted);">Gagal terhubung ke Apps Script Kendaraan Dinas.</td></tr>';
+      }
+    }
+
+    function renderTabelKendaraan() {
+      var tbody = document.getElementById("tabelKendaraanBody");
+      if (!tbody) return;
+      var q = (document.getElementById("cariKendaraan") || {}).value || "";
+      q = q.toLowerCase().trim();
+
+      var rows = STATE_KENDARAAN.units.filter(function(u) {
+        if (!q) return true;
+        var hay = [u.id_unit, u.no_polisi, u.merk_tipe, u.nama_sopir_pic, u.pengguna_unit].join(" ").toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--muted);">Belum ada data kendaraan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function(u, idx) {
+        var jBadge = String(u.jenis).toLowerCase() === "motor"
+          ? '<span class="drv-badge drv-badge-motor">Motor</span>'
+          : '<span class="drv-badge drv-badge-mobil">Mobil</span>';
+
+        var reqHtml = (String(u.request_pegawai).toLowerCase() === "urgent request" || u.keterangan_request)
+          ? '<div class="drv-req-box"><strong>Request Pegawai:</strong> ' + escapeHtml(u.keterangan_request || "Permintaan penggantian/pengecekan mendadak") + '</div>'
+          : "";
+
+        return (
+          '<tr>' +
+            '<td class="drv-col-no">' + (idx + 1) + '</td>' +
+            '<td class="drv-col-plat">' +
+              '<div class="drv-plat-row"><span class="drv-plat-badge">' + escapeHtml(u.no_polisi) + '</span>' + jBadge + '</div>' +
+              '<div class="drv-sub-date">' + escapeHtml(u.id_unit) + ' • ' + escapeHtml(u.merk_tipe || "-") + '</div>' +
+            '</td>' +
+            '<td class="drv-col-dir"><strong>' + escapeHtml(u.pengguna_unit || "-") + '</strong></td>' +
+            '<td>' +
+              '<span class="drv-badge ' + drvBadgeKelas(u.status_servis.level) + '">' + escapeHtml(u.status_servis.text) + '</span>' +
+              '<div class="drv-sub-date">Jadwal: ' + escapeHtml(u.next_servis || "-") + '</div>' +
+            '</td>' +
+            '<td class="drv-col-oli">' +
+              '<span class="drv-badge ' + drvBadgeKelas(u.status_oli.level) + '">' + escapeHtml(u.status_oli.text) + '</span>' +
+              '<div class="drv-sub-date">Jadwal: ' + escapeHtml(u.next_oli || "-") + '</div>' + reqHtml +
+            '</td>' +
+            '<td>' +
+              '<span class="drv-badge ' + drvBadgeKelas(u.status_ban.level) + '">' + escapeHtml(u.status_ban.text) + '</span>' +
+              '<div class="drv-sub-date">Jadwal: ' + escapeHtml(u.next_ban || "-") + '</div>' +
+            '</td>' +
+            '<td style="color:var(--muted); font-size:11px;">Khusus Admin</td>' +
+          '</tr>'
+        );
+      }).join("");
     }
 
     perbaruiTampilanTema();
